@@ -4,7 +4,6 @@ import { StickyBar } from "@/components/StickyBar";
 import { Hero } from "@/components/sections/Hero";
 import { TrustStrip } from "@/components/sections/TrustStrip";
 import { Gallery } from "@/components/sections/Gallery";
-import { MeetTheOwner } from "@/components/sections/MeetTheOwner";
 import { HowItWorks } from "@/components/sections/HowItWorks";
 import { ServiceArea } from "@/components/sections/ServiceArea";
 import { SeasonCta } from "@/components/sections/SeasonCta";
@@ -14,7 +13,7 @@ import { Clarity } from "@/components/Clarity";
 
 /**
  * The one route. Order is the conversion argument:
- *   form → proof (work, then reviews) → owner → process → locality → urgency + repeat CTA → footer
+ *   form → proof (work, then reviews) → process → locality → urgency + repeat CTA → footer
  */
 export default function Page() {
   return (
@@ -26,7 +25,6 @@ export default function Page() {
         <Gallery />
         {/* Real customer reviews; gated by SHOW_REVIEWS (lib/site.ts). */}
         {SHOW_REVIEWS && <Reviews />}
-        <MeetTheOwner />
         <HowItWorks />
         <ServiceArea />
         <SeasonCta />
