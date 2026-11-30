@@ -244,9 +244,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .strip .ico-sm{color:var(--or)}
 @media (min-width:640px){.strip ul{grid-template-columns:repeat(3,1fr)}.strip li{padding:16px 8px}.strip li+li{border-top:0;border-left:1px solid var(--line)}}
 
-/* ─── Recent work (hidden until Max's photos arrive — see README "Adding the job photos").
-   Stacked full-width on phones so each photo is as big as possible; one row from 640px. ─── */
-.gallery{list-style:none;display:grid;grid-template-columns:1fr;gap:12px;margin-top:32px}
+/* ─── Recent work. Stacked full-width on phones so each photo is as big as possible; one row from 640px. ─── */
+.sec-sub{margin-top:12px;max-width:36rem;color:var(--mute);font-size:1rem}
+.gallery{list-style:none;display:grid;grid-template-columns:1fr;gap:12px;margin-top:28px}
 @media (min-width:640px){.gallery{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:16px}}
 .gallery figure{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:10px;border:1px solid var(--line-strong);background:var(--ink-3)}
 .gallery img{width:100%;height:100%;object-fit:cover}
@@ -383,25 +383,25 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   </section>
 
   <!-- ═══ Recent work ═══
-       HIDDEN until Max's job photos arrive. To turn on: drop the photos in /images/jobs/, fix the
-       src/alt/caption on each <li> (3–5 photos; extra <li>s can be deleted), then delete the
-       `hidden` attribute below. Layout is already styled: stacked on phones, one row on desktop.
-       Real photos only — never stock. See README "Adding the job photos". -->
-  <section class="section wrap" aria-labelledby="work-h" hidden>
+       Max's own job-site photos (fresh pours — he had no cured/finished shots yet). Cropped and
+       lightly exposure-corrected only; no AI edits. Swap in cured residential driveway/patio
+       photos when he has them. Real photos only — never stock. See README "Adding the job photos". -->
+  <section class="section wrap" aria-labelledby="work-h">
     <p class="eyebrow">Recent Work</p>
     <h2 class="h2" id="work-h">Poured right. Finished clean. <span class="or">Built to last.</span></h2>
+    <p class="sec-sub">Recent pours by Max&rsquo;s crew, photographed on the job.</p>
     <ul class="gallery">
       <li><figure>
-        <img src="/images/jobs/job-1.webp" width="600" height="800" loading="lazy" decoding="async" alt="DESCRIBE THE PHOTO, by Max Concrete">
-        <figcaption>CAPTION — e.g. Broom-finish driveway</figcaption>
+        <img src="/images/jobs/job-1-400.webp" srcset="/images/jobs/job-1-400.webp 400w, /images/jobs/job-1-720.webp 720w" sizes="(min-width:1152px) 368px, (min-width:640px) 33vw, 100vw" width="400" height="534" loading="lazy" decoding="async" alt="Large freshly poured concrete slab with a power trowel on it, hills in the background, by Max Concrete">
+        <figcaption>Large slab &mdash; power-troweled finish</figcaption>
       </figure></li>
       <li><figure>
-        <img src="/images/jobs/job-2.webp" width="600" height="800" loading="lazy" decoding="async" alt="DESCRIBE THE PHOTO, by Max Concrete">
-        <figcaption>CAPTION</figcaption>
+        <img src="/images/jobs/job-2-400.webp" srcset="/images/jobs/job-2-400.webp 400w, /images/jobs/job-2-720.webp 720w" sizes="(min-width:1152px) 368px, (min-width:640px) 33vw, 100vw" width="400" height="534" loading="lazy" decoding="async" alt="New concrete pool deck poured around an in-ground pool shell, by Max Concrete">
+        <figcaption>Pool deck pour</figcaption>
       </figure></li>
       <li><figure>
-        <img src="/images/jobs/job-3.webp" width="600" height="800" loading="lazy" decoding="async" alt="DESCRIBE THE PHOTO, by Max Concrete">
-        <figcaption>CAPTION</figcaption>
+        <img src="/images/jobs/job-3-400.webp" srcset="/images/jobs/job-3-400.webp 400w, /images/jobs/job-3-720.webp 720w" sizes="(min-width:1152px) 368px, (min-width:640px) 33vw, 100vw" width="400" height="534" loading="lazy" decoding="async" alt="Long broom-finish concrete sidewalk with control joints beside a new apartment building, by Max Concrete">
+        <figcaption>Broom-finish sidewalk with control joints</figcaption>
       </figure></li>
     </ul>
   </section>
