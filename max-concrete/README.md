@@ -1,7 +1,7 @@
 # Max Concrete — Lead-Gen Landing Page
 
 Client: **Max Concrete LLC** (owner Max Aguirre) · Georgia · Meta ad traffic.
-Not live yet: the domain hasn't been bought. Runs on localhost for now.
+**Live:** https://maxconcreteco.com · Vercel project `max-concrete` (auto-deploys on push to master).
 
 Same format as **Montara Forge** (`../montara-forge/`) and **P&R** (`../sybago-website/pnr/`):
 the same sections in the same order, the same 4–5 step form, the same thank-you logic. It's
@@ -24,12 +24,43 @@ belongs to another project).
 
 ## Page order
 
-Header (wordmark + tap-to-call) → Hero + form → Trust strip → How It Works → Service Area →
-Concrete Season CTA → Footer → mobile sticky bar (after the form is scrolled past).
+Header (wordmark + tap-to-call) → Hero + form → Trust strip → *Recent Work (hidden)* →
+How It Works → Service Area → Concrete Season CTA → Footer → mobile sticky bar (after the
+form is scrolled past).
 
-**Not built yet:** Recent Work gallery (no photos from Max yet) and Reviews (no reviews).
-Montara puts both between the trust strip and How It Works. Add them there, using real
-photos and reviews only.
+**Reviews:** not built (no reviews yet). Montara puts them right after Recent Work. Real,
+attributable reviews only.
+
+### Adding the job photos
+
+The Recent Work section is already in `index.html` (right after the trust strip), styled and
+**hidden** via the `hidden` attribute on its `<section>`. To turn it on:
+
+1. Convert the photos to WebP at ~720px wide (portrait crops look best — tiles are 3:4) and
+   save them as `images/jobs/job-1.webp`, `job-2.webp`, … (3–5 photos).
+2. Edit each `<li>`: the `src`, a real `alt` ("Broom-finish driveway in Marietta, by Max
+   Concrete") and the `<figcaption>`. Add or delete `<li>`s to match the photo count — the
+   desktop row sizes itself to however many there are; phones stack them full-width.
+3. Delete the `hidden` attribute and push. Images are lazy-loaded, so they don't slow the hero.
+
+Real job photos only, never stock.
+
+## Performance notes (second pass, 2026-11-29)
+
+- **Fonts are self-hosted** in `fonts/` (latin-subset woff2: Big Shoulders Display 800,
+  Barlow 400/500/600/700), with the three above-the-fold files preloaded. Google Fonts was
+  render-blocking and cost ~2.6 s of render delay on mobile. The display font uses
+  `font-display: block` on purpose: swapping from a wide fallback to the condensed face would
+  reflow the headline and push the form down. Don't re-add the Google Fonts `<link>`.
+- `vercel.json` caches `/fonts/*` for a year (immutable) and `/images/*` for a week. If you
+  ever *replace* a font file, rename it.
+- **The page is indexable** (`index, follow`, canonical, sitemap, LocalBusiness JSON-LD).
+  Unlike P&R, which is `noindex` so it can't outrank P&R's own site, this domain is Max's only
+  web presence. Privacy and terms stay `noindex`.
+- Link previews: `images/og.png` (1200×630) and `images/apple-touch-icon.png`.
+- Lighthouse on *this* PC is skewed by a Disqo market-research tracker
+  (`desktop_inpage_script.js`, `disqometer.com`) that the machine injects into every page. Run
+  it with `--blocked-url-patterns=*inpage_script* --blocked-url-patterns=*disqometer*`.
 
 ## Form → GoHighLevel
 
@@ -60,14 +91,15 @@ Create/Update Contact action → then add the owner-notification SMS.
 
 ## Still to fill in
 
-- **GHL inbound webhook URL** (`GHL_WEBHOOK_URL`)
+- ~~GHL inbound webhook URL~~ — set in Vercel (Production), workflow "Website Lead – maxconcreteco.com"
+- **Job photos** — see "Adding the job photos" above
 - **Meta Pixel**: not installed. Paste the base code where the comment in the script
   says. `Lead` (form completion) and `Contact` (tap-to-call) already call it.
 - **Microsoft Clarity**: not installed (P&R and Montara each have their own project).
 - **Business street address**: the onboarding form only gave the LLC name, so
   privacy/terms just say "Georgia".
 - **Logo**: none supplied. Until then the header uses the "MC" badge + "MAX CONCRETE" wordmark.
-- **Domain**: once bought, deploy to Vercel and attach it.
+- ~~Domain~~ — live at https://maxconcreteco.com (GoDaddy DNS → Vercel)
 
 ## Claims on the page (confirmed by JT on 2026-11-29)
 

@@ -20,7 +20,7 @@ if (existsSync(envFile)) {
   }
 }
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.css': 'text/css', '.js': 'text/javascript' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
 const PUBLIC = new Set(['index.html', 'privacy.html', 'terms.html']);
 
 http.createServer(async (req, res) => {
@@ -37,7 +37,8 @@ http.createServer(async (req, res) => {
 
   let p = url.pathname === '/' ? 'index.html' : normalize(url.pathname).replace(/^[\\/]+/, '');
   if (!extname(p)) p += '.html';
-  const allowed = PUBLIC.has(p) || p.replace(/\\/g, '/').startsWith('images/');
+  const rel = p.replace(/\\/g, '/');
+  const allowed = PUBLIC.has(p) || rel.startsWith('images/') || rel.startsWith('fonts/');
   if (allowed) {
     try {
       const data = await readFile(join(ROOT, p));
