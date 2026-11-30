@@ -18,7 +18,13 @@ of it (redesigned 2026-11-29).
 - **Type:** Archivo variable (`fonts/archivo-var.woff2`). Headlines are wide and heavy (`.dx`:
   `font-stretch:118%`, weight 800). Body text is normal width.
 - **Shapes:** hard edges (radius 3–4px), 2px charcoal borders and solid offset shadows, with no
-  blur and no glow. The logo is the square orange "MC" block plus the wordmark.
+  blur and no glow.
+- **Logo (Max's own, added 2026-11-29):** the mixer-truck emblem plus the live "MAX CONCRETE"
+  wordmark sit in the header, and the full lockup with its tagline ("they can do it, but we do it
+  better") sits on a white tile in the charcoal footer. Files are in `images/brand/`. The original
+  had a solid white background; it was cut out by flood-filling the exterior white plus enclosed
+  white gaps over 600px, so small white details like the wheel hubs stay. The full lockup's black
+  lettering needs a light background. The favicon and iPhone icon are the emblem on white.
 - **Signature pieces:** the charcoal slab behind the form on desktop, the charcoal trust band,
   photos with caption plates below them, numbered orange squares on a dashed line, city chips
   and the full-bleed orange schedule band.
@@ -130,7 +136,7 @@ Create/Update Contact action → then add the owner-notification SMS.
 - **Microsoft Clarity**: not installed (P&R and Montara each have their own project).
 - **Business street address**: the onboarding form only gave the LLC name, so
   privacy/terms just say "Georgia".
-- **Logo**: none supplied. Until then the header uses the "MC" badge + "MAX CONCRETE" wordmark.
+- ~~Logo~~: Max's logo installed 2026-11-29 (see Brand system).
 - ~~Domain~~ — live at https://maxconcreteco.com (GoDaddy DNS → Vercel)
 
 ## Claims on the page (confirmed by JT on 2026-11-29)
