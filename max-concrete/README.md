@@ -24,24 +24,29 @@ belongs to another project).
 
 ## Page order
 
-Header (wordmark + tap-to-call) → Hero + form → Trust strip → *Recent Work (hidden)* →
+Header (wordmark + tap-to-call) → Hero + form → Trust strip → Recent Work →
 How It Works → Service Area → Concrete Season CTA → Footer → mobile sticky bar (after the
 form is scrolled past).
 
 **Reviews:** not built (no reviews yet). Montara puts them right after Recent Work. Real,
 attributable reviews only.
 
-### Adding the job photos
+### Recent Work photos
 
-The Recent Work section is already in `index.html` (right after the trust strip), styled and
-**hidden** via the `hidden` attribute on its `<section>`. To turn it on:
+Live since 2026-11-29: 3 of the 7 photos Max sent (IMG_0018 large troweled slab, IMG_0029
+pool deck, IMG_0061 broom-finish sidewalk). All of them are **fresh pours**, because Max had no
+cured or finished shots. That is why the section says "photographed on the job". The other four
+were duplicates, cluttered, or a dark wet surface.
 
-1. Convert the photos to WebP at ~720px wide (portrait crops look best — tiles are 3:4) and
-   save them as `images/jobs/job-1.webp`, `job-2.webp`, … (3–5 photos).
-2. Edit each `<li>`: the `src`, a real `alt` ("Broom-finish driveway in Marietta, by Max
-   Concrete") and the `<figcaption>`. Add or delete `<li>`s to match the photo count — the
-   desktop row sizes itself to however many there are; phones stack them full-width.
-3. Delete the `hidden` attribute and push. Images are lazy-loaded, so they don't slow the hero.
+- Edits were a crop to the 3:4 tile, a light contrast/exposure tweak, and stripping all
+  metadata (iPhone photos carry the GPS location of the job site). **No AI edits**: generated
+  or "cleaned-up" job photos misrepresent the work.
+- Files are `images/jobs/job-N-400.webp` and `-720.webp`, wired up with srcset.
+- **To swap or add photos:** when Max has cured residential driveway or patio shots, replace
+  these. iPhone HEIC files need `heic-convert` (Node), because ffmpeg only decodes the first
+  512px tile of the grid. Then crop to 3:4, export WebP at 400 and 720 wide with
+  `-map_metadata -1`, and update the src, srcset, alt and caption on each `<li>`. The desktop
+  row sizes itself to 3–5 photos; phones stack them.
 
 Real job photos only, never stock.
 
@@ -92,7 +97,7 @@ Create/Update Contact action → then add the owner-notification SMS.
 ## Still to fill in
 
 - ~~GHL inbound webhook URL~~ — set in Vercel (Production), workflow "Website Lead – maxconcreteco.com"
-- **Job photos** — see "Adding the job photos" above
+- **Better job photos**: cured residential driveways and patios, to replace the fresh-pour shots
 - **Meta Pixel**: not installed. Paste the base code where the comment in the script
   says. `Lead` (form completion) and `Contact` (tap-to-call) already call it.
 - **Microsoft Clarity**: not installed (P&R and Montara each have their own project).
