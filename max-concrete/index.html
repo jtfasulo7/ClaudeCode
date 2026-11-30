@@ -46,6 +46,21 @@
 }
 </script>
 
+<!-- Meta Pixel (Max Concrete – Website, ID 2386750015472280). PageView here; the page script fires
+     Lead on form completion and Contact on tap-to-call through its own fbq() wrapper. -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2386750015472280');
+fbq('track', 'PageView');
+</script>
+
 <style>
 /* Display font blocks (briefly) instead of swapping: it's preloaded and 14 KB, and a swap from a wide
    fallback to this condensed face would reflow the headline and shove the form down. Body text swaps. */
@@ -322,6 +337,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </style>
 </head>
 <body>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=2386750015472280&amp;ev=PageView&amp;noscript=1"></noscript>
 
 <!-- Icon sprite: one inline copy, referenced with <use>. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -513,7 +529,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     contact: 'Where should we send your estimate details?'
   };
 
-  /* ─── Meta Pixel: not installed yet. When Max's pixel exists, paste the init + PageView here; Lead and Contact below then fire automatically. ─── */
+  /* ─── Meta Pixel: base code + PageView are in <head>. This wrapper is a safe no-op if fbevents is blocked. ─── */
   function fbq() { try { if (window.fbq) window.fbq.apply(null, arguments); } catch (e) {} }
 
   /* ─── Attribution: first touch of the visit ─── */

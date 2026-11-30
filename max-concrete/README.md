@@ -98,8 +98,12 @@ Create/Update Contact action → then add the owner-notification SMS.
 
 - ~~GHL inbound webhook URL~~ — set in Vercel (Production), workflow "Website Lead – maxconcreteco.com"
 - **Better job photos**: cured residential driveways and patios, to replace the fresh-pour shots
-- **Meta Pixel**: not installed. Paste the base code where the comment in the script
-  says. `Lead` (form completion) and `Contact` (tap-to-call) already call it.
+- ~~Meta Pixel~~: installed 2026-11-29, pixel **2386750015472280** ("Max Concrete – Website").
+  The base code and PageView are in `<head>`, with the noscript fallback right after
+  `<body>`. **Lead** fires when the form is completed (whether or not GHL captured it) and
+  **Contact** fires on any `[data-call]` tap. Not on the privacy/terms pages.
+- **Meta domain verification**: add the `facebook-domain-verification` meta tag to `<head>`
+  once JT sends the content value, then click Verify in Business Settings → Domains.
 - **Microsoft Clarity**: not installed (P&R and Montara each have their own project).
 - **Business street address**: the onboarding form only gave the LLC name, so
   privacy/terms just say "Georgia".
