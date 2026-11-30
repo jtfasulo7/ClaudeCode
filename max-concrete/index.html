@@ -139,7 +139,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero .wrap{display:grid;gap:24px;padding-top:16px;padding-bottom:40px}
 .seam{display:none;position:absolute;top:0;bottom:0;left:6%;width:1px;background:linear-gradient(to bottom,transparent,rgba(242,129,29,.4),transparent);z-index:1}
 .hero-eyebrow{font-size:.72rem}
+.hero-eyebrow{display:block}
 .hero-eyebrow::before{display:none}
+@media (max-width:639px){.hero-eyebrow{letter-spacing:.14em}}
 .hero h1{margin-top:10px;font-family:var(--fd);font-weight:800;font-size:2.05rem;line-height:.96}
 .hero-sub{display:none;margin-top:16px;max-width:36rem;color:var(--mute);font-size:1.1rem;line-height:1.65}
 .hero-trust{display:none;margin-top:24px;list-style:none;gap:12px}
@@ -353,13 +355,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div class="seam" aria-hidden="true"></div>
     <div class="wrap">
       <div class="hero-copy">
-        <p class="eyebrow hero-eyebrow rise">Free On-Site Estimates · Metro Atlanta, GA</p>
+        <p class="eyebrow hero-eyebrow rise">Free On-Site Estimates · <span class="nw">Metro Atlanta, GA</span></p>
         <h1 class="rise d1">New Driveways, Patios &amp; Concrete Work <span class="or">in Metro Atlanta</span> &amp; Across Georgia</h1>
         <p class="hero-sub rise d2">Tell us about your project in 30 seconds and we&rsquo;ll call you back to set up a visit &mdash; then come out, measure, and hand you a firm written price. No sales runaround.</p>
         <ul class="hero-trust rise d3">
           <li><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Licensed &amp; Insured in Georgia</li>
-          <li><svg class="ico" aria-hidden="true"><use href="#i-crew"/></svg>2 Years in Business &middot; <span class="nw">6-Person Crew</span></li>
-          <li><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>Serving Metro Atlanta &amp; All of Georgia</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-crew"/></svg><span>2 Years in Business &middot; <span class="nw">6-Person Crew</span></span></li>
+  <li><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>Serving Metro Atlanta &amp; All of Georgia</li>
         </ul>
         <p class="ghost-mark" aria-hidden="true">MC</p>
       </div>
@@ -375,7 +377,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <section class="strip" aria-label="Trust">
     <ul class="wrap">
       <li><svg class="ico-sm" aria-hidden="true"><use href="#i-shield"/></svg>Licensed &amp; Insured in Georgia</li>
-      <li><svg class="ico-sm" aria-hidden="true"><use href="#i-crew"/></svg>2 Years in Business &middot; <span class="nw">6-Person Crew</span></li>
+      <li><svg class="ico-sm" aria-hidden="true"><use href="#i-crew"/></svg><span>2 Years in Business &middot; <span class="nw">6-Person Crew</span></span></li>
       <li><svg class="ico-sm" aria-hidden="true"><use href="#i-pin"/></svg>Serving Metro Atlanta &amp; All of Georgia</li>
     </ul>
   </section>
@@ -441,7 +443,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         <button type="button" class="btn js-to-form">Get My Free Estimate <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
         <a class="btn-ghost" href="tel:+14703855573" data-call><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Call (470) 385-5573</a>
       </div>
-      <p class="small"><svg class="ico-sm" aria-hidden="true"><use href="#i-shield"/></svg>Licensed &amp; Insured in Georgia &middot; <span class="nw">6-Person Crew</span></p>
+      <p class="small"><svg class="ico-sm" aria-hidden="true"><use href="#i-shield"/></svg><span>Licensed &amp; Insured in Georgia &middot; <span class="nw">6-Person Crew</span></span></p>
     </div></div>
   </section>
 </main>
