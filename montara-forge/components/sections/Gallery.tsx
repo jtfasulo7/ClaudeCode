@@ -114,7 +114,7 @@ export function Gallery() {
         eyebrow="Recent Work"
         title={
           <>
-            Poured flat. Finished clean. <span className="text-gold">Built to stay that way.</span>
+            Poured flat. Finished clean. <span className="mark">Built to stay that way.</span>
           </>
         }
       />
@@ -123,7 +123,7 @@ export function Gallery() {
           From sm up, three sit in one row and four make a 2×2 grid that
           becomes one row on desktop, so none is left alone on a line. */}
       <ul
-        className={`mt-8 grid grid-cols-1 gap-3 sm:gap-4 ${
+        className={`mt-8 grid grid-cols-1 gap-5 sm:gap-5 ${
           jobs.length === 1
             ? "sm:max-w-3xl"
             : jobs.length === 3
@@ -136,18 +136,20 @@ export function Gallery() {
         {jobs.map((job) => (
           <li
             key={job.slot}
-            className="group relative overflow-hidden rounded-lg border border-line bg-ink-2"
+            className="group border-2 border-coal bg-coal shadow-[6px_6px_0_var(--color-paper-2)]"
           >
             {job.kind === "pair" && <BeforeAfter before={job.before} after={job.after} caption={CAPTIONS[job.slot]} />}
             {job.kind === "single" && (
-              <figure className={jobs.length === 1 ? "relative aspect-[16/10]" : "relative aspect-[4/3]"}>
-                <Image
-                  src={job.src}
-                  alt={`${CAPTIONS[job.slot] ?? "Concrete project"} by Montara Forge`}
-                  fill
-                  sizes={tileSizes(jobs.length, job.aspect)}
-                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
+              <figure>
+                <div className={`relative overflow-hidden ${jobs.length === 1 ? "aspect-[16/10]" : "aspect-[4/3]"}`}>
+                  <Image
+                    src={job.src}
+                    alt={`${CAPTIONS[job.slot] ?? "Concrete project"} by Montara Forge`}
+                    fill
+                    sizes={tileSizes(jobs.length, job.aspect)}
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
                 <Caption text={CAPTIONS[job.slot]} />
               </figure>
             )}
@@ -176,7 +178,7 @@ export function Gallery() {
 function Caption({ text }: { text?: string }) {
   if (!text) return null;
   return (
-    <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent px-3.5 pb-3 pt-8 text-sm font-semibold leading-tight tracking-wide text-bone sm:px-3 sm:pb-2.5 sm:text-xs">
+    <figcaption className="flex items-center gap-2.5 px-3.5 py-2.5 text-[0.85rem] font-bold leading-tight tracking-[0.02em] text-white before:h-2 before:w-2 before:shrink-0 before:bg-gold before:content-[''] sm:px-3 sm:text-[0.8rem]">
       {text}
     </figcaption>
   );
@@ -185,7 +187,8 @@ function Caption({ text }: { text?: string }) {
 /** Static side-by-side before/after — no JS slider, reads instantly on mobile. */
 function BeforeAfter({ before, after, caption }: { before: string; after: string; caption?: string }) {
   return (
-    <figure className="relative aspect-[4/3]">
+    <figure>
+      <div className="relative aspect-[4/3] overflow-hidden">
       <div className="absolute inset-0 grid grid-cols-2">
         <div className="relative">
           <Image
@@ -208,6 +211,7 @@ function BeforeAfter({ before, after, caption }: { before: string; after: string
           <Tag gold>After</Tag>
         </div>
       </div>
+      </div>
       <Caption text={caption} />
     </figure>
   );
@@ -216,8 +220,8 @@ function BeforeAfter({ before, after, caption }: { before: string; after: string
 function Tag({ children, gold = false }: { children: React.ReactNode; gold?: boolean }) {
   return (
     <span
-      className={`absolute left-2 top-2 rounded px-1.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] ${
-        gold ? "bg-gold text-ink" : "bg-ink/80 text-bone"
+      className={`absolute left-2 top-2 px-1.5 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] ${
+        gold ? "bg-gold text-coal" : "bg-coal/85 text-white"
       }`}
     >
       {children}

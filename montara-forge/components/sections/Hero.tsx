@@ -3,66 +3,65 @@ import { CardIcon, PinIcon, ShieldIcon } from "@/components/icons";
 import { SITE } from "@/lib/site";
 
 /**
- * Hero + form. On mobile the form IS the hero: a two-line headline, a
- * single line of trust cues, then the first question — all inside the
- * first viewport at 380px wide. On desktop it splits into a two-column
- * layout with the headline given room to breathe.
+ * Hero + form. On mobile the form IS the hero: the headline, then the first
+ * question — all inside the first viewport at 380px wide. On desktop the copy
+ * sits left and the form card rides a black slab on the right.
+ *
+ * Copy is unchanged from the dark design on purpose (2026-11-30 design test):
+ * only the visuals moved, so any change in results is the design's.
  */
 export function Hero() {
   return (
-    <section className="forge-bg grain relative overflow-hidden">
-      {/* Gold hairline "seam" down the left on desktop */}
+    <section className="relative overflow-hidden bg-ink">
+      {/* Black slab behind the form, desktop only */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-[6%] hidden w-px bg-gradient-to-b from-transparent via-gold/40 to-transparent lg:block"
+        className="pointer-events-none absolute inset-y-0 right-0 hidden w-[44%] bg-coal [clip-path:polygon(14%_0,100%_0,100%_100%,0_100%)] lg:block"
       />
 
-      <div className="relative z-10 mx-auto grid max-w-6xl gap-6 px-4 pb-10 pt-4 sm:px-6 sm:pt-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-12 lg:pb-20 lg:pt-16">
+      <div className="relative z-10 mx-auto grid max-w-6xl gap-6 px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-11 lg:grid-cols-[1.1fr_0.9fr] lg:items-start lg:gap-14 lg:pb-22 lg:pt-18">
         {/* ---- Copy ---- */}
-        <div className="lg:pt-4">
-          <p className="eyebrow animate-rise">Free On-Site Estimates · Southern Utah</p>
+        <div className="lg:pt-2">
+          <p className="eyebrow animate-rise !text-[0.7rem]">Free On-Site Estimates · Southern Utah</p>
 
-          <h1 className="animate-rise mt-2.5 font-display text-[2.05rem] leading-[0.96] text-bone [animation-delay:60ms] sm:mt-3 sm:text-5xl lg:text-[4.25rem]">
-            New Driveways &amp;
-            <br className="hidden sm:inline" /> Driveway Replacements{" "}
-            <br className="hidden sm:inline" />
-            <span className="text-gold">in Cedar City</span> &amp; Southern Utah
+          <h1 className="animate-rise mt-3 font-display text-[1.95rem] text-bone [animation-delay:60ms] sm:text-[2.9rem] lg:text-[3.6rem]">
+            New Driveways &amp; Driveway Replacements{" "}
+            <span className="mark">in Cedar City</span> &amp; Southern Utah
           </h1>
 
           {/* Subline is desktop/tablet only — on phones the form itself is the hero. */}
-          <p className="animate-rise mt-4 hidden max-w-xl text-bone-mute [animation-delay:120ms] sm:block sm:text-lg sm:leading-relaxed">
+          <p className="animate-rise mt-5 hidden max-w-xl text-bone-mute [animation-delay:120ms] sm:block sm:text-lg sm:leading-relaxed">
             Tell us about your project in 30 seconds and we&rsquo;ll call you back to arrange
             a visit — then come out, measure, and hand you a firm price. No sales runaround.
           </p>
 
           {/* Desktop-only trust cues (mobile gets the compact strip under the form) */}
-          <ul className="animate-rise mt-6 hidden gap-x-6 gap-y-3 text-sm font-medium text-bone [animation-delay:180ms] lg:flex lg:flex-wrap">
-            <li className="inline-flex items-center gap-2">
-              <ShieldIcon className="h-5 w-5 text-gold" /> Licensed &amp; Insured in {SITE.state}
+          <ul className="animate-rise mt-7 hidden gap-2.5 text-[0.98rem] font-semibold text-bone [animation-delay:180ms] lg:grid">
+            <li className="flex items-center gap-3">
+              <Tick><ShieldIcon className="h-4 w-4" /></Tick> Licensed &amp; Insured in {SITE.state}
             </li>
-            <li className="inline-flex items-center gap-2">
-              <CardIcon className="h-5 w-5 text-gold" /> Financing Available
+            <li className="flex items-center gap-3">
+              <Tick><CardIcon className="h-4 w-4" /></Tick> Financing Available
             </li>
-            <li className="inline-flex items-center gap-2">
-              <PinIcon className="h-5 w-5 text-gold" /> Serving {SITE.towns.join(" · ")}
+            <li className="flex items-center gap-3">
+              <Tick><PinIcon className="h-4 w-4" /></Tick> Serving {SITE.towns.join(" · ")}
             </li>
           </ul>
-
-          {/* Big ghosted numeral — desktop texture, purely decorative */}
-          <p
-            aria-hidden="true"
-            className="pointer-events-none mt-10 hidden select-none font-display text-[11rem] leading-none text-transparent lg:block"
-            style={{ WebkitTextStroke: "1px rgba(212,167,58,0.18)" }}
-          >
-            MF
-          </p>
         </div>
 
         {/* ---- Form ---- */}
-        <div className="animate-rise [animation-delay:90ms] lg:sticky lg:top-24">
+        <div className="animate-rise [animation-delay:90ms] lg:sticky lg:top-28">
           <LeadForm />
         </div>
       </div>
     </section>
+  );
+}
+
+function Tick({ children }: { children: React.ReactNode }) {
+  return (
+    <span aria-hidden="true" className="grid h-[26px] w-[26px] shrink-0 place-items-center bg-coal text-gold">
+      {children}
+    </span>
   );
 }

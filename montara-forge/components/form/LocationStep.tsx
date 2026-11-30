@@ -50,7 +50,7 @@ export function LocationStep({
           <span className="ml-1.5 font-normal text-bone-mute">— so we can confirm we serve your area.</span>
         </label>
         <div className="relative">
-          <PinIcon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-gold" />
+          <PinIcon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-bone-mute" />
           <input
             ref={inputRef}
             id="location"
@@ -83,7 +83,7 @@ export function LocationStep({
 
       <button
         type="submit"
-        className="inline-flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-lg bg-gold px-5 text-base font-bold text-ink shadow-gold transition-colors hover:bg-gold-bright"
+        className="btn-gold min-h-[3.25rem] w-full px-5 text-base"
       >
         Continue
         <ArrowRightIcon className="h-5 w-5" />

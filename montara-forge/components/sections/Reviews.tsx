@@ -35,7 +35,7 @@ function Stars({ rating }: { rating: number }) {
   return (
     <p className="flex gap-0.5 text-lg leading-none" role="img" aria-label={`${rating} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <span key={n} aria-hidden="true" className={n <= rating ? "text-gold" : "text-bone/20"}>
+        <span key={n} aria-hidden="true" className={n <= rating ? "text-gold" : "text-bone/15"}>
           ★
         </span>
       ))}
@@ -47,25 +47,25 @@ export function Reviews() {
   // One review reads as a single wide card; three or more fill the grid.
   const layout = REVIEWS.length === 1 ? "max-w-2xl" : "sm:grid-cols-2 lg:grid-cols-3";
   return (
-    <section className="border-t border-line bg-ink-2">
+    <section className="border-y-2 border-coal bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
         <SectionHeading
           eyebrow="What Neighbors Say"
           title={
             <>
-              Word travels <span className="text-gold">in small towns.</span>
+              Word travels <span className="mark">in small towns.</span>
             </>
           }
         />
         <ul className={`mt-8 grid gap-4 ${layout}`}>
           {REVIEWS.map((r) => (
-            <li key={r.quote} className="flex flex-col rounded-xl border border-line bg-ink p-5 sm:p-6">
+            <li key={r.quote} className="flex flex-col border-2 border-coal bg-ink p-5 shadow-[6px_6px_0_var(--color-gold)] sm:p-6">
               <Stars rating={r.rating} />
-              <blockquote className="mt-3 flex-1 text-[0.95rem] leading-relaxed text-bone sm:text-base">
+              <blockquote className="mt-3 flex-1 text-[0.98rem] leading-relaxed text-bone sm:text-[1.05rem]">
                 &ldquo;{r.quote}&rdquo;
               </blockquote>
-              <footer className="mt-4 border-t border-line pt-3 text-sm">
-                <p className="font-semibold text-bone">{r.name}</p>
+              <footer className="mt-4 border-t-[1.5px] border-dashed border-line-strong pt-3 text-sm">
+                <p className="font-bold uppercase tracking-[0.08em] text-bone">{r.name}</p>
                 {(r.town || r.project) && (
                   <p className="text-bone-mute">{[r.town, r.project].filter(Boolean).join(" · ")}</p>
                 )}

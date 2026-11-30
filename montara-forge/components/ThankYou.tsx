@@ -40,7 +40,7 @@ export function ThankYou({
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="font-display text-[1.85rem] leading-[1.02] text-bone outline-none sm:text-[2.1rem]"
+          className="font-display text-[1.7rem] leading-[1.05] text-bone outline-none [font-stretch:115%] sm:text-[1.95rem]"
         >
           Let&rsquo;s get you on the phone{firstName ? `, ${firstName}` : ""}.
         </h2>
@@ -50,7 +50,7 @@ export function ThankYou({
           ring and we&rsquo;ll take it from here.
         </p>
 
-        <CallLink className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gold px-5 py-4 font-semibold text-ink transition hover:brightness-110">
+        <CallLink className="btn-gold mt-5 flex w-full px-5 py-4">
           <PhoneIcon className="h-5 w-5" />
           Call {SITE.phoneDisplay}
         </CallLink>
@@ -61,14 +61,14 @@ export function ThankYou({
   return (
     <div className="animate-rise" role="status" aria-live="polite">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold text-ink">
+        <span className="mt-0.5 grid h-[38px] w-[38px] shrink-0 place-items-center bg-gold text-coal">
           <CheckIcon className="h-5 w-5" />
         </span>
         <div>
           <h2
             ref={headingRef}
             tabIndex={-1}
-            className="font-display text-[1.85rem] leading-[1.02] text-bone outline-none sm:text-[2.1rem]"
+            className="font-display text-[1.7rem] leading-[1.05] text-bone outline-none [font-stretch:115%] sm:text-[1.95rem]"
           >
             Thank you{firstName ? `, ${firstName}` : ""}.
           </h2>
@@ -87,8 +87,8 @@ export function ThankYou({
 
       <p className="mt-5 text-center text-sm text-bone-mute">
         Would rather talk now?{" "}
-        <CallLink className="inline-flex items-center gap-1.5 font-semibold text-bone underline underline-offset-4 hover:text-gold">
-          <PhoneIcon className="h-4 w-4 text-gold" />
+        <CallLink className="inline-flex items-center gap-1.5 font-bold text-bone underline decoration-gold decoration-2 underline-offset-4">
+          <PhoneIcon className="h-4 w-4 text-bone" />
           Call {SITE.phoneDisplay}
         </CallLink>
       </p>

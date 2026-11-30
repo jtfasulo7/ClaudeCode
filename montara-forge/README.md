@@ -206,10 +206,28 @@ lib/
 
 ### Design notes
 
-- Palette: near-black `#0e0e10` base, warm bone text, a single gold accent
-  `#d4a73a`. All text pairings clear WCAG AA (gold is never used on light
-  surfaces; body copy is never low-contrast gray).
-- Fonts: **Big Shoulders** (display) + **Barlow** (body), self-hosted.
+- **Redesigned 2026-11-30 as a design test** (JT): the site was switched from the dark
+  theme to the light "job-site" system first built for Max Concrete
+  (`../max-concrete/`), kept in Montara's black + gold. **Only visuals changed.** The
+  copy, photos, review, form questions and GHL wiring are identical, so a change in
+  lead cost can be put down to the design. The pre-redesign version is in git history
+  just before that date, if the test says revert.
+- Palette: light concrete paper (`ink` #f1efeb), white cards (`ink-2`), black text
+  and bands (`bone` / `coal` #111113), gold `#d4a73a` as the accent **fill**. The token
+  names come from the dark theme, and their meanings flipped (see the top of
+  `globals.css`). Gold is never used as text on light surfaces (≈1.9:1). Headline
+  accents use the gold underline `.mark`, and gold text only appears on black.
+- Shapes: hard edges (radii are overridden in `@theme`), 2px black borders, solid
+  offset shadows (`shadow-forge` = gold under the form card, `.btn-gold` = black
+  under gold buttons). Signature pieces: the black slab behind the form on desktop,
+  the black trust band, caption plates under the photos, numbered gold squares on a
+  dashed line, city chips, the gold full-bleed CTA band and the black footer.
+- Font: **Archivo** variable (`next/font`, `axes: ["wdth"]`). Headlines use the wide
+  cut (`font-display` = `font-stretch: 118%`, weight 800).
+- Header wordmark stacks to MONTARA / FORGE under 420px so the call button fits.
+- Timeline question offers ASAP / within a month / 1–3 months. "Just getting
+  prices" was removed from `TIMELINE_OPTIONS` on 2026-11-30, but stays in `TIMELINES`
+  and `LABELS` so older cached pages can still submit it.
 - The hero form is the LCP element. No images above the fold, no animation
   libraries, CSS-only transitions that respect `prefers-reduced-motion`.
 - Zero exits: no nav, no external links. Only `tel:` and `/privacy`.

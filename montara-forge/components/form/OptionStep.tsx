@@ -43,8 +43,8 @@ export function OptionStep<T extends string>({
             </span>
             <span
               aria-hidden="true"
-              className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border transition-colors ${
-                selected ? "border-gold bg-gold text-ink" : "border-line-strong text-bone-mute"
+              className={`grid h-[26px] w-[26px] shrink-0 place-items-center border-[1.5px] transition-colors ${
+                selected ? "border-coal bg-coal text-gold" : "border-line-strong text-bone-mute"
               }`}
             >
               {selected ? <CheckIcon className="h-4 w-4" /> : <ArrowRightIcon className="h-4 w-4" />}

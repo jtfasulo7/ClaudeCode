@@ -187,7 +187,7 @@ export function LeadForm() {
   return (
     <FormShell>
       {/* No step counter or progress bar, on purpose: testing whether hiding progress lifts completion. */}
-      <p className="text-xs font-medium text-bone-mute">Free · No obligation · ~30 seconds</p>
+      <p className="inline-block bg-coal px-2 py-1 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-white">Free · No obligation · ~30 seconds</p>
 
       {/* Step body (re-mounted per step so the enter animation replays) */}
       <div
@@ -197,7 +197,7 @@ export function LeadForm() {
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="mt-5 font-display text-[1.75rem] leading-[1.02] text-bone outline-none sm:text-[2rem]"
+          className="mt-4 font-display text-[1.45rem] leading-[1.08] text-bone outline-none [font-stretch:115%] sm:text-[1.7rem]"
         >
           {QUESTION[stepId]}
         </h2>
@@ -231,13 +231,13 @@ export function LeadForm() {
       </div>
 
       {/* Footer row: back + trust line */}
-      <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
+      <div className="mt-5 flex items-center justify-between gap-3 border-t-[1.5px] border-dashed border-line-strong pt-3.5">
         {stepIndex > 0 ? (
           <button
             type="button"
             onClick={() => go("back")}
             disabled={status === "submitting"}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-bone-mute transition-colors hover:text-bone disabled:opacity-50"
+            className="inline-flex min-h-10 items-center gap-1.5 px-2 text-sm font-bold text-bone-mute transition-colors hover:text-bone disabled:opacity-50"
           >
             <ArrowLeftIcon className="h-4 w-4" />
             Back
@@ -246,7 +246,7 @@ export function LeadForm() {
           <span />
         )}
         <p className="inline-flex items-center gap-1.5 text-xs font-medium text-bone-mute">
-          <ShieldIcon className="h-4 w-4 text-gold" />
+          <ShieldIcon className="h-4 w-4 text-bone" />
           Licensed &amp; Insured in {SITE.state}
         </p>
       </div>
@@ -259,11 +259,8 @@ function FormShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       id={SITE.formAnchorId}
-      className="relative scroll-mt-20 rounded-2xl border border-line-strong bg-ink-2 p-4 shadow-forge sm:p-6"
+      className="relative scroll-mt-24 rounded-[4px] border-2 border-coal bg-white p-4 shadow-forge sm:p-6 sm:shadow-[12px_12px_0_var(--color-gold)]"
     >
-      {/* Gold corner brackets — a small "forged" brand moment */}
-      <span aria-hidden="true" className="pointer-events-none absolute -left-px -top-px h-5 w-5 rounded-tl-2xl border-l-2 border-t-2 border-gold" />
-      <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px h-5 w-5 rounded-br-2xl border-b-2 border-r-2 border-gold" />
       {children}
     </div>
   );

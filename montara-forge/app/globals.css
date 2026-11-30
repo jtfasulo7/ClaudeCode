@@ -1,48 +1,68 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Montara Forge — design tokens
-   Charcoal-black base, a single gold accent, warm bone text.
-   All pairings below clear WCAG AA on their intended surfaces:
-     bone      on ink   ≈ 16:1
-     bone-mute on ink   ≈  9:1
-     gold      on ink   ≈  9:1
-     ink       on gold  ≈  9:1
+   Montara Forge — design tokens (light "job-site" system, 2026-11-30)
+
+   Same funnel, new skin: light concrete greys, black bands and type, and
+   Montara's gold as the accent FILL. Hard edges, solid offset shadows, wide
+   Archivo type. (The look Max Concrete's page uses, in black + gold.)
+
+   Token NAMES are kept from the dark theme so every page re-skins at once,
+   but their MEANING flipped:
+     ink*   = surfaces  (ink = page paper, ink-2/3 = white cards)
+     bone*  = text      (bone = near-black, bone-mute = steel grey)
+     coal   = black bands (trust strip, slab, footer) + text ON gold
+   Contrast rules:
+     gold is a FILL on light surfaces (coal on gold ≈ 9:1) — never gold TEXT
+     on paper/white (≈ 1.9:1). Gold text only on coal (≈ 8:1).
+     bone on ink ≈ 17:1 · bone-mute on ink ≈ 7:1
 ------------------------------------------------------------------- */
 @theme inline {
-  --color-ink: #0e0e10;
-  --color-ink-2: #141417;
-  --color-ink-3: #1b1b20;
-  --color-ink-4: #26262d;
-  --color-line: rgba(255, 255, 255, 0.08);
-  --color-line-strong: rgba(255, 255, 255, 0.16);
+  --color-ink: #f1efeb;
+  --color-ink-2: #ffffff;
+  --color-ink-3: #ffffff;
+  --color-ink-4: #f6f4f0;
+  --color-paper-2: #e7e4df;
+  --color-line: rgba(17, 17, 19, 0.13);
+  --color-line-strong: rgba(17, 17, 19, 0.3);
 
-  --color-bone: #f4f1ea;
-  --color-bone-mute: #b8b3a8;
+  --color-bone: #111113;
+  --color-bone-mute: #4f5259;
+
+  --color-coal: #111113;
+  --color-coal-2: #1d1d21;
 
   --color-gold: #d4a73a;
-  --color-gold-bright: #ebc55a;
+  --color-gold-bright: #e2b94f;
   --color-gold-deep: #a37a1d;
-  --color-gold-dim: rgba(212, 167, 58, 0.12);
+  --color-gold-dim: rgba(212, 167, 58, 0.16);
+  --color-gold-tint: #fbf4e2;
 
-  --color-danger: #f2a5a5;
+  --color-danger: #b42318;
 
-  --font-display: var(--font-display), "Arial Narrow", Impact, sans-serif;
-  --font-body: var(--font-body), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
 
-  --shadow-forge: 0 30px 60px -20px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(255, 255, 255, 0.06) inset;
-  --shadow-gold: 0 10px 30px -10px rgba(212, 167, 58, 0.45);
+  /* Hard edges everywhere except true circles (rounded-full). */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
 
-  --animate-step-forward: step-forward 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-step-back: step-back 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-rise: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* Solid offset shadows — no blur, no glow. */
+  --shadow-forge: 8px 8px 0 var(--color-gold);
+  --shadow-gold: 4px 4px 0 var(--color-coal);
+
+  --animate-step-forward: step-forward 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-step-back: step-back 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-rise: rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-spin-slow: spin 900ms linear infinite;
 
   @keyframes step-forward {
     from {
       opacity: 0;
-      transform: translateX(28px);
+      transform: translateX(24px);
     }
     to {
       opacity: 1;
@@ -52,7 +72,7 @@
   @keyframes step-back {
     from {
       opacity: 0;
-      transform: translateX(-28px);
+      transform: translateX(-24px);
     }
     to {
       opacity: 1;
@@ -62,7 +82,7 @@
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(14px);
+      transform: translateY(12px);
     }
     to {
       opacity: 1;
@@ -85,20 +105,19 @@ body {
   background: var(--color-ink);
   color: var(--color-bone);
   font-family: var(--font-body);
-  font-feature-settings: "ss01", "cv11";
+  font-stretch: 100%;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
   background: var(--color-gold);
-  color: var(--color-ink);
+  color: var(--color-coal);
 }
 
-/* Shared focus ring — visible on dark surfaces, gold to match the brand. */
+/* Focus ring: black (gold on light would be too faint to see). */
 :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 3px solid var(--color-coal);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -117,80 +136,66 @@ body {
 /* ------------------------------------------------------------------
    Utilities
 ------------------------------------------------------------------- */
+
+/* Display type: wide + heavy. */
 @utility font-display {
   font-family: var(--font-display);
   font-weight: 800;
-  letter-spacing: 0.005em;
-  line-height: 0.95;
+  font-stretch: 118%;
+  letter-spacing: -0.012em;
+  line-height: 1.02;
 }
 
-/* Small uppercase section labels: "01 — RECENT WORK" */
+/* Section label: gold square + uppercase steel text. */
 @utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
   font-family: var(--font-body);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-gold);
+  color: var(--color-bone-mute);
+}
+.eyebrow::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  background: var(--color-gold);
 }
 
-/* Fine film-grain overlay. Pure CSS, paints once, no JS. */
+/* Headline accent on light surfaces: heavy gold underline (gold TEXT would be unreadable). */
+@utility mark {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-gold);
+  text-decoration-thickness: 0.15em;
+  text-underline-offset: 0.12em;
+  text-decoration-skip-ink: none;
+}
+
+/* Header rule (kept as a utility so the legal pages' markup still works). */
+@utility hatch {
+  background: var(--color-coal);
+}
+
+/* Retired dark-theme textures — kept as no-ops so stray class names are harmless. */
 @utility grain {
   position: relative;
-  isolation: isolate;
 }
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.06;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  background-size: 160px 160px;
-}
-
-/* Diagonal "hazard" hatch used as a brand texture (header rule, dividers). */
-@utility hatch {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    var(--color-gold) 0 6px,
-    transparent 6px 14px
-  );
-}
-
-/* Hero atmosphere: forge-glow top-left, vignette, faint grid. */
 @utility forge-bg {
   background-color: var(--color-ink);
-  background-image:
-    radial-gradient(
-      900px 520px at 12% -10%,
-      rgba(212, 167, 58, 0.18),
-      transparent 60%
-    ),
-    radial-gradient(
-      700px 420px at 100% 110%,
-      rgba(212, 167, 58, 0.07),
-      transparent 60%
-    ),
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size:
-    auto,
-    auto,
-    48px 48px,
-    48px 48px;
 }
 
 /* Placeholder tile for job photos until real images are dropped in. */
 @utility photo-placeholder {
-  background-color: var(--color-ink-3);
+  background-color: var(--color-paper-2);
   background-image:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.04) 25%, transparent 25%),
-    linear-gradient(225deg, rgba(255, 255, 255, 0.04) 25%, transparent 25%),
-    linear-gradient(45deg, rgba(255, 255, 255, 0.04) 25%, transparent 25%),
-    linear-gradient(315deg, rgba(255, 255, 255, 0.04) 25%, var(--color-ink-3) 25%);
+    linear-gradient(135deg, rgba(0, 0, 0, 0.04) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(0, 0, 0, 0.04) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(0, 0, 0, 0.04) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(0, 0, 0, 0.04) 25%, var(--color-paper-2) 25%);
   background-position:
     20px 0,
     20px 0,
@@ -203,9 +208,9 @@ body {
 @utility input-base {
   width: 100%;
   min-height: 3.25rem;
-  border-radius: 0.5rem;
-  border: 1px solid var(--color-line-strong);
-  background: var(--color-ink);
+  border-radius: 3px;
+  border: 1.5px solid var(--color-line-strong);
+  background: #ffffff;
   color: var(--color-bone);
   padding: 0.75rem 0.95rem;
   font-size: 1rem;
@@ -215,12 +220,12 @@ body {
     box-shadow 150ms ease;
 }
 .input-base::placeholder {
-  color: rgba(184, 179, 168, 0.55);
+  color: #8b8e94;
 }
 .input-base:focus {
   outline: none;
-  border-color: var(--color-gold);
-  box-shadow: 0 0 0 3px rgba(212, 167, 58, 0.22);
+  border-color: var(--color-coal);
+  box-shadow: 0 0 0 3px rgba(212, 167, 58, 0.45);
 }
 .input-base[aria-invalid="true"] {
   border-color: var(--color-danger);
@@ -232,52 +237,80 @@ body {
   display: flex;
   width: 100%;
   align-items: center;
-  gap: 0.875rem;
+  gap: 0.75rem;
   min-height: 3.5rem;
-  border-radius: 0.625rem;
-  border: 1px solid var(--color-line-strong);
-  background: linear-gradient(180deg, var(--color-ink-3), var(--color-ink-2));
+  border-radius: 3px;
+  border: 1.5px solid var(--color-line-strong);
+  background: #ffffff;
   color: var(--color-bone);
   text-align: left;
-  padding: 0.8rem 1rem;
-  font-weight: 600;
+  padding: 0.7rem 0.75rem 0.7rem 1rem;
+  font-weight: 650;
   font-size: 1rem;
   line-height: 1.2;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition:
-    border-color 140ms ease,
-    background 140ms ease,
-    transform 120ms ease;
+    border-color 120ms ease,
+    background 120ms ease,
+    transform 100ms ease;
 }
 .option-card::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 10px;
-  bottom: 10px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
+  left: -1.5px;
+  top: -1.5px;
+  bottom: -1.5px;
+  width: 5px;
   background: var(--color-gold);
-  opacity: 0;
-  transition: opacity 140ms ease;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 140ms ease;
 }
 @media (hover: hover) {
   .option-card:hover {
-    border-color: var(--color-gold);
-    background: linear-gradient(180deg, var(--color-ink-4), var(--color-ink-3));
+    border-color: var(--color-coal);
   }
   .option-card:hover::before {
-    opacity: 1;
+    transform: none;
   }
 }
 .option-card:active {
   transform: scale(0.985);
 }
 .option-card[data-selected="true"] {
-  border-color: var(--color-gold);
-  background: linear-gradient(180deg, #2a2415, var(--color-ink-3));
+  border-color: var(--color-coal);
+  background: var(--color-gold-tint);
 }
 .option-card[data-selected="true"]::before {
-  opacity: 1;
+  transform: none;
+}
+
+/* Primary button: gold fill, black text + border, solid black offset shadow. */
+@utility btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 2px solid var(--color-coal);
+  border-radius: 3px;
+  background: var(--color-gold);
+  color: var(--color-coal);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 4px 4px 0 var(--color-coal);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background 150ms ease;
+}
+.btn-gold:hover {
+  background: var(--color-gold-bright);
+}
+.btn-gold:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--color-coal);
+}
+.btn-gold:disabled {
+  transform: none;
 }

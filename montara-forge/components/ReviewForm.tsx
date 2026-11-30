@@ -76,8 +76,8 @@ export function ReviewForm() {
 
   if (status === "done") {
     return (
-      <div className="rounded-xl border border-line bg-ink-2 p-6 text-center sm:p-8" role="status">
-        <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-gold-dim text-gold">
+      <div className="border-2 border-coal bg-white p-6 text-center shadow-[8px_8px_0_var(--color-gold)] sm:p-8" role="status">
+        <span className="mx-auto grid h-12 w-12 place-items-center bg-gold text-coal">
           <CheckIcon className="h-6 w-6" />
         </span>
         <h2 className="mt-4 font-display text-3xl text-bone">Thank you, {values.firstName.trim()}.</h2>
@@ -89,7 +89,7 @@ export function ReviewForm() {
   const shown = hover || values.rating;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-5 rounded-xl border border-line bg-ink-2 p-5 sm:p-7">
+    <form onSubmit={onSubmit} noValidate className="grid gap-5 border-2 border-coal bg-white p-5 shadow-[8px_8px_0_var(--color-gold)] sm:p-7">
       <fieldset>
         <legend className="mb-2 text-[0.95rem] font-semibold text-bone">How did we do?</legend>
         <div
@@ -111,7 +111,7 @@ export function ReviewForm() {
               onClick={() => set("rating", n)}
               onMouseEnter={() => setHover(n)}
               disabled={submitting}
-              className="grid h-12 w-12 place-items-center rounded-md text-bone/20 transition-colors data-[on=true]:text-gold"
+              className="grid h-12 w-12 place-items-center rounded-md text-bone/15 transition-colors data-[on=true]:text-gold"
               data-on={n <= shown}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-9 w-9 fill-current">
@@ -235,7 +235,7 @@ export function ReviewForm() {
           checked={values.okToShare}
           onChange={(e) => set("okToShare", e.target.checked)}
           disabled={submitting}
-          className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-gold)]"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-coal)]"
         />
         It&rsquo;s OK for {SITE.name} to share my review on its website, with my first name and last initial.
       </label>
@@ -250,7 +250,7 @@ export function ReviewForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex min-h-[3.5rem] w-full items-center justify-center gap-2 rounded-lg bg-gold px-5 text-lg font-bold text-ink shadow-gold transition-colors hover:bg-gold-bright disabled:cursor-wait disabled:opacity-80"
+        className="btn-gold min-h-[3.5rem] w-full px-5 text-lg disabled:cursor-wait disabled:opacity-80"
       >
         {submitting ? (
           <>

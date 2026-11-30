@@ -170,7 +170,7 @@ export function ContactStep({
         <label
           htmlFor="contact-consent"
           className={`flex cursor-pointer gap-3 rounded-lg border p-3 transition-colors ${
-            errors.consent ? "border-danger/70 bg-danger/5" : "border-line bg-ink/60"
+            errors.consent ? "border-danger bg-danger/5" : "border-line bg-ink"
           }`}
         >
           <input
@@ -182,7 +182,7 @@ export function ContactStep({
             aria-invalid={!!errors.consent}
             aria-describedby={errors.consent ? "contact-consent-error" : undefined}
             disabled={submitting}
-            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-gold"
+            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-coal"
           />
           <span className="text-[0.8rem] leading-snug text-bone-mute">
             By checking this box, I agree to receive text messages from {SITE.name} about my
@@ -193,7 +193,7 @@ export function ContactStep({
               href="/privacy#sms-terms"
               target="_blank"
               rel="noopener"
-              className="font-semibold text-bone underline underline-offset-2 hover:text-gold"
+              className="font-bold text-bone underline decoration-gold decoration-2 underline-offset-2"
             >
               Privacy Policy &amp; SMS Terms
             </Link>
@@ -211,7 +211,7 @@ export function ContactStep({
         type="submit"
         disabled={submitting}
         aria-busy={submitting}
-        className="mt-1 inline-flex min-h-[3.5rem] w-full items-center justify-center gap-2 rounded-lg bg-gold px-5 text-lg font-bold text-ink shadow-gold transition-colors hover:bg-gold-bright disabled:cursor-wait disabled:opacity-80"
+        className="btn-gold mt-1 min-h-[3.5rem] w-full px-5 text-lg disabled:cursor-wait disabled:opacity-80"
       >
         {submitting ? (
           <>

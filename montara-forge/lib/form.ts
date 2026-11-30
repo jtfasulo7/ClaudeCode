@@ -44,7 +44,9 @@ export const TIMELINE_OPTIONS: Option<Timeline>[] = [
   { value: "asap", label: "As soon as possible" },
   { value: "within-month", label: "Within a month" },
   { value: "1-3-months", label: "1–3 months" },
-  { value: "pricing", label: "Just getting prices for now" },
+  /* "pricing" ("Just getting prices for now") is deliberately NOT offered
+     (removed 2026-11-30 per JT): leads must pick a real timeframe. It stays in
+     TIMELINES + LABELS so a visitor on an older cached page can still submit. */
 ];
 
 /**

@@ -16,16 +16,15 @@ const EFFECTIVE_DATE = "August 31, 2026";
 export default function TermsPage() {
   return (
     <>
-      <header className="border-b border-line bg-ink/85">
+      <header className="border-b-2 border-coal bg-white">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:h-16 sm:px-6">
           <Link href="/" aria-label={`${SITE.name} home`}>
             <Logo />
           </Link>
-          <CallLink className="text-sm font-semibold text-gold hover:underline">
+          <CallLink className="inline-flex h-10 items-center bg-coal px-3 text-sm font-bold text-white hover:bg-coal-2">
             {SITE.phoneDisplay}
           </CallLink>
         </div>
-        <div className="hatch h-[3px] opacity-70" aria-hidden="true" />
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
@@ -208,14 +207,14 @@ export default function TermsPage() {
         <p className="mt-12">
           <Link
             href="/"
-            className="inline-flex min-h-12 items-center rounded-lg bg-gold px-5 font-bold text-ink hover:bg-gold-bright"
+            className="btn-gold min-h-12 px-5"
           >
             &larr; Back to estimate form
           </Link>
         </p>
       </main>
 
-      <footer className="border-t border-line bg-ink-2 py-8 text-center text-sm text-bone-mute">
+      <footer className="bg-coal py-8 text-center text-sm text-[#c9cbd0]">
         © {new Date().getFullYear()} {SITE.name} · Licensed &amp; Insured in {SITE.state}
       </footer>
     </>

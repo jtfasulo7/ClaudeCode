@@ -20,37 +20,37 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section className="border-y border-line bg-ink-2">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+    <section className="border-y-2 border-coal bg-white">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-22">
         <SectionHeading
           eyebrow="How It Works"
           title={
             <>
-              Three steps. <span className="text-gold">Zero runaround.</span>
+              Three steps. <span className="mark">Zero runaround.</span>
             </>
           }
         />
 
-        <ol className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-3 sm:gap-6">
+        {/* Numbered gold squares on a dashed line: down the left on phones, across on desktop. */}
+        <ol className="mt-9 grid gap-7 md:mt-12 md:grid-cols-3 md:gap-8">
           {STEPS.map((s, i) => (
-            <li
-              key={s.n}
-              className="relative rounded-xl border border-line bg-ink p-5 pt-4 sm:p-6"
-            >
-              <span
-                aria-hidden="true"
-                className="font-display text-[4.5rem] leading-none text-gold/90 sm:text-[5.5rem]"
-              >
-                {s.n}
-              </span>
+            <li key={s.n} className="relative pl-16 md:pl-0 md:pt-16">
               {i < STEPS.length - 1 && (
                 <span
                   aria-hidden="true"
-                  className="absolute right-4 top-6 hidden h-px w-10 bg-gold/40 sm:block"
+                  className="absolute left-[21px] top-[46px] -bottom-[30px] w-[2px] bg-[repeating-linear-gradient(to_bottom,var(--color-line-strong)_0_6px,transparent_6px_11px)] md:left-[52px] md:-right-[28px] md:top-[21px] md:bottom-auto md:h-[2px] md:w-auto md:bg-[repeating-linear-gradient(to_right,var(--color-line-strong)_0_6px,transparent_6px_11px)]"
                 />
               )}
-              <h3 className="mt-1 text-lg font-bold leading-tight text-bone">{s.title}</h3>
-              <p className="mt-2 text-[0.95rem] leading-relaxed text-bone-mute">{s.body}</p>
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-0 grid h-11 w-11 place-items-center border-2 border-coal bg-gold text-[1.15rem] font-black text-coal [font-stretch:125%]"
+              >
+                {s.n}
+              </span>
+              <h3 className="pt-2 text-[1.12rem] font-extrabold leading-tight text-bone [font-stretch:110%] md:pt-0">
+                {s.title}
+              </h3>
+              <p className="mt-1.5 max-w-[26rem] text-[0.96rem] leading-relaxed text-bone-mute">{s.body}</p>
             </li>
           ))}
         </ol>

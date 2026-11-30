@@ -31,8 +31,8 @@ export function StickyBar() {
   return (
     <div
       aria-hidden={!visible}
-      className={`fixed inset-x-0 bottom-0 z-50 border-t border-line bg-ink/95 px-3 pt-2.5 backdrop-blur-md transition-transform duration-300 md:hidden ${
-        visible ? "translate-y-0" : "translate-y-full"
+      className={`fixed inset-x-0 bottom-0 z-50 border-t-2 border-coal bg-white px-3 pt-2.5 transition-transform duration-300 md:hidden ${
+        visible ? "translate-y-0" : "translate-y-[110%]"
       }`}
       style={{ paddingBottom: "calc(0.625rem + env(safe-area-inset-bottom))" }}
     >
@@ -41,13 +41,13 @@ export function StickyBar() {
           type="button"
           onClick={scrollToForm}
           tabIndex={visible ? 0 : -1}
-          className="inline-flex min-h-12 flex-1 items-center justify-center rounded-lg bg-gold px-4 text-base font-bold text-ink shadow-gold"
+          className="btn-gold min-h-12 flex-1 px-4 text-base !shadow-none"
         >
           Get My Free Estimate
         </button>
         <CallLink
           ariaLabel={`Call ${SITE.phoneDisplay}`}
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-gold/60 text-gold"
+          className="grid h-12 w-12 shrink-0 place-items-center bg-coal text-gold"
         >
           <PhoneIcon className="h-5 w-5" />
         </CallLink>

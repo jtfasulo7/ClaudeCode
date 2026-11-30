@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Big_Shoulders, Barlow } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { MetaPixel } from "@/components/MetaPixel";
 import { AttributionProbe } from "@/components/AttributionProbe";
 import { SITE } from "@/lib/site";
@@ -7,23 +7,14 @@ import "./globals.css";
 
 /**
  * Self-hosted via next/font (downloaded at build, served from our origin —
- * no runtime request to Google). Display: Big Shoulders — an industrial
- * signage face. Body: Barlow — legible, slightly squared, built for forms.
+ * no runtime request to Google). One variable file covers every weight AND
+ * width: headlines use the wide cut (font-stretch 118%), body text normal.
+ * globals.css points both --font-display and --font-body at it.
  */
-const display = Big_Shoulders({
-  variable: "--font-display",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["700", "800", "900"],
-  display: "swap",
-  // next/font has no fallback metrics for this face yet; we supply our own.
-  adjustFontFallback: false,
-  fallback: ["Arial Narrow", "Impact", "sans-serif"],
-});
-
-const body = Barlow({
-  variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  axes: ["wdth"],
   display: "swap",
 });
 
@@ -55,13 +46,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0e0e10",
-  colorScheme: "dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} h-full antialiased`}>
+    <html lang="en" className={`${archivo.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-ink text-bone">
         {children}
         <MetaPixel />

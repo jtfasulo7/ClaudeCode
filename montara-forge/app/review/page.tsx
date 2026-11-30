@@ -17,22 +17,21 @@ export const metadata: Metadata = {
 export default function ReviewPage() {
   return (
     <>
-      <header className="border-b border-line bg-ink/85">
+      <header className="border-b-2 border-coal bg-white">
         <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4 sm:h-16 sm:px-6">
           <Link href="/" aria-label={`${SITE.name} home`}>
             <Logo />
           </Link>
-          <CallLink className="text-sm font-semibold text-gold hover:underline">
+          <CallLink className="inline-flex h-10 items-center bg-coal px-3 text-sm font-bold text-white hover:bg-coal-2">
             {SITE.phoneDisplay}
           </CallLink>
         </div>
-        <div className="hatch h-[3px] opacity-70" aria-hidden="true" />
       </header>
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
         <p className="eyebrow">Leave a Review</p>
         <h1 className="mt-2 font-display text-4xl leading-[0.98] text-bone sm:text-5xl">
-          How did your concrete <span className="text-gold">turn out?</span>
+          How did your concrete <span className="mark">turn out?</span>
         </h1>
         <p className="mt-3 text-bone-mute">
           Thanks for choosing {SITE.name}. A few words about the job go a long way for a small crew.
@@ -43,7 +42,7 @@ export default function ReviewPage() {
         </div>
       </main>
 
-      <footer className="border-t border-line bg-ink-2 py-8 text-center text-sm text-bone-mute">
+      <footer className="bg-coal py-8 text-center text-sm text-[#c9cbd0]">
         © {new Date().getFullYear()} {SITE.name} · Licensed &amp; Insured in {SITE.state}
       </footer>
     </>

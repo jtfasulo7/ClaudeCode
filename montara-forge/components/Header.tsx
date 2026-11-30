@@ -9,17 +9,17 @@ import { SITE } from "@/lib/site";
  */
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ink/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
+    <header className="sticky top-0 z-40 border-b-2 border-coal bg-white">
+      <div className="mx-auto flex h-[60px] max-w-6xl items-center justify-between gap-3 px-4 sm:h-[68px] sm:px-6 lg:h-[76px]">
         <Logo />
-        <CallLink className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-gold/60 px-2.5 text-[0.85rem] font-semibold text-gold transition-colors hover:bg-gold hover:text-ink sm:h-11 sm:gap-2 sm:px-4 sm:text-[0.95rem]">
-          <PhoneIcon className="h-4 w-4" />
+        <CallLink className="inline-flex h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap bg-coal px-2.5 text-[0.84rem] font-bold text-white transition-colors hover:bg-coal-2 sm:h-[46px] sm:gap-2 sm:px-[18px] sm:text-[0.95rem]">
+          <PhoneIcon className="h-4 w-4 text-gold" />
           <span>
-            Call <span className="tabular-nums">{SITE.phoneDisplay}</span>
+            <span className="max-[399px]:hidden">Call </span>
+            <span className="tabular-nums">{SITE.phoneDisplay}</span>
           </span>
         </CallLink>
       </div>
-      <div className="hatch h-[3px] opacity-70" aria-hidden="true" />
     </header>
   );
 }
