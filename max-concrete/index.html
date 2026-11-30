@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Max Concrete LLC — Georgia concrete estimate page. Notes for editing: see README.md. -->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Free Concrete Estimates in Metro Atlanta | Max Concrete</title>
+<meta name="description" content="New driveways, patios, sidewalks, pool decks, porches and slabs across Metro Atlanta and Georgia. Free on-site estimate and a firm written price.">
+<meta name="theme-color" content="#0f1012">
+<link rel="icon" type="image/svg+xml" href="/images/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
+
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+/* Charcoal-grey base, a single orange accent (the client's brand colors).
+   Pairings: text on ink ≈ 16:1 · mute on ink ≈ 8.5:1 · orange on ink ≈ 7:1 · ink on orange ≈ 7:1 */
+:root{
+  --ink:#0f1012;
+  --ink-2:#16171a;
+  --ink-3:#1d1f23;
+  --ink-4:#282a2f;
+  --line:rgba(255,255,255,.08);
+  --line-strong:rgba(255,255,255,.16);
+  --bone:#eef0f2;
+  --mute:#a7acb3;
+  --or:#f2811d;
+  --or-bright:#ff9a3d;
+  --or-dim:rgba(242,129,29,.12);
+  --danger:#f2a5a5;
+  --fd:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --fb:'Barlow','Helvetica Neue',Arial,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --shadow-card:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06) inset;
+  --shadow-or:0 10px 30px -10px rgba(242,129,29,.5);
+}
+
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--fb);background:var(--ink);color:var(--bone);line-height:1.55;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+::selection{background:var(--or);color:var(--ink)}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px;border-radius:4px}
+.wrap{max-width:72rem;margin:0 auto;padding:0 16px}
+@media (min-width:640px){.wrap{padding:0 24px}}
+.tnum{font-variant-numeric:tabular-nums}
+.or{color:var(--or)}
+.ico{width:20px;height:20px;flex:none}
+.ico-sm{width:16px;height:16px;flex:none}
+.fd{font-family:var(--fd);font-weight:800;letter-spacing:.005em;line-height:.95}
+
+/* Textures: faint grid + orange glow, film grain, hazard hatch */
+.forge{position:relative;isolation:isolate;background-color:var(--ink);background-image:
+  radial-gradient(900px 520px at 12% -10%,rgba(242,129,29,.17),transparent 60%),
+  radial-gradient(700px 420px at 100% 110%,rgba(242,129,29,.07),transparent 60%),
+  linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:auto,auto,48px 48px,48px 48px;overflow:hidden}
+.forge::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.06;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-size:160px 160px}
+.forge>.wrap{position:relative;z-index:1}
+.hatch{height:3px;opacity:.7;background-image:repeating-linear-gradient(-45deg,var(--or) 0 6px,transparent 6px 14px)}
+
+/* ─── Header: logo + tap-to-call. No navigation. ─── */
+.hdr{position:sticky;top:0;z-index:40;background:rgba(15,16,18,.86);border-bottom:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px}
+@media (min-width:640px){.hdr .wrap{height:64px}}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;border:1.5px solid var(--or);font-family:var(--fd);font-weight:800;font-size:.95rem;color:var(--or);letter-spacing:.02em}
+.brand-name{font-family:var(--fd);font-weight:800;font-size:1.35rem;letter-spacing:.04em;line-height:1;white-space:nowrap}
+@media (min-width:640px){.brand-mark{width:38px;height:38px;font-size:1.05rem}.brand-name{font-size:1.55rem}}
+.call-hdr{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 10px;flex:none;white-space:nowrap;border:1px solid rgba(242,129,29,.6);border-radius:6px;color:var(--or);font-weight:600;font-size:.85rem;text-decoration:none;transition:background .15s,color .15s}
+.call-hdr:hover{background:var(--or);color:var(--ink)}
+@media (min-width:640px){.call-hdr{height:44px;padding:0 16px;gap:8px;font-size:.95rem}}
+@media (max-width:360px){.call-hdr .lbl{display:none}}
+
+/* ─── Shared section bits ─── */
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:.72rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--or)}
+.eyebrow::before{content:"";width:28px;height:1.5px;background:var(--or);flex:none}
+.eyebrow.bare::before{display:none}
+.h2{margin-top:12px;font-family:var(--fd);font-weight:800;font-size:2.25rem;line-height:.98;max-width:42rem}
+@media (min-width:640px){.h2{font-size:3rem}}
+.section{padding-top:56px;padding-bottom:56px}
+@media (min-width:640px){.section{padding-top:88px;padding-bottom:88px}}
+.band{background:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 28px;border-radius:8px;background:var(--or);color:var(--ink);font-weight:700;font-size:1.08rem;text-decoration:none;box-shadow:var(--shadow-or);transition:background .15s}
+.btn:hover{background:var(--or-bright)}
+.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 24px;border-radius:8px;border:1px solid var(--line-strong);color:var(--bone);font-weight:600;text-decoration:none;transition:border-color .15s,color .15s}
+.btn-ghost:hover{border-color:var(--or);color:var(--or)}
+.btn-ghost .ico{color:var(--or)}
+
+/* ─── Hero + form. On phones the form IS the hero. ─── */
+.hero .wrap{display:grid;gap:24px;padding-top:16px;padding-bottom:40px}
+.seam{display:none;position:absolute;top:0;bottom:0;left:6%;width:1px;background:linear-gradient(to bottom,transparent,rgba(242,129,29,.4),transparent);z-index:1}
+.hero-eyebrow{font-size:.72rem}
+.hero-eyebrow::before{display:none}
+.hero h1{margin-top:10px;font-family:var(--fd);font-weight:800;font-size:2.05rem;line-height:.96}
+.hero-sub{display:none;margin-top:16px;max-width:36rem;color:var(--mute);font-size:1.1rem;line-height:1.65}
+.hero-trust{display:none;margin-top:24px;list-style:none;gap:12px}
+.hero-trust li{display:flex;align-items:center;gap:10px;font-weight:500;font-size:.95rem}
+.hero-trust .ico{color:var(--or)}
+.ghost-mark{display:none;margin-top:40px;font-family:var(--fd);font-weight:800;font-size:11rem;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(242,129,29,.2);user-select:none;pointer-events:none}
+@media (min-width:640px){
+  .hero .wrap{padding-top:40px}
+  .hero h1{margin-top:12px;font-size:3rem}
+  .hero-sub{display:block}
+}
+@media (min-width:1024px){
+  .seam{display:block}
+  .hero .wrap{grid-template-columns:1.05fr .95fr;align-items:start;gap:48px;padding-top:64px;padding-bottom:80px}
+  .hero-copy{padding-top:16px}
+  .hero h1{font-size:4.25rem}
+  .hero-trust{display:grid}
+  .ghost-mark{display:block}
+  .form-col{position:sticky;top:96px}
+}
+.rise{animation:rise 600ms var(--ease) both}
+.d1{animation-delay:60ms}.d2{animation-delay:120ms}.d3{animation-delay:180ms}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ─── Form card ─── */
+.card{position:relative;scroll-margin-top:80px;background:var(--ink-2);border:1px solid var(--line-strong);border-radius:16px;padding:16px;box-shadow:var(--shadow-card)}
+@media (min-width:640px){.card{padding:24px}}
+.card::before,.card::after{content:"";position:absolute;width:20px;height:20px;pointer-events:none}
+.card::before{left:-1px;top:-1px;border-left:2px solid var(--or);border-top:2px solid var(--or);border-top-left-radius:16px}
+.card::after{right:-1px;bottom:-1px;border-right:2px solid var(--or);border-bottom:2px solid var(--or);border-bottom-right-radius:16px}
+.prog-note{font-size:.75rem;font-weight:500;color:var(--mute)}
+.q{margin-top:20px;font-family:var(--fd);font-weight:800;font-size:1.75rem;line-height:1.02;outline:none}
+@media (min-width:640px){.q{font-size:2rem}}
+.step-body{margin-top:16px}
+.fwd{animation:fwd 260ms var(--ease) both}
+.back{animation:bck 260ms var(--ease) both}
+@keyframes fwd{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes bck{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:12px 14px 12px 16px;border:1px solid var(--line-strong);border-radius:10px;background:linear-gradient(180deg,var(--ink-3),var(--ink-2));text-align:left;font-weight:600;font-size:1rem;line-height:1.2;-webkit-tap-highlight-color:transparent;transition:border-color .14s,background .14s,transform .12s}
+.opt::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--or);opacity:0;transition:opacity .14s}
+@media (hover:hover){.opt:hover{border-color:var(--or);background:linear-gradient(180deg,var(--ink-4),var(--ink-3))}.opt:hover::before{opacity:1}}
+.opt:active{transform:scale(.985)}
+.opt[aria-checked="true"]{border-color:var(--or);background:linear-gradient(180deg,#2b1f12,var(--ink-3))}
+.opt[aria-checked="true"]::before{opacity:1}
+.opt-txt{display:flex;flex-direction:column;flex:1;min-width:0}
+.opt-hint{margin-top:2px;font-size:.8rem;font-weight:400;color:var(--mute);line-height:1.35}
+.opt-dot{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;border:1px solid var(--line-strong);color:var(--mute);transition:all .14s}
+.opt[aria-checked="true"] .opt-dot{background:var(--or);border-color:var(--or);color:var(--ink)}
+.opts-2{grid-template-columns:1fr 1fr;gap:8px}
+.opts-2 .opt{min-height:56px;padding:10px 12px;font-size:.95rem}
+.opts-2 .opt-dot{display:none}
+.opts-2 .opt .opt-hint{font-size:.75rem}
+.opts-city .opt{min-height:48px;font-size:.92rem}
+.opts-city .opt.other{grid-column:1/-1;justify-content:center;color:var(--or)}
+
+.field label{display:block;margin-bottom:6px;font-size:.9rem;font-weight:600}
+.field .opt-l{font-weight:400;color:var(--mute)}
+.input{width:100%;min-height:52px;border:1px solid var(--line-strong);border-radius:8px;background:var(--ink);color:var(--bone);padding:12px 14px;font:inherit;font-size:1rem;line-height:1.3;transition:border-color .15s,box-shadow .15s}
+.input::placeholder{color:rgba(167,172,179,.55)}
+.input:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px rgba(242,129,29,.22)}
+.input[aria-invalid="true"]{border-color:var(--danger)}
+.err{margin-top:6px;font-size:.88rem;color:var(--danger)}
+.note{margin-top:6px;font-size:.88rem;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stack{display:grid;gap:12px}
+.consent{display:flex;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--ink);cursor:pointer;transition:border-color .15s}
+.consent.bad{border-color:rgba(242,165,165,.6)}
+.consent input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--or);cursor:pointer}
+.consent span{font-size:.8rem;line-height:1.45;color:var(--mute)}
+.consent a{font-weight:600;color:var(--bone)}
+.submit{width:100%;margin-top:4px}
+.submit[disabled]{opacity:.8;cursor:wait}
+.next-line{text-align:center;font-size:.78rem;color:var(--mute)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.back-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 8px;border-radius:6px;font-size:.88rem;font-weight:600;color:var(--mute)}
+.back-btn:hover{color:var(--bone)}
+.form-trust{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:500;color:var(--mute)}
+.form-trust .ico-sm{color:var(--or)}
+.spin{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.ty-head{display:flex;align-items:flex-start;gap:12px}
+.ty-check{display:grid;place-items:center;width:36px;height:36px;flex:none;margin-top:2px;border-radius:50%;background:var(--or);color:var(--ink)}
+.ty h2{font-family:var(--fd);font-weight:800;font-size:1.85rem;line-height:1.02;outline:none}
+@media (min-width:640px){.ty h2{font-size:2.1rem}}
+.ty p{margin-top:8px;color:var(--mute);font-size:.95rem;line-height:1.6}
+.ty .talk{margin-top:20px;text-align:center;font-size:.88rem}
+.ty .talk a{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--bone);text-underline-offset:4px}
+.ty .talk a .ico-sm{color:var(--or)}
+.ty .retry{display:block;margin:14px auto 0;font-size:.88rem;font-weight:600;color:var(--mute);text-decoration:underline;text-underline-offset:4px}
+
+/* ─── Trust strip ─── */
+.strip{background:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.strip ul{list-style:none;display:grid}
+.strip li{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 8px;text-align:center;font-size:.85rem;font-weight:600;letter-spacing:.02em}
+.strip li+li{border-top:1px solid var(--line)}
+.strip .ico-sm{color:var(--or)}
+@media (min-width:640px){.strip ul{grid-template-columns:repeat(3,1fr)}.strip li{padding:16px 8px}.strip li+li{border-top:0;border-left:1px solid var(--line)}}
+
+/* ─── How it works ─── */
+.steps{list-style:none;display:grid;gap:16px;margin-top:32px}
+@media (min-width:640px){.steps{grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}}
+.steps li{position:relative;padding:20px 20px 24px;border:1px solid var(--line);border-radius:12px;background:var(--ink)}
+.steps li:not(:last-child)::after{content:"";position:absolute;top:24px;right:20px;width:40px;height:1px;background:rgba(242,129,29,.4)}
+.steps .n{display:block;font-family:var(--fd);font-weight:800;font-size:4.5rem;line-height:1;color:var(--or)}
+.steps h3{margin-top:8px;font-size:1.08rem;line-height:1.25;font-weight:700}
+.steps p{margin-top:8px;font-size:.95rem;color:var(--mute)}
+
+/* ─── Service area ─── */
+.area{display:grid;gap:32px}
+@media (min-width:1024px){.area{grid-template-columns:.9fr 1.1fr;align-items:center;gap:48px}}
+.towns{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (min-width:640px){.towns{grid-template-columns:repeat(3,1fr)}}
+.towns li{display:flex;align-items:center;gap:8px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--ink-2);font-size:.92rem;font-weight:600}
+.towns .ico-sm{color:var(--or)}
+.area-note{margin-top:16px;font-size:.9rem;color:var(--mute)}
+
+/* ─── Concrete season + final CTA ─── */
+.season{border-top:1px solid var(--line);text-align:center}
+.season .inner{max-width:48rem;margin:0 auto;padding:64px 0}
+@media (min-width:640px){.season .inner{padding:96px 0}}
+.season .eyebrow{justify-content:center;gap:8px}
+.season h2{margin:12px auto 0;font-family:var(--fd);font-weight:800;font-size:2.25rem;line-height:.98}
+@media (min-width:640px){.season h2{font-size:3.25rem}}
+.season p.lead{max-width:36rem;margin:16px auto 0;color:var(--mute);font-size:.95rem;line-height:1.65}
+@media (min-width:640px){.season p.lead{font-size:1.1rem}}
+.cta-row{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:32px}
+@media (min-width:640px){.cta-row{flex-direction:row;justify-content:center}}
+.season .small{display:inline-flex;align-items:center;gap:8px;margin-top:20px;font-size:.88rem;color:var(--mute)}
+.season .small .ico-sm{color:var(--or)}
+
+/* ─── Footer ─── */
+.ftr{background:var(--ink-2);border-top:1px solid var(--line);padding:40px 0 112px;font-size:.88rem;color:var(--mute)}
+@media (min-width:768px){.ftr{padding-bottom:40px}}
+.ftr .wrap{display:grid;gap:24px}
+@media (min-width:768px){.ftr .wrap{grid-template-columns:1.3fr 1fr;align-items:end}}
+.ftr .name{font-family:var(--fd);font-weight:800;font-size:1.6rem;letter-spacing:.04em;color:var(--bone)}
+.ftr .badges{margin-top:8px}
+.ftr .cities{margin-top:4px;line-height:1.6}
+.ftr .right{display:grid;gap:8px}
+@media (min-width:768px){.ftr .right{justify-items:end;text-align:right}}
+.ftr a{text-decoration:none;text-underline-offset:4px}
+.ftr a:hover{color:var(--bone);text-decoration:underline}
+.ftr .phone{font-weight:600;color:var(--bone)}
+.ftr .copy{font-size:.75rem;color:rgba(167,172,179,.7)}
+
+/* ─── Mobile sticky bar: shows only once the form is scrolled past ─── */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(15,16,18,.95);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transform:translateY(100%);transition:transform .3s}
+.sticky.show{transform:none}
+.sticky .btn{flex:1;min-height:48px;font-size:1rem;padding:0 16px}
+.sticky .call-sq{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:8px;border:1px solid rgba(242,129,29,.6);color:var(--or)}
+@media (min-width:768px){.sticky{display:none}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Icon sprite: one inline copy, referenced with <use>. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8.8 12 2.2 2.2 4.2-4.4"/></symbol>
+  <symbol id="i-crew" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15.5 5.2a3 3 0 0 1 0 5.8M17.5 14.8c1.6.6 2.7 2.2 3 4.7"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6 6-6-6 6-6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2m0 15v2M4.6 4.6 6 6m12 12 1.4 1.4M2.5 12h2m15 0h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></symbol>
+</svg>
+
+<header class="hdr">
+  <div class="wrap">
+    <span class="brand" aria-label="Max Concrete">
+      <span class="brand-mark" aria-hidden="true">MC</span>
+      <span class="brand-name" aria-hidden="true">MAX <span class="or">CONCRETE</span></span>
+    </span>
+    <a class="call-hdr" href="tel:+14703855573" data-call>
+      <svg class="ico-sm" aria-hidden="true"><use href="#i-phone"/></svg>
+      <span><span class="lbl">Call </span><span class="tnum">(470) 385-5573</span></span>
+    </a>
+  </div>
+  <div class="hatch" aria-hidden="true"></div>
+</header>
+
+<main>
+  <!-- ═══ Hero + form ═══ -->
+  <section class="hero forge">
+    <div class="seam" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow rise">Free On-Site Estimates · Metro Atlanta, GA</p>
+        <h1 class="rise d1">New Driveways, Patios &amp; Concrete Work <span class="or">in Metro Atlanta</span> &amp; Across Georgia</h1>
+        <p class="hero-sub rise d2">Tell us about your project in 30 seconds and we&rsquo;ll call you back to set up a visit &mdash; then come out, measure, and hand you a firm written price. No sales runaround.</p>
+        <ul class="hero-trust rise d3">
+          <li><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Licensed &amp; Insured in Georgia</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-crew"/></svg>2 Years in Business &middot; 6-Person Crew</li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>Serving Metro Atlanta &amp; All of Georgia</li>
+        </ul>
+        <p class="ghost-mark" aria-hidden="true">MC</p>
+      </div>
+      <div class="form-col rise d1">
+        <div class="card" id="estimate-form" aria-live="polite">
+          <noscript><p class="q">Please turn on JavaScript to request your free estimate, or call (470) 385-5573.</p></noscript>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Trust strip ═══ -->
+  <section class="strip" aria-label="Trust">
+    <ul class="wrap">
+      <li><svg class="ico-sm" aria-hidden="true"><use href="#i-shield"/></svg>Licensed &amp; Insured in Georgia</li>
+      <li><svg class="ico-sm" aria-hidden="true"><use href="#i-crew"/></svg>2 Years in Business &middot; 6-Person Crew</li>
+      <li><svg class="ico-sm" aria-hidden="true"><use href="#i-pin"/></svg>Serving Metro Atlanta &amp; All of Georgia</li>
+    </ul>
+  </section>
+
+  <!-- Recent Work gallery intentionally omitted until Max supplies job photos (see README). -->
+
+  <!-- ═══ How it works ═══ -->
+  <section class="band">
+    <div class="section wrap">
+      <p class="eyebrow">How It Works</p>
+      <h2 class="h2">Three steps. <span class="or">Zero runaround.</span></h2>
+      <ol class="steps">
+        <li><span class="n" aria-hidden="true">1</span><h3>Tell us about your project</h3><p>A few quick taps &mdash; what, where, and when. Takes about 30 seconds.</p></li>
+        <li><span class="n" aria-hidden="true">2</span><h3>We call you back</h3><p>Max or someone from the crew calls you back to talk through the job and set up a visit.</p></li>
+        <li><span class="n" aria-hidden="true">3</span><h3>We come out, measure, and give you a firm written price</h3><p>A real on-site estimate &mdash; not a ballpark over the phone, not a sales pitch.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ═══ Service area ═══ -->
+  <section class="section wrap">
+    <div class="area">
+      <div>
+        <p class="eyebrow">Service Area</p>
+        <h2 class="h2">Local crew. <span class="or">Local schedule.</span></h2>
+      </div>
+      <div>
+        <ul class="towns" id="towns"></ul>
+        <p class="area-note">Plus the communities around them &mdash; we take jobs anywhere in Georgia. Not sure if we reach you? Put your city in the form &mdash; we&rsquo;ll confirm when we call.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Concrete season + final CTA ═══ -->
+  <section class="season forge">
+    <div class="wrap"><div class="inner">
+      <p class="eyebrow bare"><svg class="ico-sm" aria-hidden="true"><use href="#i-sun"/></svg>Concrete Season</p>
+      <h2>Pour dates are weather-bound.<br><span class="or">The calendar fills fast.</span></h2>
+      <p class="lead">Concrete in Georgia runs on the weather &mdash; summer heat and storm season both squeeze the good pour days. Get your estimate now and your project lands on the schedule sooner.</p>
+      <div class="cta-row">
+        <button type="button" class="btn js-to-form">Get My Free Estimate <svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <a class="btn-ghost" href="tel:+14703855573" data-call><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Call (470) 385-5573</a>
+      </div>
+      <p class="small"><svg class="ico-sm" aria-hidden="true"><use href="#i-shield"/></svg>Licensed &amp; Insured in Georgia &middot; 6-Person Crew</p>
+    </div></div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div>
+      <p class="name">MAX <span class="or">CONCRETE</span></p>
+      <p class="badges">Licensed &amp; Insured in Georgia &middot; 2 Years in Business &middot; 6-Person Crew</p>
+      <p class="cities" id="footer-cities"></p>
+    </div>
+    <div class="right">
+      <a class="phone tnum" href="tel:+14703855573" data-call>(470) 385-5573</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms &amp; Conditions</a>
+      <p class="copy">&copy; <span id="yr">2026</span> Max Concrete LLC &middot; Georgia</p>
+    </div>
+  </div>
+</footer>
+
+<div class="sticky" id="sticky" aria-hidden="true">
+  <button type="button" class="btn js-to-form" tabindex="-1">Get My Free Estimate</button>
+  <a class="call-sq" href="tel:+14703855573" aria-label="Call (470) 385-5573" tabindex="-1" data-call><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></a>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var BUSINESS = 'Max Concrete';
+  var PHONE_DISPLAY = '(470) 385-5573';
+  var PHONE_HREF = 'tel:+14703855573';
+  var ENDPOINT = '/api/submit-lead';
+  var ADVANCE_DELAY_MS = 170;
+
+  /* ─── Form vocabulary. VALUES must match LABELS in api/submit-lead.js. ─── */
+  var PROJECT_OPTIONS = [
+    { value: 'driveway-replacement', label: 'Driveway Replacement', hint: 'Tear out & re-pour' },
+    { value: 'new-driveway', label: 'New Driveway', hint: 'Fresh pour, nothing there now' },
+    { value: 'patio', label: 'Patio' },
+    { value: 'sidewalk', label: 'Sidewalk / Walkway' },
+    { value: 'pool-deck', label: 'Pool Deck' },
+    { value: 'front-porch', label: 'Front Porch' },
+    { value: 'garage-apron', label: 'Garage Apron' },
+    { value: 'slab', label: 'Slab', hint: 'Garage, shed, shop' }
+  ];
+  var NEW_OR_REPLACEMENT_OPTIONS = [
+    { value: 'new', label: 'New — nothing there now' },
+    { value: 'replacement', label: 'Replacing existing concrete' }
+  ];
+  var TIMELINE_OPTIONS = [
+    { value: 'asap', label: 'As soon as possible' },
+    { value: 'within-month', label: 'Within a month' },
+    { value: '1-3-months', label: '1–3 months' },
+    { value: 'pricing', label: 'Just getting prices for now' }
+  ];
+  var CITIES = ['Atlanta', 'Marietta', 'Alpharetta', 'Roswell', 'Sandy Springs', 'Kennesaw', 'Smyrna', 'Lawrenceville',
+    'Duluth', 'Johns Creek', 'Cumming', 'Woodstock', 'Canton', 'Decatur', 'Snellville', 'McDonough', 'Stockbridge', 'Peachtree City'];
+  /* Project types whose new-vs-replacement answer is implied; step 2 is skipped. */
+  var IMPLIED = { 'driveway-replacement': 'replacement', 'new-driveway': 'new' };
+
+  var QUESTION = {
+    project: "What's your project?",
+    newOrReplacement: 'New pour or replacing existing concrete?',
+    timeline: 'When are you hoping to get this done?',
+    location: "Where's the project located?",
+    contact: 'Where should we send your estimate details?'
+  };
+
+  /* ─── Meta Pixel: not installed yet. When Max's pixel exists, paste the init + PageView here; Lead and Contact below then fire automatically. ─── */
+  function fbq() { try { if (window.fbq) window.fbq.apply(null, arguments); } catch (e) {} }
+
+  /* ─── Attribution: first touch of the visit ─── */
+  var ATTR_KEY = 'maxc_attribution_v1';
+  var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  function classify(a) {
+    if (a.fbclid) return 'meta-paid';
+    var src = ((a.utm && a.utm.utm_source) || '').toLowerCase();
+    if (src) {
+      if (/facebook|instagram|meta|ig|fb/.test(src)) return /paid|cpc|ppc/.test(((a.utm && a.utm.utm_medium) || '').toLowerCase()) ? 'meta-paid' : 'meta-organic';
+      if (/google|bing|search/.test(src)) return 'search';
+      return 'referral';
+    }
+    if (!a.referrer) return 'direct';
+    var host = '';
+    try { host = new URL(a.referrer).hostname; } catch (e) { return 'unknown'; }
+    if (/(^|\.)(facebook|instagram|fb|messenger|threads)\.(com|me|net)$/i.test(host)) return 'meta-organic';
+    if (/(^|\.)(google|bing|duckduckgo|yahoo|ecosia|brave)\./i.test(host)) return 'search';
+    return 'referral';
+  }
+  function captureAttribution() {
+    var p = new URLSearchParams(location.search);
+    var take = function (k) { return (p.get(k) || '').trim().slice(0, 300) || undefined; };
+    var utm = {}, any = false;
+    UTM_KEYS.forEach(function (k) { var v = take(k); if (v) { utm[k] = v; any = true; } });
+    var a = { fbclid: take('fbclid'), gclid: take('gclid'), referrer: (document.referrer || '').slice(0, 500),
+      landingPath: location.pathname.slice(0, 200), firstSeen: new Date().toISOString() };
+    if (any) a.utm = utm;
+    a.channel = classify(a);
+    return a;
+  }
+  var attribution = (function () {
+    try { var s = sessionStorage.getItem(ATTR_KEY); if (s) return JSON.parse(s); } catch (e) {}
+    var a = captureAttribution();
+    try { sessionStorage.setItem(ATTR_KEY, JSON.stringify(a)); } catch (e) {}
+    return a;
+  })();
+
+  /* ─── Phone helpers ─── */
+  function nationalDigits(v) { var d = String(v).replace(/\D/g, ''); if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1); return d.slice(0, 10); }
+  function formatUsPhone(v) {
+    var d = nationalDigits(v);
+    if (!d.length) return '';
+    if (d.length < 4) return '(' + d;
+    if (d.length < 7) return '(' + d.slice(0, 3) + ') ' + d.slice(3);
+    return '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6);
+  }
+  function isValidUsPhone(v) { return /^[2-9]\d{2}[2-9]\d{6}$/.test(nationalDigits(v)); }
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  /* ─── Tiny DOM helper ─── */
+  function h(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === undefined || v === null || v === false) return;
+      if (k === 'text') n.textContent = v;
+      else if (k === 'class') n.className = v;
+      else if (k === 'html') n.innerHTML = v;
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function icon(id, cls) { return h('span', { html: '<svg class="' + (cls || 'ico-sm') + '" aria-hidden="true"><use href="#' + id + '"/></svg>' }).firstChild; }
+
+  /* ─── Service-area lists ─── */
+  var towns = document.getElementById('towns');
+  CITIES.forEach(function (c) { towns.appendChild(h('li', null, [icon('i-pin'), c])); });
+  document.getElementById('footer-cities').textContent = 'Serving ' + CITIES.slice(0, 8).join(' · ') + ' & all of Georgia';
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* ─── Form state ─── */
+  var card = document.getElementById('estimate-form');
+  var answers = { location: '', locationOther: false };
+  var contact = { firstName: '', lastName: '', phone: '', email: '', consent: false, website: '' };
+  var stepIndex = 0, direction = 'forward', touched = false, status = 'idle', timer = null;
+  /* True while re-rendering only to mark a tapped tile: that render must not
+     replay the slide-in or move focus. */
+  var justSelected = false;
+  function choose(apply, advance) { apply(); justSelected = true; render(); justSelected = false; if (advance !== false) advanceSoon(); }
+
+  function steps() {
+    var p = answers.projectType;
+    var needs2 = p ? IMPLIED[p] === undefined : false;
+    return ['project'].concat(needs2 ? ['newOrReplacement'] : [], ['timeline', 'location', 'contact']);
+  }
+  function go(dir) {
+    touched = true; direction = dir;
+    stepIndex = dir === 'forward' ? stepIndex + 1 : Math.max(0, stepIndex - 1);
+    render();
+  }
+  function advanceSoon() { clearTimeout(timer); timer = setTimeout(function () { go('forward'); }, ADVANCE_DELAY_MS); }
+
+  function optionStep(name, options, value, onSelect, extraClass) {
+    return h('div', { role: 'radiogroup', 'aria-label': name, class: 'opts' + (extraClass ? ' ' + extraClass : '') }, options.map(function (o) {
+      var sel = o.value === value;
+      return h('button', { type: 'button', role: 'radio', 'aria-checked': String(sel), class: 'opt', onclick: function () { onSelect(o.value); } }, [
+        h('span', { class: 'opt-txt' }, [h('span', { text: o.label }), o.hint ? h('span', { class: 'opt-hint', text: o.hint }) : null]),
+        h('span', { class: 'opt-dot', 'aria-hidden': 'true' }, [icon(sel ? 'i-check' : 'i-right')])
+      ]);
+    }));
+  }
+
+  function locationStep() {
+    var wrap = h('div', { class: 'stack' });
+    var grid = h('div', { role: 'radiogroup', 'aria-label': 'City', class: 'opts opts-2 opts-city' });
+    CITIES.forEach(function (c) {
+      grid.appendChild(h('button', { type: 'button', role: 'radio', 'aria-checked': String(!answers.locationOther && answers.location === c), class: 'opt',
+        onclick: function () { choose(function () { answers.location = c; answers.locationOther = false; }); } }, [h('span', { text: c })]));
+    });
+    grid.appendChild(h('button', { type: 'button', role: 'radio', 'aria-checked': String(answers.locationOther), class: 'opt other',
+      onclick: function () { clearTimeout(timer); choose(function () { if (!answers.locationOther) { answers.locationOther = true; answers.location = ''; } }, false); var i = document.getElementById('location'); if (i) i.focus(); } },
+      [h('span', { text: 'Other / Not Listed' })]));
+    wrap.appendChild(grid);
+
+    if (answers.locationOther) {
+      var err = null;
+      var input = h('input', { id: 'location', name: 'location', type: 'text', class: 'input', autocomplete: 'address-level2', placeholder: 'e.g. Gainesville 30501', value: answers.location,
+        oninput: function (e) { answers.location = e.target.value; if (err) { err.remove(); err = null; input.removeAttribute('aria-invalid'); } } });
+      var form = h('form', { novalidate: true, class: 'stack', onsubmit: function (e) {
+        e.preventDefault();
+        if (answers.location.trim().length < 2) {
+          if (!err) { err = h('p', { id: 'location-error', role: 'alert', class: 'err', text: 'Enter your city or ZIP so we can confirm we serve your area.' }); field.appendChild(err); }
+          input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', 'location-error'); input.focus(); return;
+        }
+        go('forward');
+      } });
+      var field = h('div', { class: 'field' }, [
+        h('label', { for: 'location' }, ['City + ZIP ', h('span', { class: 'opt-l', text: '— so we can confirm we serve your area.' })]),
+        input,
+        h('p', { class: 'note', text: 'We work anywhere in Georgia — we’ll confirm the details when we call.' })
+      ]);
+      form.appendChild(field);
+      form.appendChild(h('button', { type: 'submit', class: 'btn submit' }, ['Continue ', icon('i-right', 'ico')]));
+      wrap.appendChild(form);
+    }
+    return wrap;
+  }
+
+  /* Must match CONSENT_TEXT in api/submit-lead.js. */
+  var CONSENT_HTML = 'By checking this box, I agree to receive text messages from Max Concrete about my estimate request, including appointment confirmations, reminders, and follow-up about my project. Consent is not a condition of purchase. Message frequency varies. Message &amp; data rates may apply. Reply STOP to opt out or HELP for help. See our <a href="/privacy#sms-terms" target="_blank" rel="noopener">Privacy Policy &amp; SMS Terms</a>.';
+
+  function contactStep() {
+    var errs = {};
+    var form = h('form', { novalidate: true, class: 'stack' });
+    function field(id, label, input) {
+      return h('div', { class: 'field', 'data-for': id }, [h('label', { for: 'contact-' + id }, label), input]);
+    }
+    function textInput(id, extra) {
+      var a = { id: 'contact-' + id, name: id, class: 'input', value: contact[id], oninput: function (e) {
+        contact[id] = id === 'phone' ? formatUsPhone(e.target.value) : e.target.value;
+        if (id === 'phone') e.target.value = contact.phone;
+        clearErr(id);
+      } };
+      Object.keys(extra).forEach(function (k) { a[k] = extra[k]; });
+      return h('input', a);
+    }
+    function clearErr(id) {
+      var el = document.getElementById('contact-' + id + '-error');
+      if (el) el.remove();
+      var i = document.getElementById('contact-' + id); if (i) { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); }
+      if (id === 'consent') consentBox.classList.remove('bad');
+    }
+    var first = textInput('firstName', { type: 'text', autocomplete: 'given-name', autocapitalize: 'words' });
+    form.appendChild(h('div', { class: 'grid2' }, [field('firstName', ['First name'], first), field('lastName', ['Last name'], textInput('lastName', { type: 'text', autocomplete: 'family-name', autocapitalize: 'words' }))]));
+    form.appendChild(field('phone', ['Mobile phone'], textInput('phone', { type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', placeholder: '(404) 555-0100', class: 'input tnum' })));
+    form.appendChild(field('email', ['Email ', h('span', { class: 'opt-l', text: '(optional)' })], textInput('email', { type: 'email', inputmode: 'email', autocomplete: 'email', autocapitalize: 'none' })));
+    form.appendChild(h('div', { class: 'hp', 'aria-hidden': 'true' }, [h('label', { for: 'contact-website', text: 'Website' }),
+      h('input', { id: 'contact-website', name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off', oninput: function (e) { contact.website = e.target.value; } })]));
+    var consentInput = h('input', { id: 'contact-consent', name: 'consent', type: 'checkbox', onchange: function (e) { contact.consent = e.target.checked; clearErr('consent'); } });
+    if (contact.consent) consentInput.checked = true;
+    var consentBox = h('label', { for: 'contact-consent', class: 'consent' }, [consentInput, h('span', { html: CONSENT_HTML })]);
+    form.appendChild(h('div', { 'data-for': 'consent' }, [consentBox]));
+    var submitBtn = h('button', { type: 'submit', class: 'btn submit' }, ['Get My Free Estimate ', icon('i-right', 'ico')]);
+    form.appendChild(submitBtn);
+    form.appendChild(h('p', { class: 'next-line', text: 'Next: we call you to arrange your on-site visit. No pressure, no obligation.' }));
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (status === 'submitting') return;
+      // Read the DOM, not listener state: iOS AutoFill fills fields without
+      // firing `input`, so state alone can read empty.
+      ['firstName', 'lastName', 'email'].forEach(function (k) { contact[k] = document.getElementById('contact-' + k).value; });
+      contact.phone = formatUsPhone(document.getElementById('contact-phone').value);
+      contact.consent = consentInput.checked;
+      contact.website = document.getElementById('contact-website').value;
+      errs = {};
+      if (!contact.firstName.trim()) errs.firstName = 'Please enter your first name.';
+      if (!contact.lastName.trim()) errs.lastName = 'Please enter your last name.';
+      if (!contact.phone.trim()) errs.phone = 'We need a phone number to send your estimate details.';
+      else if (!isValidUsPhone(contact.phone)) errs.phone = "That doesn't look like a complete US number.";
+      if (contact.email.trim() && !EMAIL_RE.test(contact.email.trim())) errs.email = 'That email looks incomplete — or leave it blank.';
+      if (!contact.consent) errs.consent = 'Please check the box so we can text you about your estimate.';
+      var keys = Object.keys(errs);
+      ['firstName', 'lastName', 'phone', 'email', 'consent'].forEach(clearErr);
+      keys.forEach(function (k) {
+        var host = form.querySelector('[data-for="' + k + '"]');
+        host.appendChild(h('p', { id: 'contact-' + k + '-error', role: 'alert', class: 'err', text: errs[k] }));
+        var i = document.getElementById('contact-' + k);
+        i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', 'contact-' + k + '-error');
+        if (k === 'consent') consentBox.classList.add('bad');
+      });
+      if (keys.length) { document.getElementById('contact-' + keys[0]).focus(); return; }
+      submitBtn.disabled = true; submitBtn.setAttribute('aria-busy', 'true');
+      submitBtn.innerHTML = '<svg class="ico spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> Sending…';
+      submit();
+    });
+    setTimeout(function () { first.focus({ preventScroll: true }); }, 0);
+    return form;
+  }
+
+  function submit() {
+    status = 'submitting';
+    var back = card.querySelector('.back-btn'); if (back) back.disabled = true;
+    var payload = {
+      firstName: contact.firstName.trim(),
+      lastName: contact.lastName.trim(),
+      phone: contact.phone,
+      email: contact.email.trim() || undefined,
+      projectType: answers.projectType,
+      newOrReplacement: answers.newOrReplacement,
+      timeline: answers.timeline,
+      location: answers.location.trim(),
+      inServiceArea: !answers.locationOther,
+      consent: contact.consent,
+      website: contact.website,
+      attribution: attribution || undefined
+    };
+    // Assume the worst; only a 200 that doesn't say captured:false counts.
+    var captured = false;
+    fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true })
+      .then(function (res) {
+        if (!res.ok) { console.error('[lead] submit returned', res.status); return null; }
+        return res.json().catch(function () { return null; }).then(function (b) { captured = !(b && b.captured === false); });
+      })
+      .catch(function (err) { console.error('[lead] submit failed', err); })
+      .then(function () {
+        // Fires whenever the visitor finished the form, captured or not —
+        // that action is what the ads should optimise toward.
+        fbq('track', 'Lead', { content_name: payload.projectType });
+        status = 'done';
+        showThanks(payload.firstName, captured);
+      });
+  }
+
+  function callLink(text) {
+    return h('a', { href: PHONE_HREF, 'data-call': '' }, [icon('i-phone'), text]);
+  }
+
+  function showThanks(firstName, captured) {
+    card.innerHTML = '';
+    var heading;
+    var box = h('div', { class: 'ty rise', role: 'status' });
+    if (!captured) {
+      // The lead did NOT reach GHL. Don't promise a callback nobody can make — lead with the phone.
+      heading = h('h2', { tabindex: '-1', text: 'Let’s get you on the phone' + (firstName ? ', ' + firstName : '') + '.' });
+      box.appendChild(heading);
+      box.appendChild(h('p', { text: 'Something went wrong on our end and your details didn’t reach us. Nothing you did — but rather than leave you waiting on a call that won’t come, give us a ring and we’ll take it from here.' }));
+      box.appendChild(h('a', { class: 'btn submit', href: PHONE_HREF, style: 'margin-top:20px', 'data-call': '' }, [icon('i-phone', 'ico'), 'Call ' + PHONE_DISPLAY]));
+      box.appendChild(h('button', { type: 'button', class: 'retry', onclick: function () { status = 'idle'; contact.consent = false; render(); } }, ['Or try sending it again']));
+    } else {
+      heading = h('h2', { tabindex: '-1', text: 'Thank you' + (firstName ? ', ' + firstName : '') + '.' });
+      box.appendChild(h('div', { class: 'ty-head' }, [h('span', { class: 'ty-check' }, [icon('i-check', 'ico')]),
+        h('div', null, [heading, h('p', { text: 'We have your project details, and we appreciate you considering ' + BUSINESS + '.' })])]));
+      box.appendChild(h('p', { text: 'A member of our team will call you as soon as possible to talk through the job and arrange your free on-site estimate. No pressure, no obligation — just a straight answer on what the work takes and what it costs.' }));
+      box.appendChild(h('p', { class: 'talk' }, ['Would rather talk now? ', callLink('Call ' + PHONE_DISPLAY)]));
+    }
+    card.appendChild(box);
+    heading.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    heading.focus({ preventScroll: true });
+  }
+
+  function render() {
+    var list = steps();
+    if (stepIndex > list.length - 1) stepIndex = list.length - 1;
+    var id = list[stepIndex];
+    card.innerHTML = '';
+
+    // No step counter or progress bar, on purpose (same as Montara / P&R).
+    card.appendChild(h('p', { class: 'prog-note', text: 'Free · No obligation · ~30 seconds' }));
+
+    var heading = h('h2', { class: 'q', tabindex: '-1', text: QUESTION[id] });
+    var body = h('div', { class: 'step-body' });
+    if (id === 'project') body.appendChild(optionStep('projectType', PROJECT_OPTIONS, answers.projectType, function (v) {
+      choose(function () {
+        var implied = IMPLIED[v];
+        // Carry the implied answer; drop a stale one if they switched to a type that asks.
+        answers.newOrReplacement = implied || (IMPLIED[answers.projectType || v] ? undefined : answers.newOrReplacement);
+        answers.projectType = v;
+      });
+    }, 'opts-2'));
+    if (id === 'newOrReplacement') body.appendChild(optionStep('newOrReplacement', NEW_OR_REPLACEMENT_OPTIONS, answers.newOrReplacement, function (v) { choose(function () { answers.newOrReplacement = v; }); }));
+    if (id === 'timeline') body.appendChild(optionStep('timeline', TIMELINE_OPTIONS, answers.timeline, function (v) { choose(function () { answers.timeline = v; }); }));
+    if (id === 'location') body.appendChild(locationStep());
+    if (id === 'contact') body.appendChild(contactStep());
+
+    card.appendChild(h('div', { class: touched && !justSelected ? (direction === 'forward' ? 'fwd' : 'back') : '' }, [heading, body]));
+
+    card.appendChild(h('div', { class: 'form-foot' }, [
+      stepIndex > 0 ? h('button', { type: 'button', class: 'back-btn', onclick: function () { if (status !== 'submitting') { clearTimeout(timer); go('back'); } } }, [icon('i-left'), 'Back']) : h('span'),
+      h('p', { class: 'form-trust' }, [icon('i-shield'), 'Licensed & Insured in Georgia'])
+    ]));
+
+    // Focus the new question on step change, never on first paint.
+    if (touched && !justSelected && id !== 'contact') heading.focus({ preventScroll: true });
+  }
+
+  render();
+
+  /* ─── Tap-to-call: Meta "Contact" event (no-op until the pixel is installed) ─── */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-call]');
+    if (a) fbq('track', 'Contact');
+  });
+
+  /* ─── Repeated CTAs scroll back to the form ─── */
+  function scrollToForm() {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(function () { var t = card.querySelector('button[role="radio"], input:not([type="hidden"]), button[type="submit"]'); if (t) t.focus({ preventScroll: true }); }, 450);
+  }
+  document.querySelectorAll('.js-to-form').forEach(function (b) { b.addEventListener('click', scrollToForm); });
+
+  /* ─── Sticky bar: only once the form has been scrolled past ─── */
+  var sticky = document.getElementById('sticky');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      var e = entries[0];
+      var past = !e.isIntersecting && e.boundingClientRect.bottom < 0;
+      sticky.classList.toggle('show', past);
+      sticky.setAttribute('aria-hidden', String(!past));
+      sticky.querySelectorAll('button,a').forEach(function (el) { el.tabIndex = past ? 0 : -1; });
+    }).observe(card);
+  }
+})();
+</script>
+</body>
+</html>
