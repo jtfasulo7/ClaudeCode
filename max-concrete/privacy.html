@@ -7,36 +7,34 @@
 <title>Privacy Policy | Max Concrete</title>
 <link rel="icon" type="image/svg+xml" href="/images/icon.svg">
 <style>
-@font-face{font-family:'Big Shoulders Display';font-weight:800;font-display:swap;src:url(/fonts/big-shoulders-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(/fonts/barlow-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(/fonts/barlow-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(/fonts/barlow-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(/fonts/archivo-var.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-:root{--ink:#0f1012;--ink-2:#16171a;--bone:#eef0f2;--mute:#a7acb3;--line:rgba(255,255,255,.08);--or:#f2811d}
-body{font-family:'Barlow','Helvetica Neue',Arial,sans-serif;background:var(--ink);color:var(--bone);line-height:1.65;-webkit-font-smoothing:antialiased}
-a{color:var(--or)}
-.hdr{border-bottom:1px solid var(--line);background:var(--ink-2)}
+:root{--paper:#f1efeb;--white:#fff;--ink:#1c1d20;--steel:#52555c;--line:#d3cfc8;--or:#f26b1d}
+body{font-family:'Archivo','Helvetica Neue',Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration-color:var(--or);text-decoration-thickness:2px;text-underline-offset:3px}
+.hdr{background:var(--white);border-bottom:2px solid var(--ink)}
 .hdr .in,.main,.ftr .in{max-width:46rem;margin:0 auto;padding:0 16px}
-.hdr .in{display:flex;align-items:center;justify-content:space-between;height:60px}
-.brand{font-family:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;font-weight:800;font-size:1.4rem;letter-spacing:.04em;color:var(--bone);text-decoration:none}
-.brand span{color:var(--or)}
-.hdr a.tel{font-weight:600;text-decoration:none}
-.hatch{height:3px;opacity:.7;background-image:repeating-linear-gradient(-45deg,var(--or) 0 6px,transparent 6px 14px)}
+.hdr .in{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;background:var(--or);font-weight:900;font-stretch:125%;font-size:.82rem}
+.brand-name{font-weight:850;font-stretch:110%;font-size:1rem;text-transform:uppercase;white-space:nowrap}
+.hdr a.tel{display:inline-flex;align-items:center;height:40px;padding:0 12px;background:var(--ink);color:var(--white);font-weight:700;font-size:.88rem;text-decoration:none;white-space:nowrap}
 .main{padding-top:48px;padding-bottom:64px}
-.eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--or)}
-h1{margin-top:8px;font-family:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;font-weight:800;font-size:2.75rem;line-height:1}
-.eff{margin-top:8px;font-size:.9rem;color:var(--mute)}
-.body section{margin-top:32px}
-.body h2{font-size:1.15rem;font-weight:700}
-.body p,.body li{margin-top:8px;color:var(--mute)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
+.eyebrow::before{content:"";width:10px;height:10px;background:var(--or)}
+h1{margin-top:12px;font-weight:800;font-stretch:118%;font-size:2.4rem;line-height:1.05;letter-spacing:-.01em}
+.eff{margin-top:8px;font-size:.9rem;color:var(--steel)}
+.body section{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.body h2{font-size:1.1rem;font-weight:800;font-stretch:108%}
+.body p,.body li{margin-top:8px;color:var(--steel)}
 .body ul{padding-left:20px}
-.body strong{color:var(--bone)}
-.back{display:inline-block;margin-top:40px;font-weight:600;text-decoration:none}
-.ftr{border-top:1px solid var(--line);padding:24px 0;font-size:.8rem;color:var(--mute)}
+.body strong{color:var(--ink)}
+.back{display:inline-block;margin-top:40px;font-weight:700}
+.ftr{background:var(--ink);color:#c9cbd0;padding:24px 0;font-size:.8rem}
 </style>
 </head>
 <body>
-<header class="hdr"><div class="in"><a class="brand" href="/">MAX <span>CONCRETE</span></a><a class="tel" href="tel:+14703855573">(470) 385-5573</a></div><div class="hatch" aria-hidden="true"></div></header>
+<header class="hdr"><div class="in"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">MC</span><span class="brand-name">Max Concrete</span></a><a class="tel" href="tel:+14703855573">(470) 385-5573</a></div></header>
 <main class="main">
   <p class="eyebrow">Legal</p>
   <h1>Privacy Policy</h1>

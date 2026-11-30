@@ -3,10 +3,28 @@
 Client: **Max Concrete LLC** (owner Max Aguirre) · Georgia · Meta ad traffic.
 **Live:** https://maxconcreteco.com · Vercel project `max-concrete` (auto-deploys on push to master).
 
-Same format as **Montara Forge** (`../montara-forge/`) and **P&R** (`../sybago-website/pnr/`):
-the same sections in the same order, the same 4–5 step form, the same thank-you logic. It's
-a static port like P&R (no build step), styled like Montara (dark, Big Shoulders Display +
-Barlow, hatch rule, corner-bracket form card), recolored to Max's orange and grey.
+It uses the same **funnel** as Montara Forge (`../montara-forge/`) and P&R
+(`../sybago-website/pnr/`): the same section order, the same 4–5 step form and the same
+thank-you logic. It's a static page like P&R, with no build step. It has **its own visual
+identity** on purpose: Max had seen the Montara site, and the first version looked like a copy
+of it (redesigned 2026-11-29).
+
+### Brand system (don't drift back toward Montara)
+
+- **Colors:** light concrete greys (`--paper` #f1efeb), charcoal (`--ink` #1c1d20) and safety
+  orange (`--or` #f26b1d). On light backgrounds orange is a **fill** with charcoal text on top.
+  Orange **text** only goes on charcoal, because it's too low-contrast on light grey. The accent
+  on headlines is a heavy orange underline (`.mark`).
+- **Type:** Archivo variable (`fonts/archivo-var.woff2`). Headlines are wide and heavy (`.dx`:
+  `font-stretch:118%`, weight 800). Body text is normal width.
+- **Shapes:** hard edges (radius 3–4px), 2px charcoal borders and solid offset shadows, with no
+  blur and no glow. The logo is the square orange "MC" block plus the wordmark.
+- **Signature pieces:** the charcoal slab behind the form on desktop, the charcoal trust band,
+  photos with caption plates below them, numbered orange squares on a dashed line, city chips
+  and the full-bleed orange schedule band.
+- **Avoid (these are Montara's look):** a dark/black page, gold, condensed display type, a
+  hatch rule, corner-bracket cards, circular monograms, ghost letters, and Montara's
+  headlines ("Three steps. Zero runaround.", "Local crew. Local schedule.").
 
 ## Run it
 
@@ -24,12 +42,17 @@ belongs to another project).
 
 ## Page order
 
-Header (wordmark + tap-to-call) → Hero + form → Trust strip → Recent Work →
-How It Works → Service Area → Concrete Season CTA → Footer → mobile sticky bar (after the
+Header (logo + tap-to-call) → Hero + form → Trust band → Recent Work → How It Works →
+Service Area → "Get on the schedule" orange CTA band → Footer → mobile sticky bar (after the
 form is scrolled past).
 
-**Reviews:** not built (no reviews yet). Montara puts them right after Recent Work. Real,
-attributable reviews only.
+**Reviews:** not built (no reviews yet). When they exist, they go right after Recent Work.
+Real, attributable reviews only.
+
+**Testing without real leads:** ads are live, so never test by submitting the form on the
+real site. In Playwright, route `https://maxconcreteco.com/**` to the local files, fulfill
+`/api/submit-lead` with a fake `{ok:true,captured:true}`, and abort `facebook.(com|net)` so
+test visits don't send events to the live pixel.
 
 ### Recent Work photos
 
@@ -52,11 +75,11 @@ Real job photos only, never stock.
 
 ## Performance notes (second pass, 2026-11-29)
 
-- **Fonts are self-hosted** in `fonts/` (latin-subset woff2: Big Shoulders Display 800,
-  Barlow 400/500/600/700), with the three above-the-fold files preloaded. Google Fonts was
-  render-blocking and cost ~2.6 s of render delay on mobile. The display font uses
-  `font-display: block` on purpose: swapping from a wide fallback to the condensed face would
-  reflow the headline and push the form down. Don't re-add the Google Fonts `<link>`.
+- **Fonts are self-hosted.** A single preloaded variable file, `fonts/archivo-var.woff2`
+  (latin subset, ~88 KB), covers every weight and width. Google Fonts was render-blocking and
+  cost ~2.6 s of render delay on mobile. The font uses `font-display: block` on purpose:
+  swapping from a fallback to the wide display cut would reflow the headline and push the form
+  down. Don't re-add the Google Fonts `<link>`.
 - `vercel.json` caches `/fonts/*` for a year (immutable) and `/images/*` for a week. If you
   ever *replace* a font file, rename it.
 - **The page is indexable** (`index, follow`, canonical, sitemap, LocalBusiness JSON-LD).
