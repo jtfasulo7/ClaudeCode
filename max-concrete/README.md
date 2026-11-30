@@ -16,9 +16,9 @@ cp .env.example .env.local   # paste the GHL inbound-webhook URL
 npm run dev                  # http://localhost:3100  (no npm install needed; Node 18+)
 ```
 
-`server.js` is only for local dev. It serves the pages with clean URLs and runs
+`local-dev.js` is only for local dev (deliberately NOT named server.js — Vercel would detect that as a Node app and deploy only it, 404ing every page). It serves the pages with clean URLs and runs
 `api/submit-lead.js` with a Vercel-style req/res shim. On Vercel the same file runs as a
-serverless function. Set `GHL_WEBHOOK_URL` in Vercel's env vars and keep the root directory
+serverless function. `vercel.json` pins the framework to "Other" (`"framework": null`). Set `GHL_WEBHOOK_URL` in Vercel's env vars and keep the root directory
 as `max-concrete`, with the Build/Install overrides **off** (the repo-root `vercel.json`
 belongs to another project).
 

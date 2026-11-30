@@ -1,4 +1,4 @@
-// Local dev server: serves the static page (with clean URLs, like Vercel) and
+// Local dev server (NOT named server.js on purpose: Vercel would deploy it as a Node app): serves the static page (with clean URLs, like Vercel) and
 // runs api/submit-lead.js with a Vercel-style req/res shim.
 //   npm run dev   →  http://localhost:3100
 // Reads GHL_WEBHOOK_URL from .env.local if present.
