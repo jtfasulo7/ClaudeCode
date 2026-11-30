@@ -141,5 +141,8 @@ Create/Update Contact action → then add the owner-notification SMS.
 
 ## Claims on the page (confirmed by JT on 2026-11-29)
 
-Licensed & Insured in Georgia · 2 years in business · 6-person crew. Do **not** add
+Licensed & Insured in Georgia · 30 years' experience · 6-person crew. Do **not** add
 "Financing Available" or "Bonded" unless Max confirms them.
+
+On 2026-11-29 JT changed "2 Years in Business" to "30 Years' Experience". The LLC itself is 2
+years old, so keep the wording about *experience* and never write "30 years in business".
