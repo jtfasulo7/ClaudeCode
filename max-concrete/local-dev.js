@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import handler from './api/submit-lead.js';
+import reviewHandler from './api/submit-review.js';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const PORT = Number(process.env.PORT) || 3100;
@@ -21,18 +22,18 @@ if (existsSync(envFile)) {
 }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
-const PUBLIC = new Set(['index.html', 'privacy.html', 'terms.html']);
+const PUBLIC = new Set(['index.html', 'privacy.html', 'terms.html', 'review.html']);
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
 
-  if (url.pathname === '/api/submit-lead') {
+  if (url.pathname === '/api/submit-lead' || url.pathname === '/api/submit-review') {
     let raw = '';
     for await (const chunk of req) raw += chunk;
     try { req.body = raw ? JSON.parse(raw) : null; } catch { req.body = null; }
     res.status = (code) => { res.statusCode = code; return res; };
     res.json = (obj) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(obj)); return res; };
-    return handler(req, res);
+    return (url.pathname === '/api/submit-review' ? reviewHandler : handler)(req, res);
   }
 
   let p = url.pathname === '/' ? 'index.html' : normalize(url.pathname).replace(/^[\\/]+/, '');

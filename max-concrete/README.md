@@ -123,7 +123,33 @@ In GHL: create the Workflow → Inbound Webhook trigger → paste the URL into `
 (and later Vercel) → submit one test lead so GHL captures the sample → map the fields in a
 Create/Update Contact action → then add the owner-notification SMS.
 
+## Review page — `/review` → GHL (added 2026-11-30)
+
+`review.html` + `api/submit-review.js` work like Montara Forge's `/review`. This is the
+link Max texts customers after a job. It's linked from the footer and set to `noindex`.
+
+- It does **not** use the lead webhook, because a webhook can't attach a note to an
+  existing contact. It calls the **GHL API**:
+  1. `POST /contacts/upsert` by phone, so a past customer's review lands on their
+     existing contact rather than a duplicate. It sends no tags or source, because
+     upsert would overwrite them.
+  2. `POST /contacts/{id}/notes`: the review as a note
+     ("WEBSITE REVIEW — ★★★★☆ (4/5)…", Eastern time).
+  3. `POST /contacts/{id}/tags`: `website-review`, `review-N-star`, plus
+     `review-ok-to-share` if the box was ticked. This is best effort, since the note
+     already holds everything. Tags go through this endpoint so they're added to the
+     existing ones instead of replacing them.
+- **Needs** two Vercel env vars (Production): `GHL_API_TOKEN` (a Private Integration
+  token from Max's sub-account, with scopes contacts.write + contacts.readonly) and
+  `GHL_LOCATION_ID`. Until both are set, every submit answers 502 `not_stored` and the
+  page shows "didn't go through — call or text Max". It never shows a fake thank-you.
+- To see all reviews in GHL, use a Smart List filtered on tag `website-review`. The
+  review text is in each contact's Notes. Nothing is published to the site automatically.
+
 ## Still to fill in
+
+- **Review page GHL access**: `GHL_API_TOKEN` + `GHL_LOCATION_ID` for Max's sub-account
+  (see "Review page" above)
 
 - ~~GHL inbound webhook URL~~ — set in Vercel (Production), workflow "Website Lead – maxconcreteco.com"
 - **Better job photos**: cured residential driveways and patios, to replace the fresh-pour shots
