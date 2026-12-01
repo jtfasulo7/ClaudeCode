@@ -187,7 +187,7 @@ export function LeadForm() {
   return (
     <FormShell>
       {/* No step counter or progress bar, on purpose: testing whether hiding progress lifts completion. */}
-      <p className="inline-block bg-coal px-2 py-1 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-white">Free · No obligation · ~30 seconds</p>
+      <p className="inline-block bg-coal px-2 py-1 text-[0.68rem] font-bold uppercase tracking-[0.12em] text-white">No obligation · ~30 seconds</p>
 
       {/* Step body (re-mounted per step so the enter animation replays) */}
       <div
