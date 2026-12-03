@@ -152,14 +152,16 @@ export function LeadForm() {
         // still a 200 — the request worked, the lead just is not saved.
         const body = await res.json().catch(() => null);
         captured = body?.captured !== false;
+        /* Fires when the server ACCEPTED the submission, NOT only when the CRM
+           write succeeded. Gating it on `captured` was a mistake: the visitor
+           filled the form either way, and that action is precisely what Meta
+           should be optimising toward. Our backend failing is our problem, not a
+           signal about them — and losing the Lead event on top of losing the
+           lead makes the ads worse at finding the next one.
+           A REJECTED submission (4xx/5xx) is not a lead, though: it used to fire
+           here too, which put Leads in Meta with no contact behind them. */
+        pixel.lead({ content_name: payload.projectType });
       }
-      /* Fires whenever the submission itself completed, NOT only when the CRM
-         write succeeded. Gating it on `captured` was a mistake: the visitor
-         filled the form either way, and that action is precisely what Meta
-         should be optimising toward. Our backend failing is our problem, not a
-         signal about them — and losing the Lead event on top of losing the lead
-         makes the ads worse at finding the next one. */
-      pixel.lead({ content_name: payload.projectType });
     } catch (err) {
       console.error("[lead] submit failed", err);
     } finally {

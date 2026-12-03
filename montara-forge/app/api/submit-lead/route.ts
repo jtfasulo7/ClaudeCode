@@ -39,6 +39,13 @@ const CUSTOM_FIELD_KEYS = {
  */
 const LEAD_TAG = "website-lead-montara";
 
+/**
+ * A submission whose hidden honeypot field was filled. Stored in GHL for a human
+ * to look at, deliberately WITHOUT LEAD_TAG so no automation texts a bot.
+ * Smart List filter: tag = website-honeypot-review.
+ */
+const QUARANTINE_TAG = "website-honeypot-review";
+
 const GHL_BASE = "https://services.leadconnectorhq.com";
 const GHL_VERSION = "2021-07-28";
 
@@ -138,8 +145,16 @@ function buildSummary(d: Validated): string {
   ].join(" | ");
 }
 
-function buildNote(d: Validated): string {
+function buildNote(d: Validated, quarantine = false): string {
   return [
+    ...(quarantine
+      ? [
+          "⚠ FLAGGED: the hidden anti-bot field was filled. Usually a bot, but browser",
+          "autofill can do this to a real person — check before deleting. No automated",
+          "texts were sent for this submission.",
+          "",
+        ]
+      : []),
     "WEBSITE ESTIMATE REQUEST — Montara Forge landing page",
     "",
     `Project:    ${LABELS.projectType[d.projectType]}`,
@@ -182,14 +197,19 @@ async function ghl(path: string, token: string, body: unknown) {
 }
 
 /**
- * @returns whether the contact actually reached the CRM.
+ * @returns the contact id once the contact actually reached the CRM ("" if GHL
+ * wrote it but sent no id back), or null when it did not.
  *
  * Not void, and not "did it throw": an unconfigured deployment returns early
  * without throwing, which is precisely the case where the lead exists nowhere
- * but a log line. The caller shows a different screen when this is false, so
+ * but a log line. The caller shows a different screen when this is null, so
  * it has to mean the contact was written.
+ *
+ * `quarantine`: honeypot hits. The contact is written without LEAD_TAG (so the
+ * owner's workflow does not fire) and tagged QUARANTINE_TAG through the tags
+ * endpoint, which ADDS — upsert's `tags` would replace an existing contact's.
  */
-async function pushToGhl(d: Validated): Promise<boolean> {
+async function pushToGhl(d: Validated, opts: { quarantine?: boolean } = {}): Promise<string | null> {
   const token = process.env.GHL_API_TOKEN?.trim();
   const locationId = process.env.GHL_LOCATION_ID?.trim();
   if (!token || !locationId) {
@@ -198,8 +218,9 @@ async function pushToGhl(d: Validated): Promise<boolean> {
       buildSummary(d),
       d.phone,
     );
-    return false;
+    return null;
   }
+  const quarantine = opts.quarantine === true;
 
   const summary = buildSummary(d);
 
@@ -238,7 +259,7 @@ async function pushToGhl(d: Validated): Promise<boolean> {
     phone: d.phone,
     ...(d.email ? { email: d.email } : {}),
     source: "Website — Montara Forge landing page",
-    tags,
+    ...(quarantine ? {} : { tags }),
     ...(customFields.length ? { customFields } : {}),
   });
 
@@ -247,9 +268,17 @@ async function pushToGhl(d: Validated): Promise<boolean> {
   // the only zero-config surface where the owner can read every answer in
   // one place. If this call fails the contact still exists with its tags.
   const contact = (upsert?.contact ?? null) as { id?: string } | null;
+  const isNew = upsert?.new === true;
   if (contact?.id) {
+    if (quarantine) {
+      try {
+        await ghl(`/contacts/${contact.id}/tags`, token, { tags: [QUARANTINE_TAG, `src-${d.attribution?.channel ?? "unknown"}`] });
+      } catch (err) {
+        console.error("[submit-lead] quarantined contact written but tag failed:", err);
+      }
+    }
     try {
-      await ghl(`/contacts/${contact.id}/notes`, token, { body: buildNote(d) });
+      await ghl(`/contacts/${contact.id}/notes`, token, { body: buildNote(d, quarantine) });
     } catch (err) {
       console.error("[submit-lead] contact created but note failed:", err);
     }
@@ -258,9 +287,18 @@ async function pushToGhl(d: Validated): Promise<boolean> {
   }
 
   /* The contact is written and tagged, which is what triggers the owner's
-     notification workflow. A failed NOTE does not make this false — the lead is
-     reachable and the answers are on the contact as tags and custom fields. */
-  return true;
+     notification workflow. A failed NOTE does not make this null — the lead is
+     reachable and the answers are on the contact as tags and custom fields.
+
+     One line per capture, so "is it in GHL?" can be answered from the logs.
+     An EXISTING contact matters: GHL matched it by phone/email and updated it in
+     place, so it will not appear as a new contact, and a workflow triggered by
+     "tag added" may not fire if the contact already carried LEAD_TAG. */
+  console.log(
+    `[submit-lead] captured in GHL: contact ${contact?.id ?? "?"} (${isNew ? "NEW contact" : "EXISTING contact updated"})` +
+      `${quarantine ? " [quarantined]" : ""}, src=${d.attribution?.channel ?? "unknown"}, ${d.projectType}, ${d.firstName}`,
+  );
+  return contact?.id ?? "";
 }
 
 export async function POST(req: Request) {
@@ -271,19 +309,43 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
   }
 
-  // Honeypot: bots fill every field. Pretend success, do nothing.
+  /* Honeypot: the hidden "website" field. Bots fill every field — but so can a
+     password manager or browser autofill on a real visitor. So a tripped
+     honeypot is QUARANTINED, not discarded: if the rest of the submission is a
+     valid lead it still goes into GHL, tagged for review instead of with the
+     lead tag, so the owner's text workflow does not fire on a bot but a real
+     person is never silently lost. The visitor still gets a plain success, so
+     a bot learns nothing. (2026-12-02: a Meta-attributed Lead from Nov 30 had
+     no matching contact, and this path — which used to drop the lead with no
+     log line at all — was the only code path that could explain it.) */
   if (body && typeof body === "object" && clean((body as Record<string, unknown>).website)) {
+    const hv = validate(body);
+    if (!hv.ok) {
+      console.warn("[submit-lead] honeypot tripped AND invalid — dropped as spam:", hv.error);
+      return NextResponse.json({ ok: true });
+    }
+    try {
+      const id = await pushToGhl(hv.data, { quarantine: true });
+      if (id === null) console.warn("[submit-lead] honeypot tripped — GHL not configured, lead only in this log:", hv.data);
+      else console.warn(`[submit-lead] honeypot tripped — QUARANTINED in GHL (tag ${QUARANTINE_TAG}), contact ${id || "?"}`);
+    } catch (err) {
+      console.error("[submit-lead] honeypot tripped and GHL push FAILED — lead only in this log:", {
+        error: err instanceof Error ? err.message : String(err),
+        lead: hv.data,
+      });
+    }
     return NextResponse.json({ ok: true });
   }
 
   const v = validate(body);
   if (!v.ok) {
+    console.warn("[submit-lead] rejected (400):", v.error);
     return NextResponse.json({ ok: false, error: v.error }, { status: 400 });
   }
 
   let captured = false;
   try {
-    captured = await pushToGhl(v.data);
+    captured = (await pushToGhl(v.data)) !== null;
   } catch (err) {
     // Still not an error response — a cold lead can do nothing with a 500, and
     // the request itself was fine. But `captured` travels back so the success
