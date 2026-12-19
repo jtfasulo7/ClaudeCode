@@ -90,16 +90,17 @@ def say(text, final=False):
 
 
 def speaker():
-    import pyttsx3  # engine must live in the thread that uses it
-    eng = pyttsx3.init()
-    eng.setProperty("rate", 175)
-    for v in eng.getProperty("voices"):  # ULTRON_VOICE = part of a voice name, e.g. "david" or "zira"
-        if VOICE in v.name.lower():
-            eng.setProperty("voice", v.id)
+    # SAPI directly: pyttsx3's runAndWait only spoke the first line when called in a loop
+    import pythoncom, win32com.client
+    pythoncom.CoInitialize()  # COM object must live in the thread that uses it
+    eng = win32com.client.Dispatch("SAPI.SpVoice")
+    eng.Rate = 0  # SAPI scale -10..10; 0 is about 175 wpm
+    for v in eng.GetVoices():  # ULTRON_VOICE = part of a voice name, e.g. "david" or "zira"
+        if VOICE in v.GetDescription().lower():
+            eng.Voice = v
             break
     while True:
-        eng.say(SAY.get())
-        eng.runAndWait()
+        eng.Speak(SAY.get())
         if SAY.empty():
             time.sleep(0.3)  # let the room tail die, then discard what the mic heard of us
             while not AUDIO.empty():
