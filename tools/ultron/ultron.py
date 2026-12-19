@@ -14,6 +14,7 @@ AWAKE = 10  # seconds after a reply during which no wake word is needed ("yes", 
 MODEL = os.environ.get("ULTRON_MODEL")  # e.g. "sonnet" for speed; default = your Claude Code default
 MIC = int(os.environ["ULTRON_MIC"]) if os.environ.get("ULTRON_MIC") else None
 
+VOICE = os.environ.get("ULTRON_VOICE", "david").lower()
 YOLO = os.environ.get("ULTRON_ALL_PERMS") == "1"  # set in start.bat
 ALLOWED = "Bash,PowerShell,Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Skill,Agent,mcp__playwright,mcp__firecrawl"
 # shortcut: deny list is a speed bump, the real guard is the confirm-first rule in STYLE; tighten when it misfires.
@@ -91,7 +92,11 @@ def say(text, final=False):
 def speaker():
     import pyttsx3  # engine must live in the thread that uses it
     eng = pyttsx3.init()
-    eng.setProperty("rate", 185)
+    eng.setProperty("rate", 175)
+    for v in eng.getProperty("voices"):  # ULTRON_VOICE = part of a voice name, e.g. "david" or "zira"
+        if VOICE in v.name.lower():
+            eng.setProperty("voice", v.id)
+            break
     while True:
         eng.say(SAY.get())
         eng.runAndWait()
@@ -199,6 +204,7 @@ def on_utterance(whisper, audio):
     text = " ".join(s.text.strip() for s in segs).strip()
     woke, cmd = parse_wake(text)
     if not woke and time.time() > state["awake"]:
+        print(f"(ignored, no wake word): {text}", flush=True)
         return
     print(f"heard: {text}", flush=True)
     state["awake"] = time.time() + AWAKE

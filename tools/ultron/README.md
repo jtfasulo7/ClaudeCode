@@ -9,6 +9,7 @@ Test: `py -3.13 test_ultron.py`
 - "Stop" or "cancel" kills the running task. "New session" starts a fresh conversation. The session is saved in `.session`, so a restart continues it.
 - Speech-to-text and the wake word run locally. Nothing is sent anywhere until the wake word is heard, and then only the text of your request goes to Claude.
 - `start.bat` sets `ULTRON_ALL_PERMS=1`: Claude runs with `--dangerously-skip-permissions`. Set it to 0 for the allow-list in `ultron.py`.
+- Voice: `ULTRON_VOICE` = part of an installed Windows voice name (`david` default, or `zira`). More voices: Windows Settings > Time & language > Speech.
 - Env vars: `ULTRON_MODEL` (e.g. `sonnet` for speed), `ULTRON_MIC` (input device index, default is the Windows default mic).
 - Logs from Claude go to `ultron.log`.
 
