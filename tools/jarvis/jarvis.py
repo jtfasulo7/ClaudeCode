@@ -1,40 +1,45 @@
-"""Ultron: say "Hey Ultron <request>" and Claude Code does it, speaking back what it is doing.
+"""Jarvis: say "Hey Jarvis <request>" and Claude Code does it, repeating the command back and answering.
 
-mic -> local Whisper -> wake word "Ultron" -> one long-lived `claude -p` process -> Piper text-to-speech.
+mic -> local Whisper -> wake word "Jarvis" -> one long-lived `claude -p` process -> ElevenLabs voice.
 """
-import collections, difflib, json, os, queue, re, shutil, subprocess, sys, threading, time
+import collections, difflib, json, os, queue, re, shutil, subprocess, sys, threading, time, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent.parent  # the ClaudeCode folder, so CLAUDE.md, skills and memory apply
-SESSION_FILE, LOG_FILE = HERE / ".session", HERE / "ultron.log"
+SESSION_FILE, LOG_FILE = HERE / ".session", HERE / "jarvis.log"
 SR, BLOCK = 16000, 512  # 32 ms blocks
 SIL_BLOCKS, MAX_BLOCKS = 16, 30 * SR // BLOCK  # 0.5 s of silence ends an utterance; 30 s cap
 AWAKE = 10  # seconds after a reply during which no wake word is needed ("yes", follow-ups)
-MODEL = os.environ.get("ULTRON_MODEL")  # e.g. "sonnet" for speed; default = your Claude Code default
-EFFORT = os.environ.get("ULTRON_EFFORT", "low")  # thinking effort: low is fastest; medium/high for hard tasks
-WHISPER = os.environ.get("ULTRON_WHISPER", "tiny.en")  # tiny.en ~0.8 s, base.en ~1.5 s per 5 s of speech (CPU)
-MIC = int(os.environ["ULTRON_MIC"]) if os.environ.get("ULTRON_MIC") else None
-VOICE = os.environ.get("ULTRON_VOICE", "en_US-norman-medium")  # a file in voices/; see README for others
-FX = os.environ.get("ULTRON_FX", "1") == "1"  # lower, slightly metallic voice
-YOLO = os.environ.get("ULTRON_ALL_PERMS") == "1"  # set in start.bat
+MODEL = os.environ.get("JARVIS_MODEL")  # e.g. "sonnet" for speed; default = your Claude Code default
+EFFORT = os.environ.get("JARVIS_EFFORT", "low")  # thinking effort: low is fastest; medium/high for hard tasks
+WHISPER = os.environ.get("JARVIS_WHISPER", "tiny.en")  # tiny.en ~0.8 s, base.en ~1.5 s per 5 s of speech (CPU)
+MIC = int(os.environ["JARVIS_MIC"]) if os.environ.get("JARVIS_MIC") else None
+VOICE = os.environ.get("JARVIS_VOICE", "onwK4e9ZLuTAKqWW03F9")  # ElevenLabs voice id ("Daniel", British); see README
+KEY_FILE = ROOT / "tools" / "instagram-dashboard" / ".env"  # ELEVENLABS_API_KEY lives here; not copied, so one place to rotate
+BACKUP_VOICE = "en_GB-alan-medium"  # local Piper file in voices/, used when ElevenLabs is unreachable or out of credits
+YOLO = os.environ.get("JARVIS_ALL_PERMS") == "1"  # set in start.bat
 ALLOWED = "Bash,PowerShell,Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Skill,Agent,mcp__playwright,mcp__firecrawl"
 # shortcut: deny list is a speed bump, the real guard is the confirm-first rule in STYLE; tighten when it misfires.
 DENIED = "Bash(rm:*),Bash(rmdir:*),Bash(del:*),Bash(git push --force:*),Bash(git reset --hard:*),PowerShell(Remove-Item:*)"
 # Hooks off: otherwise SessionStart plugins add context (slower) and reply trailers that would be read aloud.
 HOOKS_OFF = json.dumps({"disableAllHooks": True})
 STYLE = (
-    "You are Ultron, a voice assistant acting on JT's PC. Your words are read aloud by text-to-speech. "
-    "Before acting, say one short sentence about what you are about to do. Keep every message to 1-2 plain "
-    "spoken sentences: no markdown, lists, code or URLs; say the answer, not how you found it. Questions get "
-    "answered directly, like a normal chat. If a request is ambiguous, ask one short question. Before anything "
+    "You are Jarvis, JT's AI butler, acting on their PC. Your words are read aloud by text-to-speech. "
+    "Manner: a polished, unflappable British butler with dry, understated wit. Address JT as 'sir' now and then, "
+    "not every time. Let a wry remark slip into answers when it fits; never let a joke replace or blur the facts, "
+    "and drop the humour when something has gone wrong. "
+    "When told to do something, your output must begin with one short sentence repeating the command back as under "
+    "way, such as 'Opening Chrome now.', written before the first tool call; JT hears nothing until you write it. "
+    "Then do it in silence: never narrate steps, tools, commands or progress. When it is "
+    "finished, reply with exactly 'Done.' (it is not spoken) unless JT asked for information, something failed or "
+    "only partly worked, or you need a decision; then say that. Never say something is done if it is not. "
+    "Questions get answered directly, like a normal chat. Keep every message to 1-2 plain spoken sentences: no "
+    "markdown, lists, code or URLs. If a request is ambiguous, ask one short question. Before anything "
     "irreversible or outward-facing (deleting, sending a message or email, purchases, posting publicly, "
     "force-pushing, changing account settings), say what you would do, ask 'Confirm?' and do nothing until "
     "the user says yes. Routine commits and pushes follow CLAUDE.md."
 )
-TOOL_LINES = {"Bash": "Running a command.", "PowerShell": "Running a command.", "Read": "Reading a file.",
-              "Edit": "Editing a file.", "Write": "Writing a file.", "WebSearch": "Searching the web.",
-              "WebFetch": "Reading a web page.", "Skill": "Using a skill.", "Agent": "Delegating part of this."}
 STOP = {"stop", "cancel", "abort", "never mind", "nevermind", "stop that", "stop it", "stop everything"}
 RESET = {"new session", "reset", "start over", "forget everything", "new conversation"}
 
@@ -43,13 +48,13 @@ CLAUDE_LOCK = threading.Lock()  # one conversation turn at a time on the shared 
 speaking, state = threading.Event(), {"proc": None, "sid": None, "awake": 0.0, "cancel": False}
 
 
-# ---------- pure helpers (covered by test_ultron.py) ----------
+# ---------- pure helpers (covered by test_jarvis.py) ----------
 def parse_wake(text):
-    """Return (heard_wake_word, rest_of_text). The wake word may be Whisper-garbled ('Altron')."""
+    """Return (heard_wake_word, rest_of_text). The wake word may be Whisper-garbled ('Jervis')."""
     for i, m in enumerate(re.finditer(r"[\w']+", text)):
         if i >= 4:
             break
-        if difflib.SequenceMatcher(None, m.group().lower(), "ultron").ratio() >= 0.75:
+        if difflib.SequenceMatcher(None, m.group().lower(), "jarvis").ratio() >= 0.82:
             return True, text[m.end():].strip(" ,.:;!?-")
     return False, text.strip()
 
@@ -78,14 +83,12 @@ def for_speech(t, limit=350):
     return (cut[: i + 1] if i > 80 else cut) + " The rest is in the console."
 
 
-def ultron_fx(a, sr):
-    """Pitch and speed down ~9% (the voice is synthesized 8% fast to compensate), plus a faint metallic comb."""
-    import numpy as np
-    a = np.interp(np.linspace(0, len(a) - 1, int(len(a) * 1.09)), np.arange(len(a)), a)
-    o, d1, d2 = a.copy(), int(sr * 0.011), int(sr * 0.023)
-    o[d1:] += 0.22 * a[:-d1]
-    o[d2:] += 0.12 * a[:-d2]
-    return (o / max(1e-6, float(np.abs(o).max())) * 0.9).astype(np.float32)
+def final_line(first, result):
+    """What to speak when a turn ends. 'Done.' stays silent, unless the command was never repeated back."""
+    result = (result or "").strip()
+    if _norm(result) == "done":
+        return "" if first else "Done, sir."
+    return "" if result == first else result
 
 
 # ---------- speech out ----------
@@ -93,7 +96,7 @@ def say(text, final=False):
     text = for_speech(text)
     if not text:
         return
-    print(f"ultron: {text}", flush=True)
+    print(f"jarvis: {text}", flush=True)
     if final:  # drop stale "what I'm doing" lines so the answer comes first
         while True:
             try:
@@ -119,26 +122,59 @@ def _sapi_speak():
 
 def _piper_speak():
     import sounddevice as sd
-    from piper import PiperVoice, SynthesisConfig
-    voice = PiperVoice.load(str(HERE / "voices" / f"{VOICE}.onnx"))
-    cfg = SynthesisConfig(length_scale=0.92 if FX else 1.0)
-    list(voice.synthesize("ready", cfg))  # first synthesis is slow; pay for it now
+    from piper import PiperVoice
+    voice = PiperVoice.load(str(HERE / "voices" / f"{BACKUP_VOICE}.onnx"))
 
     def speak(text):
-        for ch in voice.synthesize(text, cfg):  # one chunk per sentence: the first plays while we wait on the next
-            sd.play(ultron_fx(ch.audio_float_array, ch.sample_rate) if FX else ch.audio_float_array, ch.sample_rate)
+        for ch in voice.synthesize(text):
+            sd.play(ch.audio_float_array, ch.sample_rate)
             sd.wait()
     return speak
 
 
+def _eleven_key():
+    if os.environ.get("ELEVENLABS_API_KEY"):
+        return os.environ["ELEVENLABS_API_KEY"]
+    m = re.search(r"^ELEVENLABS_API_KEY\s*=\s*[\"']?([^\"'\s]+)", KEY_FILE.read_text(encoding="utf-8"), re.M)
+    return m.group(1)
+
+
+def eleven_pcm(text):
+    """Yield 24 kHz 16-bit mono audio as it is generated, so speech starts before the sentence is finished."""
+    req = urllib.request.Request(
+        f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE}/stream?output_format=pcm_24000",
+        json.dumps({"text": text, "model_id": "eleven_flash_v2_5",
+                    "voice_settings": {"stability": 0.45, "similarity_boost": 0.8}}).encode(),
+        {"xi-api-key": _eleven_key(), "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        while chunk := r.read(4800):  # 0.1 s; read() only returns short at the end, so samples stay whole
+            yield chunk
+
+
+def _eleven_speak(text):
+    import sounddevice as sd
+    chunks = eleven_pcm(text)
+    first = next(chunks)  # connect before opening the speaker, so a failure can go to the backup voice
+    with sd.RawOutputStream(samplerate=24000, channels=1, dtype="int16") as out:
+        out.write(first)
+        for c in chunks:
+            out.write(c)
+
+
 def speaker():
-    try:
-        speak = _piper_speak()
-    except Exception as e:
-        print(f"(Piper voice unavailable: {e}; using the Windows voice)", flush=True)
-        speak = _sapi_speak()
+    backup = None
     while True:
-        speak(SAY.get())
+        text = SAY.get()
+        try:
+            _eleven_speak(text)
+        except Exception as e:
+            print(f"(ElevenLabs voice unavailable: {e}; using the backup voice)", flush=True)
+            try:
+                backup = backup or _piper_speak()
+            except Exception as e2:
+                print(f"(Piper voice unavailable: {e2}; using the Windows voice)", flush=True)
+                backup = _sapi_speak()
+            backup(text)
         if SAY.empty():
             time.sleep(0.3)  # let the room tail die, then discard what the mic heard of us
             while not AUDIO.empty():
@@ -172,13 +208,14 @@ def kill_proc():
 
 
 def exchange(text, speak=True):
-    """Send one message to Claude and speak what comes back. speak=False is a silent warm-up."""
+    """Send one message to Claude; speak its first line (the echoed command) and its closing answer, nothing between.
+    speak=False is a silent warm-up."""
     with CLAUDE_LOCK:
         got_result = False
         for attempt in (0, 1):
             if not state["proc"] or state["proc"].poll() is not None:
                 spawn()
-            p, last_said = state["proc"], ""
+            p, first = state["proc"], ""
             try:
                 p.stdin.write(json.dumps({"type": "user", "message": {"role": "user", "content": text}}) + "\n")
                 p.stdin.flush()
@@ -190,21 +227,11 @@ def exchange(text, speak=True):
                     ev = json.loads(line)
                 except ValueError:
                     continue
-                if ev.get("type") == "assistant" and speak:
-                    blocks = ev["message"]["content"]
-                    said = [b["text"] for b in blocks if b["type"] == "text" and b["text"].strip()]
-                    if said:
-                        last_said = said[-1]
-                        say(last_said)
-                    else:
-                        for b in blocks:
-                            if b["type"] == "tool_use":
-                                n = b["name"]
-                                line_ = TOOL_LINES.get(n) or ("Working in the browser." if "playwright" in n else
-                                                             "Looking that up." if "firecrawl" in n else None)
-                                if line_:
-                                    say(line_)
-                                break
+                if ev.get("type") == "assistant" and speak and not first:
+                    text_ = " ".join(b["text"] for b in ev["message"]["content"] if b["type"] == "text").strip()
+                    if text_ and _norm(text_) != "done":
+                        first = text_
+                        say(first)
                 elif ev.get("type") == "result":
                     got_result = True
                     state["sid"] = ev.get("session_id") or state["sid"]
@@ -213,8 +240,8 @@ def exchange(text, speak=True):
                     if speak and ev.get("is_error"):
                         say("That failed. Check the console.", final=True)
                         print(out)
-                    elif speak and out.strip() and out.strip() != last_said.strip():
-                        say(out, final=True)
+                    elif speak:
+                        say(final_line(first, out))
                     break
             if got_result:
                 break
@@ -263,7 +290,7 @@ def handle(cmd):
 
 def on_utterance(whisper, audio):
     t0 = time.time()
-    segs, _ = whisper.transcribe(audio, language="en", beam_size=1, initial_prompt="Hey Ultron.")
+    segs, _ = whisper.transcribe(audio, language="en", beam_size=1, initial_prompt="Hey Jarvis.")
     text = " ".join(s.text.strip() for s in segs).strip()
     woke, cmd = parse_wake(text)
     if not woke and time.time() > state["awake"]:
@@ -292,7 +319,7 @@ def main():
     with sd.InputStream(samplerate=SR, channels=1, blocksize=BLOCK, dtype="float32", device=MIC,
                         callback=lambda d, *_: AUDIO.put(d[:, 0].copy())):
         thr = max(0.012, 3 * float(np.median([rms(AUDIO.get()) for _ in range(30)])))  # quiet-room noise floor
-        say("Ultron online. Say Hey Ultron, then your request.")
+        say("Good day, sir. Jarvis at your service.")
         buf, pre, silent, active = [], collections.deque(maxlen=10), 0, False
         while True:
             blk = AUDIO.get()
