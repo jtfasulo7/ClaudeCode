@@ -1,29 +1,9 @@
 // The creature's hand: smooth-blended bones -> surface nets mesh.
 // Everything else in the film is paper; this is not.
 import * as THREE from 'three'
+import { smin, hash, vnoise, cone, ev, surfaceNets } from './sdf.js'
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
-const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25 }
-const hash = (x, y, z) => { const n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return n - Math.floor(n) }
-const mix = (a, b, t) => a + (b - a) * t
-function vnoise(x, y, z) {
-  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z)
-  let f = x - i, g = y - j, h = z - k
-  f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); h = h * h * (3 - 2 * h)
-  return mix(
-    mix(mix(hash(i, j, k), hash(i + 1, j, k), f), mix(hash(i, j + 1, k), hash(i + 1, j + 1, k), f), g),
-    mix(mix(hash(i, j, k + 1), hash(i + 1, j, k + 1), f), mix(hash(i, j + 1, k + 1), hash(i + 1, j + 1, k + 1), f), g), h)
-}
-// capsule with a different radius at each end
-const cone = (a, b, ra, rb) => { const d = b.clone().sub(a); return { ax: a.x, ay: a.y, az: a.z, dx: d.x, dy: d.y, dz: d.z, l2: d.lengthSq(), ra, rb } }
-const ev = (c, x, y, z) => {
-  const px = x - c.ax, py = y - c.ay, pz = z - c.az
-  let t = (px * c.dx + py * c.dy + pz * c.dz) / c.l2
-  t = t < 0 ? 0 : t > 1 ? 1 : t
-  const qx = px - c.dx * t, qy = py - c.dy * t, qz = pz - c.dz * t
-  return Math.sqrt(qx * qx + qy * qy + qz * qz) - (c.ra + (c.rb - c.ra) * t)
-}
-
 export function buildHand(cell = 0.034) {
   const wrist = V(0.15, 6.5, -3.3), elbow = V(-0.9, 11.6, -8.2)
   // knuckle, then FOUR segments (one more than a person has), ending at the tip
@@ -89,45 +69,7 @@ export function buildHand(cell = 0.034) {
     return d + (vnoise(x * 3.1, y * 3.1, z * 3.1) - 0.5) * 0.075 + (vnoise(x * 9, y * 9, z * 9) - 0.5) * 0.012
   }
 
-  // surface nets, evaluated only in blocks near the surface
-  const mn = V(-4, 0.9, -8.6), mx = V(4, 11.9, 2.3), B = 10
-  const [nx, ny, nz] = ['x', 'y', 'z'].map((a) => Math.ceil((mx[a] - mn[a]) / cell) + 1)
-  const g = new Float32Array(nx * ny * nz).fill(9), id = (i, j, k) => i + nx * (j + ny * k), act = []
-  const each = (i, j, k, fn) => {
-    for (let c = k; c < Math.min(k + B, nz); c++) for (let b = j; b < Math.min(j + B, ny); b++) for (let a = i; a < Math.min(i + B, nx); a++) fn(a, b, c)
-  }
-  for (let k = 0; k < nz; k += B) for (let j = 0; j < ny; j += B) for (let i = 0; i < nx; i += B) {
-    const h = B * cell / 2, c = base(mn.x + i * cell + h, mn.y + j * cell + h, mn.z + k * cell + h)
-    if (Math.abs(c) > h * 1.75 + 0.32) { if (c < 0) each(i, j, k, (a, b, q) => { g[id(a, b, q)] = -9 }); continue }
-    act.push([i, j, k])
-    each(i, j, k, (a, b, q) => { g[id(a, b, q)] = sdf(mn.x + a * cell, mn.y + b * cell, mn.z + q * cell) })
-  }
-  const vid = new Map(), pos = [], idx = [], off = [1, nx, nx * ny]
-  const vert = (i, j, k) => {
-    const key = id(i, j, k)
-    let v = vid.get(key)
-    if (v !== undefined) return v
-    let sx = 0, sy = 0, sz = 0, n = 0
-    for (let ax = 0; ax < 3; ax++) for (let u = 0; u < 2; u++) for (let w = 0; w < 2; w++) {
-      const o = [0, 0, 0]; o[(ax + 1) % 3] = u; o[(ax + 2) % 3] = w
-      const a = id(i + o[0], j + o[1], k + o[2]), A = g[a], C = g[a + off[ax]]
-      if ((A < 0) !== (C < 0)) { o[ax] += A / (A - C); sx += o[0]; sy += o[1]; sz += o[2]; n++ }
-    }
-    v = pos.length / 3
-    pos.push(mn.x + (i + sx / n) * cell, mn.y + (j + sy / n) * cell, mn.z + (k + sz / n) * cell)
-    vid.set(key, v)
-    return v
-  }
-  for (const [bi, bj, bk] of act) each(bi, bj, bk, (i, j, k) => {
-    if (!i || !j || !k || i >= nx - 1 || j >= ny - 1 || k >= nz - 1) return
-    const a = id(i, j, k), A = g[a]
-    for (let ax = 0; ax < 3; ax++) {
-      if ((A < 0) === (g[a + off[ax]] < 0)) continue
-      const e = [0, 0, 0], f = [0, 0, 0]; e[(ax + 1) % 3] = 1; f[(ax + 2) % 3] = 1
-      const q = [vert(i, j, k), vert(i - e[0], j - e[1], k - e[2]), vert(i - e[0] - f[0], j - e[1] - f[1], k - e[2] - f[2]), vert(i - f[0], j - f[1], k - f[2])]
-      if (A < 0) idx.push(q[0], q[1], q[2], q[0], q[2], q[3]); else idx.push(q[0], q[2], q[1], q[0], q[3], q[2])
-    }
-  })
+  const { pos, idx } = surfaceNets(V(-4, 0.9, -8.6), V(4, 11.9, 2.3), cell, { base, sdf })
 
   // smooth normals from the field, skin colour painted per vertex
   const geo = new THREE.BufferGeometry(), n = pos.length / 3, nor = new Float32Array(n * 3), col = new Float32Array(n * 3), e = 0.012
@@ -155,21 +97,24 @@ export function buildHand(cell = 0.034) {
   geo.setIndex(idx)
 
   // long, split, human nails
-  const nails = F.map((f) => {
-    const a = f.p[3], b = f.p[4], d = b.clone().sub(a).normalize(), prev = a.clone().sub(f.p[2]).normalize()
-    const out = prev.clone().sub(d.clone().multiplyScalar(prev.dot(d)))
-    if (out.length() < 0.05) out.set(0, 0.3, 1)
-    out.normalize()
-    const side = d.clone().cross(out).normalize(), R = f.r[4], L = R * 4.6, W = R * 0.98
-    const G = new THREE.PlaneGeometry(1, 1, 18, 26), P = G.attributes.position
-    for (let i = 0; i < P.count; i++) {
-      const u = P.getX(i) * 2, w = P.getY(i) + 0.5, jag = w > 0.97 ? (hash(i, R * 99, 2) - 0.5) * 0.16 : 0
-      const q = b.clone().addScaledVector(d, (w - 0.36) * L + jag * L * 0.35).addScaledVector(side, u * W * (1 - 0.5 * Math.pow(w, 2.6)))
-        .addScaledVector(out, R * 1.13 - u * u * W * 0.55 - Math.pow(Math.max(0, w - 0.3), 2) * L * 0.28 + 0.008 * Math.sin(u * 26))
-      P.setXYZ(i, q.x, q.y, q.z)
-    }
-    G.computeVertexNormals()
-    return G
-  })
+  const nails = F.map(nail)
   return { geo, nails, tris: idx.length / 3 }
+}
+
+// f = { p: five joints ending at the tip, r: their radii }
+export function nail(f) {
+  const a = f.p[3], b = f.p[4], d = b.clone().sub(a).normalize(), prev = a.clone().sub(f.p[2]).normalize()
+  const out = prev.clone().sub(d.clone().multiplyScalar(prev.dot(d)))
+  if (out.length() < 0.05) out.set(0, 0.3, 1)
+  out.normalize()
+  const side = d.clone().cross(out).normalize(), R = f.r[4], L = R * 4.6, W = R * 0.98
+  const G = new THREE.PlaneGeometry(1, 1, 18, 26), P = G.attributes.position
+  for (let i = 0; i < P.count; i++) {
+    const u = P.getX(i) * 2, w = P.getY(i) + 0.5, jag = w > 0.97 ? (hash(i, R * 99, 2) - 0.5) * 0.16 : 0
+    const q = b.clone().addScaledVector(d, (w - 0.36) * L + jag * L * 0.35).addScaledVector(side, u * W * (1 - 0.5 * Math.pow(w, 2.6)))
+      .addScaledVector(out, R * 1.13 - u * u * W * 0.55 - Math.pow(Math.max(0, w - 0.3), 2) * L * 0.28 + 0.008 * Math.sin(u * 26))
+    P.setXYZ(i, q.x, q.y, q.z)
+  }
+  G.computeVertexNormals()
+  return G
 }

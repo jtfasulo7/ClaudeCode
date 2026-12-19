@@ -77,29 +77,44 @@ export function drawCashier(x, w) {
   blob(x, (c) => c.rect(cx + 26, 770, 100, 48), '#f2e8cf', 6)
   x.fillStyle = INK; x.font = 'bold 34px Arial'; x.fillText('DALE', cx + 32, 806)
   limb(x, [[cx, 628], [cx, 570]], 76, S)
-  // head tipped back: features ride high on the face
+  // head tipped back: we see the underside of the jaw and nose
   blob(x, (c) => {
-    c.moveTo(cx - 146, 400); c.bezierCurveTo(cx - 158, 250, cx - 84, 186, cx, 186); c.bezierCurveTo(cx + 84, 186, cx + 158, 250, cx + 146, 400)
-    c.bezierCurveTo(cx + 138, 540, cx + 68, 604, cx, 604); c.bezierCurveTo(cx - 68, 604, cx - 138, 540, cx - 146, 400)
-  }, S)
-  for (const q of [-1, 1]) blob(x, (c) => c.ellipse(cx + q * 152, 404, 24, 42, 0, 0, 7), S, 7)
-  x.fillStyle = 'rgba(120,70,55,.28)'; x.beginPath(); x.ellipse(cx, 548, 96, 48, 0, 0, 7); x.fill()
-  x.fillStyle = '#3a2a20'
-  for (const q of [-1, 1]) { x.beginPath(); x.moveTo(cx + q * 150, 372); x.quadraticCurveTo(cx + q * 164, 250, cx + q * 86, 204); x.quadraticCurveTo(cx + q * 118, 272, cx + q * 128, 352); x.fill() }
-  x.strokeStyle = '#3a2a20'; x.lineWidth = 7
-  for (let i = 0; i < 7; i++) { x.beginPath(); x.moveTo(cx - 54 + i * 18, 194); x.quadraticCurveTo(cx - 50 + i * 17, 160, cx - 66 + i * 22, 134); x.stroke() }
+    c.moveTo(cx - 112, 396); c.bezierCurveTo(cx - 120, 270, cx - 72, 214, cx, 212); c.bezierCurveTo(cx + 72, 214, cx + 120, 270, cx + 112, 396)
+    c.bezierCurveTo(cx + 108, 510, cx + 62, 606, cx, 608); c.bezierCurveTo(cx - 62, 606, cx - 108, 510, cx - 112, 396)
+  }, S, 6)
+  for (const q of [-1, 1]) blob(x, (c) => c.ellipse(cx + q * 116, 420, 15, 34, 0, 0, 7), '#c98f6d', 5)
+  x.fillStyle = '#4a382b'
+  for (const q of [-1, 1]) { x.beginPath(); x.moveTo(cx + q * 114, 392); x.quadraticCurveTo(cx + q * 124, 276, cx + q * 56, 224); x.quadraticCurveTo(cx + q * 92, 290, cx + q * 98, 380); x.fill() }
+  face(x, cx, 372, 1)
+}
+
+// a frightened but ordinary face, looking up. cy = eye line
+function face(x, cx, cy, k) {
+  const soft = (a, b, rx, ry, c) => { x.save(); x.filter = 'blur(7px)'; x.fillStyle = c; x.beginPath(); x.ellipse(cx + a * k, cy + b * k, rx * k, ry * k, 0, 0, 7); x.fill(); x.restore() }
+  soft(0, 196, 78, 34, 'rgba(70,40,30,.5)')
+  for (const q of [-1, 1]) { soft(q * 46, 4, 38, 30, 'rgba(95,45,38,.55)'); soft(q * 70, 96, 22, 58, 'rgba(110,60,45,.42)') }
+  soft(0, -96, 66, 26, 'rgba(255,225,195,.4)')
+  x.lineCap = 'round'
   for (const q of [-1, 1]) {
-    blob(x, (c) => c.ellipse(cx + q * 62, 338, 50, 60, 0, 0, 7), '#fbf7ea', 8)
-    x.fillStyle = INK; x.beginPath(); x.arc(cx + q * 58, 304, 12, 0, 7); x.fill()
-    x.strokeStyle = '#3a2a20'; x.lineWidth = 15; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx + q * 22, 250); x.quadraticCurveTo(cx + q * 62, 222, cx + q * 112, 262); x.stroke()
-    x.strokeStyle = 'rgba(90,40,40,.55)'; x.lineWidth = 6; x.beginPath(); x.arc(cx + q * 62, 350, 62, 0.5, 2.6); x.stroke()
+    const ex = cx + q * 45 * k
+    x.beginPath(); x.moveTo(ex - 31 * k, cy + 4 * k); x.quadraticCurveTo(ex, cy - 58 * k, ex + 31 * k, cy + 4 * k); x.quadraticCurveTo(ex, cy + 46 * k, ex - 31 * k, cy + 4 * k)
+    x.save(); x.clip(); x.fillStyle = '#e4dccb'; x.fillRect(ex - 50, cy - 50, 100, 100)
+    x.fillStyle = '#3b2b20'; x.beginPath(); x.arc(ex, cy - 8 * k, 9 * k, 0, 7); x.fill(); x.restore()
+    x.strokeStyle = INK; x.lineWidth = 6 * k; x.beginPath(); x.moveTo(ex - 32 * k, cy + 5 * k); x.quadraticCurveTo(ex, cy - 60 * k, ex + 32 * k, cy + 5 * k); x.stroke()
+    x.strokeStyle = 'rgba(80,35,30,.7)'; x.lineWidth = 4 * k; x.beginPath(); x.moveTo(ex - 26 * k, cy + 30 * k); x.quadraticCurveTo(ex, cy + 42 * k, ex + 26 * k, cy + 28 * k); x.stroke()
+    // brows pulled up and together
+    x.strokeStyle = '#4a382b'; x.lineWidth = 10 * k; x.beginPath(); x.moveTo(cx + q * 14 * k, cy - 70 * k); x.quadraticCurveTo(cx + q * 46 * k, cy - 64 * k, cx + q * 84 * k, cy - 34 * k); x.stroke()
   }
-  x.strokeStyle = INK; x.lineWidth = 8; x.beginPath(); x.moveTo(cx - 12, 418); x.quadraticCurveTo(cx, 434, cx + 14, 418); x.stroke()
-  blob(x, (c) => c.ellipse(cx, 510, 42, 58, 0, 0, 7), '#2a0d0d', 8)
-  x.fillStyle = '#f2e8cf'; x.fillRect(cx - 24, 460, 48, 13)
-  x.fillStyle = '#9a4440'; x.beginPath(); x.ellipse(cx, 550, 25, 14, 0, 0, 7); x.fill()
-  x.fillStyle = 'rgba(215,238,246,.95)'
-  for (const [a, b] of [[-112, 300], [118, 330], [-126, 460]]) { x.beginPath(); x.ellipse(cx + a, b, 8, 14, 0, 0, 7); x.fill() }
+  x.strokeStyle = 'rgba(95,50,40,.55)'; x.lineWidth = 4 * k
+  for (const b of [-82, -98]) { x.beginPath(); x.moveTo(cx - 42 * k, cy + b * k); x.quadraticCurveTo(cx, cy + (b - 9) * k, cx + 42 * k, cy + b * k); x.stroke() }
+  for (const q of [-1, 1]) { x.beginPath(); x.moveTo(cx + q * 25 * k, cy + 72 * k); x.quadraticCurveTo(cx + q * 56 * k, cy + 98 * k, cx + q * 52 * k, cy + 146 * k); x.stroke() }
+  // nose seen from slightly below
+  x.strokeStyle = 'rgba(90,45,35,.8)'; x.lineWidth = 5 * k; x.beginPath(); x.moveTo(cx - 20 * k, cy + 60 * k); x.quadraticCurveTo(cx, cy + 78 * k, cx + 20 * k, cy + 60 * k); x.stroke()
+  x.fillStyle = '#4a2019'; for (const q of [-1, 1]) { x.beginPath(); x.ellipse(cx + q * 10 * k, cy + 62 * k, 6 * k, 4 * k, 0, 0, 7); x.fill() }
+  // open mouth
+  x.fillStyle = '#8f4a40'; x.beginPath(); x.ellipse(cx, cy + 134 * k, 35 * k, 43 * k, 0, 0, 7); x.fill()
+  x.fillStyle = '#1d0909'; x.beginPath(); x.ellipse(cx, cy + 134 * k, 27 * k, 35 * k, 0, 0, 7); x.fill()
+  x.fillStyle = '#cfc3a8'; x.beginPath(); x.ellipse(cx, cy + 106 * k, 18 * k, 6 * k, 0, 0, 7); x.fill()
 }
 
 // the man in the aisle: crouched, hands over his mouth
@@ -108,14 +123,11 @@ export function drawHider(x, w) {
   limb(x, [[cx - 70, 640], [cx - 150, 520], [cx - 96, 720]], 88, '#33445a')
   limb(x, [[cx + 70, 640], [cx + 150, 520], [cx + 96, 720]], 88, '#2c3b4f')
   blob(x, (c) => { c.moveTo(cx - 120, 390); c.quadraticCurveTo(cx, 340, cx + 120, 390); c.lineTo(cx + 112, 690); c.lineTo(cx - 112, 690) }, '#6b5637')
-  blob(x, (c) => c.ellipse(cx, 262, 112, 128, 0, 0, 7), S)
-  for (const q of [-1, 1]) {
-    blob(x, (c) => c.ellipse(cx + q * 44, 240, 35, 42, 0, 0, 7), '#fbf7ea', 7)
-    x.fillStyle = INK; x.beginPath(); x.arc(cx + q * 44 + 12, 216, 10, 0, 7); x.fill()
-  }
+  blob(x, (c) => c.ellipse(cx, 272, 96, 124, 0, 0, 7), S, 6)
+  face(x, cx, 250, 0.98)
   blob(x, (c) => { c.moveTo(cx - 168, 178); c.quadraticCurveTo(cx, 120, cx + 168, 178); c.quadraticCurveTo(cx, 212, cx - 168, 178) }, '#b99a66')
   blob(x, (c) => { c.moveTo(cx - 92, 160); c.quadraticCurveTo(cx - 84, 50, cx, 62); c.quadraticCurveTo(cx + 84, 50, cx + 92, 160); c.quadraticCurveTo(cx, 186, cx - 92, 160) }, '#c9aa74')
   limb(x, [[cx - 120, 430], [cx - 128, 520], [cx - 34, 344]], 52, '#6b5637')
   limb(x, [[cx + 120, 430], [cx + 128, 520], [cx + 34, 344]], 52, '#5f4c30')
-  blob(x, (c) => c.ellipse(cx, 336, 64, 34, 0, 0, 7), S, 7)
+  for (const q of [-1, 1]) for (let i = 0; i < 4; i++) limb(x, [[cx + q * 62, 372 + i * 12], [cx - q * (4 + (q > 0 ? 14 : -10)), 338 + i * 21]], 13, q > 0 ? S : '#bd8765')
 }
