@@ -33,6 +33,7 @@ Every project built with Claude Code, sorted by what it is. This file is the ind
 | `instagram-dashboard` | Instagram analytics dashboard | `npm start`, then localhost:3000 |
 | `lead-gen-agent` | Finds, checks and scores business leads | See its `CLAUDE.md` |
 | `nfl-edge` | NFL betting analysis. Own repo | `/nfl-edge DAL @ PHI` |
+| `ultron` | Voice assistant: say "Hey Ultron" and Claude Code acts on the PC and talks back | `tools\ultron\start.bat` |
 | `shopify-agent` | Shopify store automation. Product data is in `ledmask.json` | `npm start` |
 
 ## guides/
