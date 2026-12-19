@@ -1,0 +1,4 @@
+.sources/
+.studio-timer.json
+shots/.studio-check.json
+node_modules/

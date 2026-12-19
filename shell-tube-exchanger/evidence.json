@@ -1,0 +1,764 @@
+{
+  "version": 2,
+  "sources": [
+    {
+      "id": "exchangers",
+      "title": "Thermopedia · Shell and Tube Heat Exchangers (Brogan)",
+      "url": "https://www.thermopedia.com/content/1121/",
+      "location": "Introduction, components, baffles, passes and baffle pitch",
+      "accessed": "2026-12-19",
+      "sha256": "0156e2db8214185fc73c8f36058f3c850145c2040d77cf6c65ff88111934144c",
+      "recheckBy": "2027-12-19"
+    },
+    {
+      "id": "mean-dt",
+      "title": "Thermopedia · Mean Temperature Difference (Ward)",
+      "url": "https://www.thermopedia.com/content/945/",
+      "location": "Log mean temperature difference, F factor and effectiveness-NTU",
+      "accessed": "2026-12-19",
+      "sha256": "54dfb14b66e31d98b3027dc5d22963d9cc0712496d528bebf96531120d19f3b4",
+      "recheckBy": "2027-12-19"
+    },
+    {
+      "id": "fouling",
+      "title": "Thermopedia · Fouling (Bott)",
+      "url": "https://www.thermopedia.com/content/779/",
+      "location": "Opening definition and allowance for fouling in design",
+      "accessed": "2026-12-19",
+      "sha256": "e94ff07ecc72c440a7c20674a3d8cf63f866e7673b304b7b3773bcaec87e563e",
+      "recheckBy": "2027-12-19"
+    },
+    {
+      "id": "kern",
+      "title": "Nyong & Odu (2025) · Thermo-hydraulic design of a shell and tube heat exchanger, NJERU 2(1)",
+      "url": "https://www.njerunicross.com/article/computer-based-program-for-analyzing-the-thermo-hydraulic-design-of-a-shell-and-tube-heat-exchanger-parametric-study/computer-based-program-for-analyzing-the-thermo-hydraulic-design-of-a-shell-and-tube-heat-exchanger-parametric-study.pdf",
+      "location": "Section II, equations 11 to 25",
+      "accessed": "2026-12-19",
+      "sha256": "f0048ae77e7205ec26a6506a78c35f0861b993f1c39ae22f8ebc6a1a15f135a4",
+      "recheckBy": "2027-12-19"
+    }
+  ],
+  "limits": [
+    "This is a teaching model of one imagined water-to-water unit, not a design tool. Real designs use rating software, TEMA standards and pressure-vessel codes.",
+    "The drawing is shorter and fatter than the modelled unit and shows far fewer tubes, 30 rather than 132. The front row of tubes, the front of the shell and the front of each baffle are cut away or made clear. Tie rods, gaskets and vents are left out.",
+    "The shell-side method assumes a baffle cut of 25 percent and ignores leakage past the baffles, so real shell-side heat transfer and pressure drop would differ. The cited Thermopedia article quotes 45% as typical for single segmental baffles. This lesson uses 25% because the method requires it. Nozzle losses are not included.",
+    "Water properties are fixed at typical mean temperatures and do not change along the tubes. The correction for cooler or hotter water at the tube wall is left out, which changes U by a few percent at most here. Heat lost to the surroundings is ignored.",
+    "All three layouts keep 132 tubes in the same shell. A real pass partition usually takes the place of some tubes.",
+    "The plot shows a smooth average along the length. Cold water really warms in steps as it crosses the bundle between baffles. Flow beads move at speeds in proportion to the modelled average speeds. Hot beads are paled inside the tubes so they stand out."
+  ],
+  "claims": [
+    {
+      "id": "two-streams",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "text": "One fluid runs through the tubes and the other runs over the outside of them. Heat passes between them.",
+      "basis": "The tube wall separates the streams. Putting the hot water in the tubes is a choice made for this lesson. The drawing shows 30 of the modelled 132 tubes.",
+      "sources": [
+        "exchangers"
+      ],
+      "passages": {
+        "exchangers": "one fluid flows over the outside of the tubes while the second fluid flows through the tubes"
+      }
+    },
+    {
+      "id": "streams-change",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "when": "preset",
+      "variant": "counter",
+      "text": "The hot water cools from 90 °C to 58.7 °C while the cold water warms from 25 °C to 56.4 °C.",
+      "basis": "Kern-method coefficients with effectiveness-NTU duty, at 10 kg/s in each stream, 13 baffles and clean tubes unless stated.",
+      "checks": [
+        {
+          "field": "hotOut",
+          "min": 58.6,
+          "max": 58.8
+        },
+        {
+          "field": "coldOut",
+          "min": 56.3,
+          "max": 56.5
+        }
+      ]
+    },
+    {
+      "id": "bundle",
+      "kind": "sourced",
+      "steps": [
+        1
+      ],
+      "text": "The front header is where tube-side fluid enters. Tube sheets, baffles and tie rods hold the bundle together.",
+      "basis": "The drawing shows 30 of the 132 tubes. The lesson uses the word head for header. The tubesheet is drawn bolted between the shell and head flanges.",
+      "sources": [
+        "exchangers"
+      ],
+      "passages": {
+        "exchangers": "this is where the fluid enters the tubeside of the exchanger"
+      }
+    },
+    {
+      "id": "area",
+      "kind": "derived",
+      "steps": [
+        1
+      ],
+      "text": "132 tubes, 4 m long and 19.05 mm across, have about 32 m² of outside surface.",
+      "basis": "132 × π × 0.01905 m × 4 m = 31.6 m².",
+      "checks": [
+        {
+          "field": "area",
+          "min": 31.5,
+          "max": 31.7
+        }
+      ]
+    },
+    {
+      "id": "baffles",
+      "kind": "sourced",
+      "steps": [
+        2
+      ],
+      "text": "Baffles raise shell-side heat transfer through extra turbulence and support the tubes against vibration.",
+      "basis": "The drawn gap alternates between top and bottom, which is the single segmental arrangement.",
+      "sources": [
+        "exchangers"
+      ],
+      "passages": {
+        "exchangers": "Baffles are installed on the shell side to give a higher heat-transfer rate due to increased turbulence and to support the tubes thus reducing the chance of damage due to vibration"
+      }
+    },
+    {
+      "id": "best-direction",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "For given inlet and outlet temperatures, counterflow has the largest mean temperature difference of any arrangement.",
+      "basis": "Heat moved equals U × area × mean temperature difference, so with the same U and area the counterflow unit moves more heat.",
+      "sources": [
+        "mean-dt"
+      ],
+      "passages": {
+        "mean-dt": "The log mean temperature difference is the maximum mean temperature difference that can be achieved in any geometry of heat exchanger for any given set of inlet and outlet temperatures"
+      }
+    },
+    {
+      "id": "parallel-duty",
+      "kind": "simulated",
+      "steps": [
+        3
+      ],
+      "when": "preset",
+      "variant": "parallel",
+      "text": "In parallel flow the gap closes from 65 °C to about 10 °C and the unit moves 1148 kW.",
+      "basis": "Kern-method coefficients with effectiveness-NTU duty, at 10 kg/s in each stream, 13 baffles and clean tubes unless stated. Gap at the left is 90 − 25 = 65 °C. Gap at the right is 62.60 − 52.48 = 10.1 °C.",
+      "checks": [
+        {
+          "field": "dutyKw",
+          "min": 1147,
+          "max": 1149
+        },
+        {
+          "field": "crossC",
+          "min": -10.2,
+          "max": -10
+        }
+      ]
+    },
+    {
+      "id": "counter-gain",
+      "kind": "simulated",
+      "steps": [
+        3
+      ],
+      "when": "preset",
+      "variant": "counter",
+      "text": "Counterflow moves 1310 kW, 14% more than parallel flow, with a gap near 33.7 °C at both ends.",
+      "basis": "Kern-method coefficients with effectiveness-NTU duty, at 10 kg/s in each stream, 13 baffles and clean tubes unless stated. 1310 ÷ 1148 = 1.14. The gap is 90 − 56.36 = 33.6 °C at the left and 58.73 − 25 = 33.7 °C at the right. Equal flows keep it even; unequal flows would not.",
+      "checks": [
+        {
+          "field": "dutyKw",
+          "min": 1309,
+          "max": 1311
+        },
+        {
+          "field": "hotOut",
+          "min": 58.6,
+          "max": 58.8
+        },
+        {
+          "field": "coldOut",
+          "min": 56.3,
+          "max": 56.5
+        }
+      ]
+    },
+    {
+      "id": "pass-effect",
+      "kind": "sourced",
+      "steps": [
+        4
+      ],
+      "text": "More tube passes raise the heat transfer coefficient, but pure counterflow is lost and the mean temperature difference needs a correction.",
+      "basis": "With two passes, each pass uses half the tubes, so the same flow moves twice as fast.",
+      "sources": [
+        "exchangers"
+      ],
+      "passages": {
+        "exchangers": "not possible to obtain pure countercurrent flow"
+      }
+    },
+    {
+      "id": "pass-numbers",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "when": "preset",
+      "variant": "twopass",
+      "text": "Two passes give U = 1551 W/m²K (26% higher), 1333 kW (2% more heat) and 6.86 kPa of tube pressure drop (about 7 times higher).",
+      "basis": "Kern-method coefficients with effectiveness-NTU duty, at 10 kg/s in each stream, 13 baffles and clean tubes unless stated. Against counterflow: 1551 ÷ 1231 = 1.26, 1333 ÷ 1310 = 1.02 and 6.86 ÷ 0.95 = 7.2.",
+      "checks": [
+        {
+          "field": "u",
+          "min": 1550,
+          "max": 1552
+        },
+        {
+          "field": "dutyKw",
+          "min": 1332,
+          "max": 1334
+        },
+        {
+          "field": "tubeDpKpa",
+          "min": 6.8,
+          "max": 6.9
+        }
+      ]
+    },
+    {
+      "id": "fouling-cause",
+      "kind": "sourced",
+      "steps": [
+        5
+      ],
+      "text": "Fouling is the build-up of unwanted deposits. It adds a resistance to heat transfer, and designers usually allow for it with more surface.",
+      "basis": "The model adds the deposit only as a resistance. Real deposits also narrow the passages and raise pressure drop.",
+      "sources": [
+        "fouling"
+      ],
+      "passages": {
+        "fouling": "The foulant layer imposes an additional resistance to heat transfer"
+      }
+    },
+    {
+      "id": "fouling-numbers",
+      "kind": "simulated",
+      "steps": [
+        5
+      ],
+      "when": "preset",
+      "variant": "counter",
+      "text": "A fouling resistance of 4 × 10⁻⁴ m²K/W is 33% of the total. U falls from 1231 to 825 W/m²K and heat moved falls 20%.",
+      "basis": "Kern-method coefficients with effectiveness-NTU duty, at 10 kg/s in each stream, 13 baffles and clean tubes unless stated. 4 × 10⁻⁴ × 825 = 0.33, a third of the total. Duty goes from 1310 to 1044 kW, and 1 − 1044 ÷ 1310 = 0.20.",
+      "checks": [
+        {
+          "field": "u",
+          "min": 824,
+          "max": 826
+        },
+        {
+          "field": "foulSharePct",
+          "min": 32.8,
+          "max": 33.2
+        },
+        {
+          "field": "dutyKw",
+          "min": 1043,
+          "max": 1045
+        }
+      ]
+    },
+    {
+      "id": "pitch-trade",
+      "kind": "sourced",
+      "steps": [
+        6
+      ],
+      "text": "Baffle pitch is a balance between crossflow velocity and tube support on one side and pressure drop on the other.",
+      "basis": "Closer baffles mean a smaller flow area between them, so the same flow moves faster.",
+      "sources": [
+        "exchangers"
+      ],
+      "passages": {
+        "exchangers": "pressure drop constraints (larger baffle pitch)"
+      }
+    },
+    {
+      "id": "kern-method",
+      "kind": "sourced",
+      "steps": [
+        6
+      ],
+      "text": "The shell-side numbers come from the Kern method, a simple correlation set for exchangers with a 25 percent baffle cut.",
+      "basis": "The model uses the coefficient, resistance and pressure-drop equations from equations 11 to 25 of this paper. It leaves out the wall-viscosity factors in eqs. 13 and 17, so no wall temperature is solved. Its eq. 24 gives pressure drop in proportion to the number of shell crossings and the square of velocity, so adding baffles raises it quickly.",
+      "sources": [
+        "kern"
+      ],
+      "passages": {
+        "kern": "constrained to a set baffle cut of 25 percent"
+      }
+    },
+    {
+      "id": "baffle-numbers",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "Going from 9 to 17 baffles adds 8% more heat and takes about 5 times the shell pressure drop.",
+      "basis": "At 10 kg/s in each stream in clean counterflow: 1351 ÷ 1250 = 1.08 and 10.23 ÷ 1.92 = 5.3."
+    },
+    {
+      "id": "solved",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "when": "success",
+      "text": "In counterflow the cold outlet can be at least 2 °C hotter than the hot outlet with no more than 5.5 kPa of shell pressure drop.",
+      "basis": "At 7 kg/s in each stream with 17 baffles and clean tubes, cold leaves at 59.37 °C, hot leaves at 55.73 °C and shell pressure drop is 5.29 kPa.",
+      "checks": [
+        {
+          "field": "variant",
+          "eq": "counter"
+        },
+        {
+          "field": "crossC",
+          "min": 2
+        },
+        {
+          "field": "shellDpKpa",
+          "max": 5.5
+        }
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "title": [
+        "two-streams"
+      ],
+      "narration": [
+        "two-streams",
+        "streams-change"
+      ],
+      "callout.0": [
+        "two-streams"
+      ],
+      "callout.1": [
+        "two-streams"
+      ]
+    },
+    {
+      "title": [
+        "area"
+      ],
+      "narration": [
+        "bundle",
+        "area"
+      ],
+      "callout.0": [
+        "bundle"
+      ],
+      "callout.1": [
+        "bundle"
+      ]
+    },
+    {
+      "title": [
+        "baffles"
+      ],
+      "narration": [
+        "baffles"
+      ],
+      "callout.0": [
+        "baffles"
+      ],
+      "callout.1": [
+        "baffles"
+      ]
+    },
+    {
+      "title": [
+        "best-direction",
+        "counter-gain"
+      ],
+      "narration": [
+        "best-direction",
+        "parallel-duty",
+        "counter-gain"
+      ],
+      "callout.0": [
+        "parallel-duty"
+      ]
+    },
+    {
+      "title": [
+        "pass-effect",
+        "pass-numbers"
+      ],
+      "narration": [
+        "pass-effect",
+        "pass-numbers"
+      ],
+      "callout.0": [
+        "pass-effect"
+      ]
+    },
+    {
+      "title": [
+        "fouling-cause"
+      ],
+      "narration": [
+        "fouling-cause",
+        "fouling-numbers"
+      ],
+      "callout.0": [
+        "fouling-cause"
+      ]
+    },
+    {
+      "title": [
+        "pitch-trade"
+      ],
+      "narration": [
+        "pitch-trade",
+        "kern-method",
+        "baffle-numbers"
+      ],
+      "prompt": [
+        "solved"
+      ],
+      "success": [
+        "solved"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "base-outlets",
+      "claim": "streams-change",
+      "step": 0,
+      "variant": "counter",
+      "params": {
+        "hotFlow": 10,
+        "coldFlow": 10,
+        "baffles": 13,
+        "fouling": 0
+      },
+      "basis": "Separate Python solver: shooting on the differential energy balances in 4000 steps, with no effectiveness-NTU formula.",
+      "checks": [
+        {
+          "field": "hotOut",
+          "min": 58.7,
+          "max": 58.76
+        },
+        {
+          "field": "coldOut",
+          "min": 56.33,
+          "max": 56.39
+        }
+      ]
+    },
+    {
+      "id": "area-hand",
+      "claim": "area",
+      "step": 1,
+      "variant": "counter",
+      "params": {
+        "hotFlow": 10,
+        "coldFlow": 10,
+        "baffles": 13,
+        "fouling": 0
+      },
+      "basis": "Hand calculation: 132 × π × 0.01905 × 4 = 31.60 m².",
+      "checks": [
+        {
+          "field": "area",
+          "min": 31.58,
+          "max": 31.62
+        }
+      ]
+    },
+    {
+      "id": "parallel-base",
+      "claim": "parallel-duty",
+      "step": 3,
+      "variant": "parallel",
+      "params": {
+        "hotFlow": 10,
+        "coldFlow": 10,
+        "baffles": 13,
+        "fouling": 0
+      },
+      "basis": "Separate Python solver: shooting on the differential energy balances in 4000 steps, with no effectiveness-NTU formula.",
+      "checks": [
+        {
+          "field": "dutyKw",
+          "min": 1147,
+          "max": 1149
+        },
+        {
+          "field": "hotOut",
+          "min": 62.57,
+          "max": 62.63
+        },
+        {
+          "field": "coldOut",
+          "min": 52.45,
+          "max": 52.51
+        }
+      ]
+    },
+    {
+      "id": "counter-base",
+      "claim": "counter-gain",
+      "step": 3,
+      "variant": "counter",
+      "params": {
+        "hotFlow": 10,
+        "coldFlow": 10,
+        "baffles": 13,
+        "fouling": 0
+      },
+      "basis": "Separate Python solver: shooting on the differential energy balances in 4000 steps, with no effectiveness-NTU formula.",
+      "checks": [
+        {
+          "field": "dutyKw",
+          "min": 1309,
+          "max": 1311
+        },
+        {
+          "field": "hotOut",
+          "min": 58.7,
+          "max": 58.76
+        }
+      ]
+    },
+    {
+      "id": "twopass-base",
+      "claim": "pass-numbers",
+      "step": 4,
+      "variant": "twopass",
+      "params": {
+        "hotFlow": 10,
+        "coldFlow": 10,
+        "baffles": 13,
+        "fouling": 0
+      },
+      "basis": "Separate Python solver: shooting on the differential energy balances in 4000 steps, with no effectiveness-NTU formula.",
+      "checks": [
+        {
+          "field": "u",
+          "min": 1550,
+          "max": 1552
+        },
+        {
+          "field": "dutyKw",
+          "min": 1332,
+          "max": 1334
+        },
+        {
+          "field": "tubeDpKpa",
+          "min": 6.85,
+          "max": 6.87
+        }
+      ]
+    },
+    {
+      "id": "fouled",
+      "claim": "fouling-numbers",
+      "step": 5,
+      "variant": "counter",
+      "params": {
+        "hotFlow": 10,
+        "coldFlow": 10,
+        "baffles": 13,
+        "fouling": 4
+      },
+      "basis": "Separate Python solver: shooting on the differential energy balances in 4000 steps, with no effectiveness-NTU formula.",
+      "checks": [
+        {
+          "field": "u",
+          "min": 824,
+          "max": 826
+        },
+        {
+          "field": "dutyKw",
+          "min": 1043,
+          "max": 1045
+        }
+      ]
+    },
+    {
+      "id": "nine-baffles",
+      "claim": "baffle-numbers",
+      "step": 6,
+      "variant": "counter",
+      "params": {
+        "hotFlow": 10,
+        "coldFlow": 10,
+        "baffles": 9,
+        "fouling": 0
+      },
+      "accepted": false,
+      "basis": "Separate Python solver: shooting on the differential energy balances in 4000 steps, with no effectiveness-NTU formula.",
+      "checks": [
+        {
+          "field": "dutyKw",
+          "min": 1249,
+          "max": 1251
+        },
+        {
+          "field": "shellDpKpa",
+          "min": 1.91,
+          "max": 1.93
+        }
+      ]
+    },
+    {
+      "id": "seventeen-baffles",
+      "claim": "baffle-numbers",
+      "step": 6,
+      "variant": "counter",
+      "params": {
+        "hotFlow": 10,
+        "coldFlow": 10,
+        "baffles": 17,
+        "fouling": 0
+      },
+      "accepted": false,
+      "basis": "Separate Python solver: shooting on the differential energy balances in 4000 steps, with no effectiveness-NTU formula.",
+      "checks": [
+        {
+          "field": "dutyKw",
+          "min": 1350,
+          "max": 1352
+        },
+        {
+          "field": "shellDpKpa",
+          "min": 10.22,
+          "max": 10.24
+        }
+      ]
+    },
+    {
+      "id": "solved-17",
+      "claim": "solved",
+      "step": 6,
+      "variant": "counter",
+      "params": {
+        "hotFlow": 7,
+        "coldFlow": 7,
+        "baffles": 17,
+        "fouling": 0
+      },
+      "accepted": true,
+      "basis": "Separate Python solver: shooting on the differential energy balances in 4000 steps, with no effectiveness-NTU formula.",
+      "checks": [
+        {
+          "field": "crossC",
+          "min": 3.6,
+          "max": 3.68
+        },
+        {
+          "field": "shellDpKpa",
+          "min": 5.28,
+          "max": 5.3
+        }
+      ]
+    },
+    {
+      "id": "solved-15",
+      "claim": "solved",
+      "step": 6,
+      "variant": "counter",
+      "params": {
+        "hotFlow": 7,
+        "coldFlow": 7,
+        "baffles": 15,
+        "fouling": 0
+      },
+      "accepted": true,
+      "basis": "Separate Python solver: shooting on the differential energy balances in 4000 steps, with no effectiveness-NTU formula.",
+      "checks": [
+        {
+          "field": "crossC",
+          "min": 2.72,
+          "max": 2.8
+        },
+        {
+          "field": "shellDpKpa",
+          "min": 3.77,
+          "max": 3.79
+        }
+      ]
+    },
+    {
+      "id": "too-few-baffles",
+      "claim": "solved",
+      "step": 6,
+      "variant": "counter",
+      "params": {
+        "hotFlow": 7,
+        "coldFlow": 7,
+        "baffles": 13,
+        "fouling": 0
+      },
+      "accepted": false,
+      "basis": "Separate Python solver: shooting on the differential energy balances in 4000 steps, with no effectiveness-NTU formula.",
+      "checks": [
+        {
+          "field": "crossC",
+          "min": 1.69,
+          "max": 1.77
+        },
+        {
+          "field": "shellDpKpa",
+          "min": 2.57,
+          "max": 2.59
+        }
+      ]
+    },
+    {
+      "id": "too-much-flow",
+      "claim": "solved",
+      "step": 6,
+      "variant": "counter",
+      "params": {
+        "hotFlow": 8,
+        "coldFlow": 8,
+        "baffles": 17,
+        "fouling": 0
+      },
+      "accepted": false,
+      "basis": "Separate Python solver: shooting on the differential energy balances in 4000 steps, with no effectiveness-NTU formula.",
+      "checks": [
+        {
+          "field": "crossC",
+          "min": 2.1,
+          "max": 2.18
+        },
+        {
+          "field": "shellDpKpa",
+          "min": 6.76,
+          "max": 6.78
+        }
+      ]
+    }
+  ]
+}

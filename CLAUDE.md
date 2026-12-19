@@ -34,3 +34,9 @@ drop locations, the custom-field-ID TODO, and the reviews feature flag.
 
 - `cd montara-forge && npm install && npm run dev`
 - `npm run build` must pass with zero warnings before pushing.
+
+### Shell-and-Tube Heat Exchanger visual
+Interactive offline 3D lesson in `shell-tube-exchanger/`. Open `dist/shell-tube-exchanger.html` in a browser.
+- Test: `node --test model.test.mjs`
+- Build: `node build.mjs --no-voice` (needs the `visualize` skill in `~/.claude/skills/visualize`)
+- `model.mjs` holds the physics, `scene.mjs` the 3D scene, and `evidence.json` the sources and reference cases. Edit these, not `dist/`.
