@@ -1,6 +1,6 @@
 """Ultron: say "Hey Ultron <request>" and Claude Code does it, speaking back what it is doing.
 
-mic -> local Whisper -> wake word "Ultron" -> `claude -p` (resumed session) -> text-to-speech.
+mic -> local Whisper -> wake word "Ultron" -> one long-lived `claude -p` process -> Piper text-to-speech.
 """
 import collections, difflib, json, os, queue, re, shutil, subprocess, sys, threading, time
 from pathlib import Path
@@ -9,16 +9,20 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent.parent  # the ClaudeCode folder, so CLAUDE.md, skills and memory apply
 SESSION_FILE, LOG_FILE = HERE / ".session", HERE / "ultron.log"
 SR, BLOCK = 16000, 512  # 32 ms blocks
-SIL_BLOCKS, MAX_BLOCKS = 25, 30 * SR // BLOCK  # 0.8 s of silence ends an utterance; 30 s cap
+SIL_BLOCKS, MAX_BLOCKS = 16, 30 * SR // BLOCK  # 0.5 s of silence ends an utterance; 30 s cap
 AWAKE = 10  # seconds after a reply during which no wake word is needed ("yes", follow-ups)
 MODEL = os.environ.get("ULTRON_MODEL")  # e.g. "sonnet" for speed; default = your Claude Code default
+EFFORT = os.environ.get("ULTRON_EFFORT", "low")  # thinking effort: low is fastest; medium/high for hard tasks
+WHISPER = os.environ.get("ULTRON_WHISPER", "tiny.en")  # tiny.en ~0.8 s, base.en ~1.5 s per 5 s of speech (CPU)
 MIC = int(os.environ["ULTRON_MIC"]) if os.environ.get("ULTRON_MIC") else None
-
-VOICE = os.environ.get("ULTRON_VOICE", "david").lower()
+VOICE = os.environ.get("ULTRON_VOICE", "en_US-norman-medium")  # a file in voices/; see README for others
+FX = os.environ.get("ULTRON_FX", "1") == "1"  # lower, slightly metallic voice
 YOLO = os.environ.get("ULTRON_ALL_PERMS") == "1"  # set in start.bat
 ALLOWED = "Bash,PowerShell,Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Skill,Agent,mcp__playwright,mcp__firecrawl"
 # shortcut: deny list is a speed bump, the real guard is the confirm-first rule in STYLE; tighten when it misfires.
 DENIED = "Bash(rm:*),Bash(rmdir:*),Bash(del:*),Bash(git push --force:*),Bash(git reset --hard:*),PowerShell(Remove-Item:*)"
+# Hooks off: otherwise SessionStart plugins add context (slower) and reply trailers that would be read aloud.
+HOOKS_OFF = json.dumps({"disableAllHooks": True})
 STYLE = (
     "You are Ultron, a voice assistant acting on JT's PC. Your words are read aloud by text-to-speech. "
     "Before acting, say one short sentence about what you are about to do. Keep every message to 1-2 plain "
@@ -35,6 +39,7 @@ STOP = {"stop", "cancel", "abort", "never mind", "nevermind", "stop that", "stop
 RESET = {"new session", "reset", "start over", "forget everything", "new conversation"}
 
 AUDIO, SAY, JOBS = queue.Queue(), queue.Queue(), queue.Queue()
+CLAUDE_LOCK = threading.Lock()  # one conversation turn at a time on the shared process
 speaking, state = threading.Event(), {"proc": None, "sid": None, "awake": 0.0, "cancel": False}
 
 
@@ -73,6 +78,16 @@ def for_speech(t, limit=350):
     return (cut[: i + 1] if i > 80 else cut) + " The rest is in the console."
 
 
+def ultron_fx(a, sr):
+    """Pitch and speed down ~9% (the voice is synthesized 8% fast to compensate), plus a faint metallic comb."""
+    import numpy as np
+    a = np.interp(np.linspace(0, len(a) - 1, int(len(a) * 1.09)), np.arange(len(a)), a)
+    o, d1, d2 = a.copy(), int(sr * 0.011), int(sr * 0.023)
+    o[d1:] += 0.22 * a[:-d1]
+    o[d2:] += 0.12 * a[:-d2]
+    return (o / max(1e-6, float(np.abs(o).max())) * 0.9).astype(np.float32)
+
+
 # ---------- speech out ----------
 def say(text, final=False):
     text = for_speech(text)
@@ -89,18 +104,41 @@ def say(text, final=False):
     SAY.put(text)
 
 
-def speaker():
-    # SAPI directly: pyttsx3's runAndWait only spoke the first line when called in a loop
+def _sapi_speak():
+    # Windows voice: the fallback if Piper or its voice file is missing. SAPI directly, because
+    # pyttsx3's runAndWait only spoke the first line when called in a loop.
     import pythoncom, win32com.client
     pythoncom.CoInitialize()  # COM object must live in the thread that uses it
     eng = win32com.client.Dispatch("SAPI.SpVoice")
-    eng.Rate = 0  # SAPI scale -10..10; 0 is about 175 wpm
-    for v in eng.GetVoices():  # ULTRON_VOICE = part of a voice name, e.g. "david" or "zira"
-        if VOICE in v.GetDescription().lower():
+    for v in eng.GetVoices():
+        if "david" in v.GetDescription().lower():
             eng.Voice = v
             break
+    return eng.Speak
+
+
+def _piper_speak():
+    import sounddevice as sd
+    from piper import PiperVoice, SynthesisConfig
+    voice = PiperVoice.load(str(HERE / "voices" / f"{VOICE}.onnx"))
+    cfg = SynthesisConfig(length_scale=0.92 if FX else 1.0)
+    list(voice.synthesize("ready", cfg))  # first synthesis is slow; pay for it now
+
+    def speak(text):
+        for ch in voice.synthesize(text, cfg):  # one chunk per sentence: the first plays while we wait on the next
+            sd.play(ultron_fx(ch.audio_float_array, ch.sample_rate) if FX else ch.audio_float_array, ch.sample_rate)
+            sd.wait()
+    return speak
+
+
+def speaker():
+    try:
+        speak = _piper_speak()
+    except Exception as e:
+        print(f"(Piper voice unavailable: {e}; using the Windows voice)", flush=True)
+        speak = _sapi_speak()
     while True:
-        eng.Speak(SAY.get())
+        speak(SAY.get())
         if SAY.empty():
             time.sleep(0.3)  # let the room tail die, then discard what the mic heard of us
             while not AUDIO.empty():
@@ -109,37 +147,50 @@ def speaker():
 
 
 # ---------- Claude Code ----------
+def spawn():
+    """Start the long-lived Claude process. Startup (tools, context) costs ~4-8 s once, not per command."""
+    cmd = [shutil.which("claude"), "-p", "--input-format", "stream-json", "--output-format", "stream-json",
+           "--verbose", "--append-system-prompt", STYLE, "--settings", HOOKS_OFF, "--effort", EFFORT]
+    if YOLO:  # no permission checks at all; only STYLE's confirm-first rule stands between a mishearing and an action
+        cmd += ["--dangerously-skip-permissions"]
+    else:
+        cmd += ["--permission-mode", "acceptEdits", "--allowedTools", ALLOWED, "--disallowedTools", DENIED]
+    if state["sid"]:
+        cmd += ["--resume", state["sid"]]
+    if MODEL:
+        cmd += ["--model", MODEL]
+    state["cancel"] = False
+    state["proc"] = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     stderr=open(LOG_FILE, "a", encoding="utf-8"), text=True, encoding="utf-8")
+
+
 def kill_proc():
-    p = state["proc"]
+    p, state["proc"] = state["proc"], None
     if p and p.poll() is None:
         state["cancel"] = True
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
 
 
-def run_claude(text):
-    claude = shutil.which("claude")
-    for attempt in (0, 1):
-        cmd = [claude, "-p", "--output-format", "stream-json", "--verbose", "--append-system-prompt", STYLE]
-        if YOLO:  # no permission checks at all; only STYLE's confirm-first rule stands between a mishearing and an action
-            cmd += ["--dangerously-skip-permissions"]
-        else:
-            cmd += ["--permission-mode", "acceptEdits", "--allowedTools", ALLOWED, "--disallowedTools", DENIED]
-        if state["sid"]:
-            cmd += ["--resume", state["sid"]]
-        if MODEL:
-            cmd += ["--model", MODEL]
-        with open(LOG_FILE, "a", encoding="utf-8") as log:
-            p = state["proc"] = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                                 stderr=log, text=True, encoding="utf-8")
-            p.stdin.write(text)
-            p.stdin.close()
-            got_result, last_said = False, ""
-            for line in p.stdout:
+def exchange(text, speak=True):
+    """Send one message to Claude and speak what comes back. speak=False is a silent warm-up."""
+    with CLAUDE_LOCK:
+        got_result = False
+        for attempt in (0, 1):
+            if not state["proc"] or state["proc"].poll() is not None:
+                spawn()
+            p, last_said = state["proc"], ""
+            try:
+                p.stdin.write(json.dumps({"type": "user", "message": {"role": "user", "content": text}}) + "\n")
+                p.stdin.flush()
+                lines = iter(p.stdout.readline, "")  # "" = process ended
+            except OSError:
+                lines = iter(())
+            for line in lines:
                 try:
                     ev = json.loads(line)
                 except ValueError:
                     continue
-                if ev.get("type") == "assistant":
+                if ev.get("type") == "assistant" and speak:
                     blocks = ev["message"]["content"]
                     said = [b["text"] for b in blocks if b["type"] == "text" and b["text"].strip()]
                     if said:
@@ -159,28 +210,33 @@ def run_claude(text):
                     state["sid"] = ev.get("session_id") or state["sid"]
                     SESSION_FILE.write_text(state["sid"] or "")
                     out = ev.get("result") or ""
-                    if ev.get("is_error"):
+                    if speak and ev.get("is_error"):
                         say("That failed. Check the console.", final=True)
                         print(out)
-                    elif out.strip() and out.strip() != last_said.strip():
+                    elif speak and out.strip() and out.strip() != last_said.strip():
                         say(out, final=True)
-            p.wait()
-        state["proc"] = None
-        if state.pop("cancel", False):
-            state["cancel"] = False
-            return
-        if got_result or attempt:
-            break
-        state["sid"] = None  # resume failed (old session gone?): retry once fresh
-        SESSION_FILE.unlink(missing_ok=True)
-    if not got_result:
-        say("I couldn't reach Claude Code.", final=True)
-    state["awake"] = time.time() + AWAKE + 6  # a little extra: the reply is still being spoken
+                    break
+            if got_result:
+                break
+            state["proc"] = None  # process died mid-turn
+            if state["cancel"]:
+                state["cancel"] = False
+                return
+            state["sid"] = None  # resume failed (old session gone?): retry once fresh
+            SESSION_FILE.unlink(missing_ok=True)
+        if not got_result and speak:
+            say("I couldn't reach Claude Code.", final=True)
+        if speak:
+            state["awake"] = time.time() + AWAKE + 6  # a little extra: the reply is still being spoken
 
 
 def worker():
     while True:
-        run_claude(JOBS.get())
+        exchange(JOBS.get())
+
+
+def warm():
+    threading.Thread(target=exchange, args=("Reply with exactly: ok", False), daemon=True).start()
 
 
 # ---------- listening ----------
@@ -189,25 +245,31 @@ def handle(cmd):
         while not JOBS.empty():
             JOBS.get_nowait()
         kill_proc()
+        warm()  # restart in the background so the next command is not slow
         say("Stopped.", final=True)
     elif is_reset(cmd):
         state["sid"] = None
         SESSION_FILE.unlink(missing_ok=True)
+        kill_proc()
+        warm()
         say("Fresh start.", final=True)
     else:
-        if state["proc"] or not JOBS.empty():
+        import winsound
+        winsound.Beep(1000, 50)  # instant "got it" while Claude thinks
+        if CLAUDE_LOCK.locked() or not JOBS.empty():
             say("Queued.")
         JOBS.put(cmd)
 
 
 def on_utterance(whisper, audio):
+    t0 = time.time()
     segs, _ = whisper.transcribe(audio, language="en", beam_size=1, initial_prompt="Hey Ultron.")
     text = " ".join(s.text.strip() for s in segs).strip()
     woke, cmd = parse_wake(text)
     if not woke and time.time() > state["awake"]:
         print(f"(ignored, no wake word): {text}", flush=True)
         return
-    print(f"heard: {text}", flush=True)
+    print(f"heard ({time.time() - t0:.1f}s to transcribe): {text}", flush=True)
     state["awake"] = time.time() + AWAKE
     if cmd:
         handle(cmd)
@@ -219,12 +281,13 @@ def main():
     import numpy as np, sounddevice as sd
     from faster_whisper import WhisperModel
     sys.stdout.reconfigure(encoding="utf-8")
-    print("loading speech model (first run downloads ~140 MB)...", flush=True)
-    whisper = WhisperModel("base.en", device="cpu", compute_type="int8")
+    print(f"loading speech model {WHISPER} (first run downloads it)...", flush=True)
+    whisper = WhisperModel(WHISPER, device="cpu", compute_type="int8")
     if SESSION_FILE.exists():
         state["sid"] = SESSION_FILE.read_text().strip() or None
     for fn in (speaker, worker):
         threading.Thread(target=fn, daemon=True).start()
+    warm()
     rms = lambda b: float(np.sqrt(np.mean(b * b)))
     with sd.InputStream(samplerate=SR, channels=1, blocksize=BLOCK, dtype="float32", device=MIC,
                         callback=lambda d, *_: AUDIO.put(d[:, 0].copy())):
