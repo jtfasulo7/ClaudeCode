@@ -7,7 +7,7 @@ description: Edit short-form vertical videos (Reels/TikTok/Shorts) in the editin
 
 Codified editing system derived from teardown of 3 Reels in the AI/automation creator niche (n8n, Manus AI, AI automation tutorials). The 3 source videos split across **two different creators** with distinct but related styles. Both are documented here — pick one or blend them per video.
 
-**Source files studied:** `sybago-ads/research/creator-videos/video-1.mp4` (30s, Daylight), `video-2.mp4` (64s, Daylight), `video-3.mp4` (90s, Studio). Extracted frames in `sybago-ads/research/frames/v1–v3/`.
+**Source files studied:** `videos/sybago-ads/research/creator-videos/video-1.mp4` (30s, Daylight), `video-2.mp4` (64s, Daylight), `video-3.mp4` (90s, Studio). Extracted frames in `videos/sybago-ads/research/frames/v1–v3/`.
 
 ## When to use this skill
 

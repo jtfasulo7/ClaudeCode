@@ -1,6 +1,6 @@
 {
-  "buildCommand": "npm install && cd jtfasulo-website && npm install && npm run build",
-  "outputDirectory": "jtfasulo-website/dist",
+  "buildCommand": "npm install && cd websites/jtfasulo-website && npm install && npm run build",
+  "outputDirectory": "websites/jtfasulo-website/dist",
   "installCommand": "echo 'install handled in buildCommand'",
   "rewrites": [{ "source": "/((?!api).*)", "destination": "/index.html" }]
 }

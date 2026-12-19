@@ -1,3 +1,52 @@
 # ClaudeCode
 
-Workspace for projects built with Claude Code.
+Every project built with Claude Code, sorted by what it is. This file is the index: find a project here, then open its folder.
+
+## websites/
+
+| Folder | What it is | Live at | Run locally | How it deploys |
+|---|---|---|---|---|
+| `jtfasulo-website` | Personal brand site | [jtfasulo.com](https://www.jtfasulo.com) | `npm run dev` | Push this repo. Built by the root `vercel.json` |
+| `sybago-website` | Sybago agency site | [sybago.ai](https://sybago.ai) | See its `CLAUDE.md` | Own repo: push from inside the folder |
+| `max-concrete` | Client: Max Concrete, GA | [maxconcreteco.com](https://maxconcreteco.com) | `npm run dev` | Push this repo |
+| `montara-forge` | Client: Montara Forge, UT | [montaraforge.com](https://www.montaraforge.com) | `npm run dev` | Push this repo |
+| `jmartin-construction` | Client: JMartin Construction, MT | [jmartinconstructions.com](https://jmartinconstructions.com) | `node local-dev.js` | Own repo: push from inside the folder |
+| `peps-by-dave` | Client: Peps by Dave | [pepsbydave.com](https://www.pepsbydave.com) | Open `index.html` | Not linked to GitHub. See its README |
+| `regent-goods` | Regent Goods wholesale site | Vercel project `regent-goods` | `npm run dev` | Push this repo |
+| `concrete-lp-template` | Reusable concrete/paving landing page | – | `npm run dev` | Template. Read its README first |
+| `review-request` | One-page Google review request | – | Open `index.html` | – |
+
+## videos/
+
+| Folder | What it is | Run |
+|---|---|---|
+| `dave-modules` | Peps by Dave training and onboarding videos | `npm start` |
+| `dave-vsl-edit` | Edit of Dave's Loom walkthrough | `npm start` |
+| `sybago-ads` | Sybago video ad | `npm run studio` |
+| `sybago-gifs` | Feature clips. Renders into `websites/sybago-website/media/` | `npm run preview` |
+
+## tools/
+
+| Folder | What it is | Run |
+|---|---|---|
+| `instagram-dashboard` | Instagram analytics dashboard | `npm start`, then localhost:3000 |
+| `lead-gen-agent` | Finds, checks and scores business leads | See its `CLAUDE.md` |
+| `nfl-edge` | NFL betting analysis. Own repo | `/nfl-edge DAL @ PHI` |
+| `shopify-agent` | Shopify store automation. Product data is in `ledmask.json` | `npm start` |
+
+## guides/
+
+| Folder | What it is | Run |
+|---|---|---|
+| `pdf-guide` | "Build $10k Websites With Claude Code" PDF | `npm run render` |
+| `shell-tube-exchanger` | Interactive 3D heat exchanger lesson | Open `dist/shell-tube-exchanger.html` |
+
+## reference/
+
+Design screenshots and notes that don't belong to one project.
+
+## Keep these at the top level
+
+- `api/`, `lib/`, `vercel.json`, `package.json`: the newsletter, forms and build for jtfasulo.com. Vercel looks for them here.
+- `scripts/`, `.mcp.json`, `.env*`, `client_secret_*.json`: local Google and tool logins. Never commit them.
+- `.claude/`, `.agents/`: Claude Code skills and settings. Many `.claude/skills` entries link into `.agents/`.
