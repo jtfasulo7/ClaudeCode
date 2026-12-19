@@ -20,6 +20,7 @@ Every project built with Claude Code, sorted by what it is. This file is the ind
 
 | Folder | What it is | Run |
 |---|---|---|
+| `b-137` | Horror short in a paper-diorama style. One test still so far, in `stills/` | `node render-still.mjs` |
 | `dave-modules` | Peps by Dave training and onboarding videos | `npm start` |
 | `dave-vsl-edit` | Edit of Dave's Loom walkthrough | `npm start` |
 | `sybago-ads` | Sybago video ad | `npm run studio` |
