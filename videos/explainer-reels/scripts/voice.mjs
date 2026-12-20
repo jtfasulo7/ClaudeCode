@@ -1,5 +1,5 @@
 // script.txt -> public/<reel>/vo.mp3 + words.json (start/end of every spoken word). *word* marks a key word.
-// Usage: node scripts/voice.mjs <reel> [elevenlabs-voice-id]
+// Usage: node scripts/voice.mjs <reel> [elevenlabs-voice-id]   SPEED=1.0 for a slower read
 import fs from 'node:fs';
 const [reel, voice = 'JBFqnCBsd6RMkjVDRZzb'] = process.argv.slice(2);
 const key = process.env.ELEVENLABS_API_KEY ??
@@ -8,7 +8,7 @@ const marked = fs.readFileSync(`reels/${reel}/script.txt`, 'utf8').trim().split(
 const text = marked.join(' ').replaceAll('*', '');
 const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}/with-timestamps?output_format=mp3_44100_128`, {
   method: 'POST', headers: {'xi-api-key': key, 'Content-Type': 'application/json'},
-  body: JSON.stringify({text, model_id: 'eleven_multilingual_v2', voice_settings: {stability: 0.4, similarity_boost: 0.8, style: 0.25, speed: 1.1}}),
+  body: JSON.stringify({text, model_id: 'eleven_multilingual_v2', voice_settings: {stability: 0.4, similarity_boost: 0.8, style: 0.25, speed: Number(process.env.SPEED ?? 1.1)}}),
 });
 if (!r.ok) throw new Error(`ElevenLabs ${r.status}: ${await r.text()}`);
 const {audio_base64, alignment: a} = await r.json();

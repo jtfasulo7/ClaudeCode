@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" role="img"><title>Bedtime Stim icon</title>
+<defs><radialGradient id="aG" gradientUnits="userSpaceOnUse" cx="690" cy="540" r="430"><stop offset="0" stop-color="#4D63FF" stop-opacity="0.6"/><stop offset="1" stop-color="#4D63FF" stop-opacity="0"/></radialGradient><clipPath id="aC"><circle cx="690" cy="540" r="222"/></clipPath></defs><rect width="1080" height="1080" fill="#0E1440"/><circle cx="690" cy="540" r="430" fill="url(#aG)"/><g transform="translate(-61 -76) scale(1.14)"><g fill="none" stroke="#AEB8FF" stroke-width="50" stroke-linecap="round"><path d="M168 545C205 640 375 640 412 545"/><path d="M212 636L186 690M290 655V716M368 636L394 690" stroke-width="40"/></g>
+ <circle cx="690" cy="540" r="222" fill="#FFD84A"/>
+ <g clip-path="url(#aC)"><circle cx="690" cy="566" r="132" fill="#0E1440"/><path d="M655 508L747 566L655 624Z" fill="#FFD84A" stroke="#FFD84A" stroke-width="18" stroke-linejoin="round"/>
+ <path d="M440 290H940V452L440 478Z" fill="#7F8CF0"/></g></g>
+</svg>

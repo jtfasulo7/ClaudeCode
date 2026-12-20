@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" role="img"><title>Bedtime Stim icon</title>
+<defs><radialGradient id="bG" gradientUnits="userSpaceOnUse" cx="510" cy="370" r="470"><stop offset="0" stop-color="#6FF0FF" stop-opacity="0.42"/><stop offset="1" stop-color="#6FF0FF" stop-opacity="0"/></radialGradient><linearGradient id="bS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9FFFF"/><stop offset="1" stop-color="#5CE6FA"/></linearGradient></defs><rect width="1080" height="1080" fill="#2B1030"/><circle cx="510" cy="370" r="470" fill="url(#bG)"/><g transform="rotate(-9 540 540)"><rect x="212" y="136" width="656" height="400" rx="120" fill="#B795C4"/>
+ <rect x="405" y="208" width="270" height="540" rx="58" fill="#170619"/><rect x="431" y="234" width="218" height="510" rx="36" fill="url(#bS)"/><rect x="500" y="258" width="80" height="24" rx="12" fill="#170619"/>
+ <path d="M220 610C330 610 370 560 540 560S750 610 860 610V840C860 890 830 915 785 915H295C250 915 220 890 220 840Z" fill="#E8503F"/>
+ <path d="M236 590C336 590 376 540 540 540S744 590 844 590C888 590 888 690 844 690C744 690 704 642 540 642S336 690 236 690C192 690 192 590 236 590Z" fill="#FFD9C7"/></g>
+</svg>

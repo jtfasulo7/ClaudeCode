@@ -1,6 +1,6 @@
 # Explainer reels
 
-Vertical, narrated 3D explainers drawn entirely in code (Remotion + three.js). `Mold` shows how a plastic bottle cap is made. `Water` follows water from a river to a kitchen tap, and is the one to copy: it runs on the newer, more detailed engine in `src/engine`.
+Vertical, narrated 3D films. Newer ones (`chernobyl`) are made in Blender, see [Blender films](#blender-films). The first two are drawn in code (Remotion + three.js). `Mold` shows how a plastic bottle cap is made. `Water` follows water from a river to a kitchen tap, and is the one to copy: it runs on the newer, more detailed engine in `src/engine`.
 
 | Step | Command |
 |---|---|
@@ -29,5 +29,20 @@ The water video delivered on 2026-12-19 still has the older step labels and corn
 | `src/timing.ts`, `src/Caption.tsx`, `scripts/synth.py` | Word timing, captions, sound effects |
 
 `Water.tsx`, `src/water/`, `Mold.tsx`, `sound_water.py` and `sound_mold.py` each belong to one reel.
+
+## Blender films
+
+At most 90 seconds. Every part is its own file in `out/<name>/stems`: `footage.mp4` (no text), `captions.mov`, `voice.wav`, `effects.wav`, `music.wav`.
+
+| Step | Command |
+|---|---|
+| 1. Voice and word times | `node scripts/voice.mjs <name>` |
+| 2. Sound clips listed in `reels/<name>/fx.json` | `node scripts/fx.mjs <name>` |
+| 3. Scenes in `blender/*.py` (helpers in `kit.py`), edit list in `blender/shots.py` (`shots_<name>.py` for later films) | |
+| 4. Quick stills of a shot | `REEL=<name> bash blender/test.sh <shot> "[1, 30, -1]"` |
+| 5. Full-size footage for the shots listed in `out/<name>/queue.txt` | `node scripts/film.mjs <name>` |
+| 6. Place the sounds in `reels/<name>/cues.py`, then build the film | `node scripts/assemble.mjs <name>` |
+
+To change only text or sound, delete that one file from `stems` and run step 6 again. To redo a shot, delete its pictures from `out/<name>/film` and queue it again. Only one Blender can be open at a time: two run this 16 GB laptop out of memory.
 
 The style rules are in the `explainer-reel` skill (`~/.claude/skills/explainer-reel`).

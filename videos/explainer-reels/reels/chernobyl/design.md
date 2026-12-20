@@ -1,6 +1,8 @@
 # Chernobyl reel: design
 
-**Status:** waiting for JT's approval. Nothing is built yet.
+**Status:** approved by JT 2026-12-19. On 2026-12-20 JT chose Blender for the whole film, in one overnight pass, and capped it at 90 seconds. Where this page says otherwise (2 and a half minutes, code-drawn shots), that older plan was dropped. The shots as built are in `blender/shots.py`.
+
+**Dramatized:** the jumping fuel caps are a well-known but disputed account; the blue glow comes from witnesses; the floor falling inward is our staging.
 
 ## Intent
 A vertical film for Reels, about 2 and a half minutes, telling the true story of the night of April 26th, 1986. Viewers follow the operators and, at the same time, see what the operators couldn't: the inside of the core. It is also a trial of where Blender beats code-drawn animation.
