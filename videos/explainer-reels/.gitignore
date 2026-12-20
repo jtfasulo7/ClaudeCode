@@ -7,4 +7,17 @@ public/nfl/fx/*
 !public/nfl/fx/score_*.mp3
 public/troy/fx/*
 public/cretaceous/fx/*
+public/chernobyl/fx/impact.mp3
+public/chernobyl/fx/lowhit.mp3
+public/chernobyl/fx/alarm.mp3
+public/chernobyl/fx/riser.mp3
+public/chernobyl/fx/riser2.mp3
+public/chernobyl/fx/heart.mp3
+public/chernobyl/fx/ring.mp3
+public/chernobyl/fx/groan.mp3
+public/chernobyl/fx/siren.mp3
+public/chernobyl/fx/pulse.mp3
+public/chernobyl/fx/drone.mp3
+public/chernobyl/fx/sad.mp3
+public/chernobyl/fx/whoosh.mp3
 !public/troy/fx/score_*.mp3

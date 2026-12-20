@@ -1,3 +1,4 @@
+_bed = bed; bed = lambda name, a, b, gain, *r, **k: _bed(name, a, b, gain * .65, *r, **k)  # beds and music 4 dB lower than the first cut, so the voice sits on top; hits stay full
 # (sound, start, end or gain, ...) on spoken words. Quiet right before each blast makes it land.
 bed("night", 0, at("exploded") - .25, .10, .1, .2); hit("button", at("pressed"), .5); hit("blast_far", at("exploded") + .05, .62)
 bed("room", at("this") - .15, at("if") - .2, .10); hit("power_out", at("power"), .22); hit("turbine_down", at("slowing") - .3, .20, cut=4.2, fade=1.2); bed("pumps", at("if") - .2, at("but") - .2, .07)
@@ -12,3 +13,17 @@ bed("wind", at("28") - .2, at("a", 7), .05); hit("buses", at("a", 7) - .25, .17,
 bed("wind", at("forty") - .2, at("and", 3), .13); bed("drip", at("and", 3) - .1, total, .20, .3, 1.0); bed("geiger", at("and", 3), total, .06, .8, 1.0)
 music("score_dread", 0, at("exploded") - .1, .11, .3, .15); music("score_dread", at("this"), at("then") - .25, .10, 2, .5)
 music("score_rise", at("then"), at("lifts") - .22, .17, 1, .1); music("score_mourn", at("soviet") - .2, total, .12, 1.5, 1.4)
+
+# Harrison version (2026-12-20): a fuller score and more weight, placed in the gaps between lines.
+lifts, rips = at("lifts"), at("rips")
+music("drone", 0, at("exploded") + 2.5, .07, 1.5, 2.0); hit("impact", at("exploded") + .05, .55); hit("whoosh", at("this") - 1.1, .16)
+hit("lowhit", at("chernobyl") + .1, .42)
+music("pulse", at("but") - .1, at("here's") - .2, .09, 1.0, .6); hit("lowhit", at("collapsed") + .15, .32)
+hit("whoosh", at("here's") - .9, .14); music("drone", at("here's") - .3, at("then") - .3, .06, 1.5, .4)
+bed("heart", at("now") - .2, at("then") - .25, .26, 2.0, .3); bed("groan", at("so") - .2, at("then") - .2, .16, 1.0, .3)
+bed("alarm", at("emergency") + .3, lifts - 1.0, .07, .4, .6)
+hit("riser", lifts - 13.7, .30, cut=13.4, fade=.08)
+hit("impact", lifts, .80); hit("lowhit", rips, .6); hit("ring", rips + 1.4, .10, cut=6.5, fade=3.5)
+hit("whoosh", at("soviet") - 1.0, .12); music("sad", at("soviet") - .5, total, .09, 2.5, 2.0)
+bed("siren", at("firefighters") + .3, at("28") - .3, .07, 1.2, 1.5); hit("lowhit", at("28") - .05, .26)
+hit("whoosh", at("forty") - .9, .12); hit("lowhit", at("inside") + .25, .40)
