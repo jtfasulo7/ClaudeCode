@@ -39,7 +39,7 @@ At most 90 seconds. Every part is its own file in `out/<name>/stems`: `footage.m
 | 1. Voice and word times | `node scripts/voice.mjs <name>` |
 | 2. Sound clips listed in `reels/<name>/fx.json` | `node scripts/fx.mjs <name>` |
 | 3. Scenes in `blender/*.py` (helpers in `kit.py`), edit list in `blender/shots.py` (`shots_<name>.py` for later films) | |
-| 4. Quick stills of a shot | `REEL=<name> bash blender/test.sh <shot> "[1, 30, -1]"` |
+| 4. Quick stills of a shot, or several shots on one sheet | `REEL=<name> bash blender/test.sh <shot> "[1, 30, -1]"`, `REEL=<name> bash blender/tests.sh 'shot [5,60]' 'shot2 [10]'` |
 | 5. Full-size footage for the shots listed in `out/<name>/queue.txt` | `node scripts/film.mjs <name>` |
 | 6. Place the sounds in `reels/<name>/cues.py`, then build the film | `node scripts/assemble.mjs <name>` |
 
