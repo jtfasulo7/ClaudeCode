@@ -168,7 +168,9 @@ def lamp(kind, at, color, energy, size=.3, to=None, name='lamp', **kw):
 
 def air(size, at, density, color=(.7, .75, .8), patchy=None, drift=(0, 0, 0), n=100, glow=None, top=None, aniso=.55, plume=None):
     """Box of haze. patchy = (noise scale, low, high) makes drifting banks; glow = (colour, strength) lights it from inside; top = (z0, z1) fades it out with height; plume = (radius low, radius high, lean) shapes it into a rising column."""
-    m = bpy.data.materials.new('air'); m.use_nodes = True; q = Nodes(m); q.N.clear(); d = density
+    m = bpy.data.materials.new('air'); m.use_nodes = True; q = Nodes(m); q.N.clear()
+    if isinstance(density, list): v = q('ShaderNodeValue'); keyval(v.outputs[0], 'default_value', density); density = v.outputs[0]  # [(frame, density), ...]
+    d = density
     if patchy:
         mp = q('ShaderNodeMapping', {0: q('ShaderNodeNewGeometry').outputs['Position']}); keyval(mp.inputs['Location'], 'default_value', [(1, (0, 0, 0)), (n, [-x for x in drift])]); fr = m.node_tree.animation_data.action
         ns = q('ShaderNodeTexNoise', {'Vector': mp.outputs[0], 'Scale': patchy[0], 'Detail': 6, 'Distortion': .5}); d = q.calc('MULTIPLY', q.span(ns.outputs[0], patchy[1], patchy[2], 0, 1), density)

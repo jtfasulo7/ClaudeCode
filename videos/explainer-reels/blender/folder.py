@@ -3,8 +3,8 @@ from kit import *
 rnd = random.Random(51); U = rnd.uniform
 
 
-def folder(S):
-    n = S.n; fresh(n); flawed, off = S.f('flaw'), S.f('earlier') + 6; shut = S.f('three')
+def folder(S, words=(('flaw', 0), ('three', 0), ('earlier', 0)), case=False):
+    n = S.n; fresh(n); flawed, shut, off = [S.f(*w) for w in words]; off += 6
     wood = mat('wood', (.085, .042, .020), .38, bump=.12, size=2.6, dirt=.5, streak=0); paper = mat('paper', (.60, .55, .42), .85, bump=.10, size=1.6, dirt=.16); card = mat('card', (.28, .17, .075), .8, bump=.25, size=1.4, dirt=.35); ink = mat('ink', (.03, .03, .045), .7); redink = mat('redink', (.42, .035, .025), .7); brass = mat('brass', (.42, .30, .12), .3, .95, bump=.05, size=.5, dirt=.3); green = mat('green', (.02, .10, .06), .22, bump=.02, size=1); dark = mat('dark', (.02, .02, .022), .5, .4)
     box('desk', (40, 30, .5), (0, 0, -.25), wood, .02); boxes('grain', [((0, y * 3.1, .002), (40, .02, .01)) for y in range(-5, 6)], dark, 0)
     for k in range(7): o = box('sheet', (2.1, 2.97, .004), (U(-.02, .02), U(-.02, .02), .05 + k * .006), paper, 0); o.rotation_euler.z = U(-.012, .012)
@@ -12,8 +12,13 @@ def folder(S):
     # Drawing: the channel, the absorber, the gap, the graphite, the water under it
     marks = [((-.55, -.1, z), (.012, 1.9, .002)), ((-.05, -.1, z), (.012, 1.9, .002)), ((-.3, .62, z), (.30, .46, .002)), ((-.3, .30, z), (.04, .18, .002))]; marks += [((-.3 + s * .15, -.16, z), (.012, .72, .002)) for s in (-1, 1)] + [((-.3, y, z), (.30, .012, .002)) for y in (.20, -.52)] + [((-.3, -.16 + k * .09, z), (.30, .006, .002)) for k in range(-3, 4)] + [((-.3 + (k % 5 - 2) * .09, -.62 - (k // 5) * .07, z), (.05, .006, .002)) for k in range(25)]
     for i in range(22): y = 1.15 - i * .10; w = U(.55, .72) if i % 6 != 5 else .3; marks.append(((.14 + w / 2, y, z), (w, .016, .002))) if abs(y) < 1.3 and y > -1.2 else None
-    marks += [((-.1, 1.30, z), (1.1, .035, .002))]; boxes('marks', marks, ink, 0); ring = []
-    for i in range(44): a = i / 40 * math.tau; b = (i + 1) / 40 * math.tau; r = .50 + i * .0012; ring.append(((-.3 + math.cos(a) * r * .72, -.36 + math.sin(a) * r, z + .004), (-.3 + math.cos(b) * r * .72, -.36 + math.sin(b) * r, z + .004), .011))
+    marks += [((-.1, 1.30, z), (1.1, .035, .002))]; 
+    if case:  # a survey map: contours, the route, nine crosses running from the tent to the ravine
+        line = lambda r, cx, cy, k: [[(cx + math.cos(a) * r * (1 + .22 * math.sin(a * 2 + k) + .09 * math.sin(a * 5 + k * 2)), cy + math.sin(a) * r * .8 * (1 + .15 * math.cos(a * 3 + k)), z) for a in [i / 46 * math.tau for i in range(47)]]]
+        marks = []; tubes('contour', [(p, q, .0045) for k in range(9) for l in line(.10 + k * .085, -.15, .62, k * .12) for p, q in zip(l, l[1:]) if max(abs(p[0]), abs(q[0])) < 1 and max(abs(p[1]), abs(q[1])) < 1.42], ink, 5); spots = [(-.02, -.14), (.03, -.24), (.01, -.35), (.10, -.60), (.15, -.63), (.20, -.74), (.235, -.76), (.20, -.79), (.24, -.82)]
+        tubes('cross', [((x - s, y - s * h, z + .004), (x + s, y + s * h, z + .004), .008) for x, y in spots for s in (.026,) for h in (-1, 1)], redink, 6); tubes('route', [((-.62 + i * .055, 1.2 - i * .105, z), (-.60 + i * .055, 1.16 - i * .105, z), .008) for i in range(11)], redink, 6); marks += [((-.06, .06, z), (.10, .05, .003))] + [((.62, -1.0 - i * .07, z), (U(.3, .55), .014, .002)) for i in range(5)]
+    boxes('marks', marks, ink, 0); ring = []; rx, ry = (.10, -.48) if case else (-.3, -.36)
+    for i in range(44): a = i / 40 * math.tau; b = (i + 1) / 40 * math.tau; r = .50 + i * .0012; ring.append(((rx + math.cos(a) * r * .72, ry + math.sin(a) * r, z + .006), (rx + math.cos(b) * r * .72, ry + math.sin(b) * r, z + .006), .011))
     tubes('ring', ring, redink, 6)
     for s in (-1, 1): hose('clip', [(s * .35, 1.5, .10), (s * .35, 1.28, .12), (s * .25, 1.28, .12), (s * .25, 1.45, .11)], .012, brass)
     # Cover swings over on its left edge and settles
