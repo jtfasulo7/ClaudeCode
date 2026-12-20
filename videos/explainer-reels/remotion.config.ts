@@ -3,6 +3,5 @@ import {Config} from '@remotion/cli/config';
 Config.setVideoImageFormat('jpeg');
 Config.setJpegQuality(95);
 Config.setCodec('h264');
-Config.setCrf(17);
 Config.setOverwriteOutput(true);
 Config.setChromiumOpenGlRenderer('angle'); // three.js needs a GPU-backed WebGL context

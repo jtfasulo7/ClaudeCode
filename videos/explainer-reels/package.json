@@ -5,10 +5,12 @@
   "scripts": {
     "start": "remotion studio",
     "voice": "node scripts/voice.mjs",
-    "sound": "py -3.13 scripts/sound.py",
-    "render": "node scripts/render.mjs Mold",
+    "sound": "py -3.13 scripts/sound_water.py",
+    "render": "node scripts/render.mjs Water",
     "sheet": "node scripts/sheet.mjs",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "sound:mold": "py -3.13 scripts/sound_mold.py",
+    "strip": "node scripts/strip.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^8.18.0",

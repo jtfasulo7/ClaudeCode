@@ -1,17 +1,31 @@
 # Explainer reels
 
-Vertical, narrated 3D explainers drawn entirely in code (Remotion + three.js). `Mold` is the first: how a plastic bottle cap is made.
+Vertical, narrated 3D explainers drawn entirely in code (Remotion + three.js). `Mold` shows how a plastic bottle cap is made. `Water` follows water from a river to a kitchen tap, and is the one to copy: it runs on the newer, more detailed engine in `src/engine`.
 
 | Step | Command |
 |---|---|
 | 1. Write the script, `*key*` words marked | `reels/<name>/script.txt` |
 | 2. Record the voice and get the time of every word | `node scripts/voice.mjs <name>` |
-| 3. Build the sound effects on those times | `npm run sound` |
-| 4. Look at real frames | `node scripts/sheet.mjs Mold out/a.jpg 0 2 4 6` |
-| 5. Render to `out/mold.mp4` | `npm run render` |
+| 3. Build the sound effects on those times | `npm run sound` (Water) or `npm run sound:mold` |
+| 4. Look at real frames | `node scripts/strip.mjs Water out/a.jpg 0 20 15` (from second 0 to 20, every 15th frame) |
+| 5. Render `out/water.mp4` (1080p) and `out/water-4k.mp4` | `npm run render`, or `node scripts/render.mjs Mold` |
 
 Scenes read their timing from `words.json` through `at(words, 'word')`, so a new recording re-times the pictures. If a word a scene needs disappears from the script, the render stops and names it.
 
-The voice uses the ElevenLabs key in `tools/instagram-dashboard/.env`, or `ELEVENLABS_API_KEY`. `sound.py` and `Mold.tsx` are specific to this reel; `timing.ts`, `Caption.tsx`, `voice.mjs` and `sheet.mjs` are reusable.
+The voice uses the ElevenLabs key in `tools/instagram-dashboard/.env`, or `ELEVENLABS_API_KEY`. 
+
+A final `Water` render takes well over an hour on JT's laptop. It saves in parts, so after a crash run it again with `RESUME=1`. Footage and captions render separately, and each part is checked for blank frames.
+
+The water video delivered on 2026-12-19 still has the older step labels and corner note. The code now draws captions only, so the next full render will drop them.
+
+| Reusable | What it does |
+|---|---|
+| `src/engine/Stage.tsx` | Camera, light, contact shadows, glow, motion blur |
+| `src/engine/surfaces.ts` | Concrete, steel, wood, soil and other materials, all generated in code |
+| `src/engine/kit.ts` | Bolts, flanges, pipes, railings, stones, and `bake` for physics |
+| `src/engine/fluid.ts` | Pools and flowing water |
+| `src/timing.ts`, `src/Caption.tsx`, `scripts/synth.py` | Word timing, captions, sound effects |
+
+`Water.tsx`, `src/water/`, `Mold.tsx`, `sound_water.py` and `sound_mold.py` each belong to one reel.
 
 The style rules are in the `explainer-reel` skill (`~/.claude/skills/explainer-reel`).

@@ -15,12 +15,12 @@ const lines = (words: Word[]) => {
   return out.filter((l) => l.length);
 };
 
-export const Caption: React.FC<{words: Word[]; t: number; accent: string}> = ({words, t, accent}) => {
+export const Caption: React.FC<{words: Word[]; t: number; accent: string; top?: number}> = ({words, t, accent, top = 265}) => {
   const all = lines(words);
   const line = [...all].reverse().find((l) => t >= l[0].s - 0.04);
   if (!line || t > line[line.length - 1].e + 0.9) return null;
   return (
-    <div style={{position: 'absolute', top: 265, left: 90, right: 90, display: 'flex', justifyContent: 'center', gap: 20, whiteSpace: 'nowrap', fontFamily, fontSize: 84, letterSpacing: -2, color: '#fff', textShadow: '0 4px 30px rgba(0,0,0,.75)'}}>
+    <div style={{position: 'absolute', top, left: 90, right: 90, display: 'flex', justifyContent: 'center', gap: 20, whiteSpace: 'nowrap', fontFamily, fontSize: 84, letterSpacing: -2, color: '#fff', textShadow: '0 4px 30px rgba(0,0,0,.75)'}}>
       {line.filter((w) => t >= w.s - 0.04).map((w, i) => {
         const p = go(t, w.s - 0.04, 0.16, ease.out);
         const next = line[i + 1];
