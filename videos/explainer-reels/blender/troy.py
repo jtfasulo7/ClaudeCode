@@ -134,7 +134,7 @@ def plan(S):
     for i in range(14): o = place('gm', gr, (-.52 + i * .08, -.62 - .05 * (i % 2), 0)); o.scale = (.055,) * 3
     a, b = S.f('he'), S.f('behind'); drive(piece, 'location', 1, n, lambda f: mix(-.46, .17, smooth(a - 10, b + 8, f))); drive(piece, 'location', 2, n, lambda f: .004); stick = place('stick', None); tubes('pointer', [((0, 0, 0), (.10, -1.0, .42), .011)], M['old'], 10, parent=stick); lathe('ptip', [(0, -.0), (.012, -.04), (.013, -.10)], M['bronze'], (0, 0, 0), 'Y', 10, stick); drive(stick, 'location', 1, n, lambda f: mix(-.575, .055, smooth(a - 10, b + 8, f)) - .25 * (1 - smooth(1, a - 14, f)) - .3 * smooth(b + 12, n, f)); drive(stick, 'location', 2, n, lambda f: .07)
     for z in ((-.72, .60), (.74, .42)): lathe('lampbowl', [(0, 0), (.07, .01), (.085, .05), (.07, .06)], clay, (*z, 0)); flame(firemat(n, 9), (*z, .055), .13, n, int(z[0] * 9)); firelight((*z, .20), 7, n, int(z[0] * 9), .03)
-    firelight((.5, -.8, .9), 9, n, 4, .12); lamp('AREA', (-.6, -1.4, 1.5), (.4, .5, 1), 4, .8, (0, 0, 0)); sky((.01, .009, .008), (.01, .01, .012), 1); camera([(1, (.62, -1.30, .78), (0, -.12, .02)), (b, (.30, -.95, .50), (0, .10, .05)), (n, (.22, -.74, .40), (0, .22, .06))], n, 32, .003, fstop=5.6, clip=50); look(S, fog_end=8, exposure=.4)
+    firelight((.5, -.8, .9), 24, n, 4, .12); lamp('AREA', (-.6, -1.4, 1.5), (.4, .5, 1), 4, .8, (0, 0, 0)); sky((.01, .009, .008), (.01, .01, .012), 1); camera([(1, (.62, -1.30, .78), (0, -.12, .02)), (b, (.30, -.95, .50), (0, .10, .05)), (n, (.22, -.74, .40), (0, .22, .06))], n, 32, .003, fstop=5.6, clip=50); look(S, fog_end=8, exposure=.4)
 
 
 def yard(S, M, rnd, n, sea_=True):
