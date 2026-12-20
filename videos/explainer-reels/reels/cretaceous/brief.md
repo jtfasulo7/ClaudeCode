@@ -25,3 +25,5 @@ Very solid overall. Always push for more refinement and detail so it looks more 
 - MakeHuman packs, all CC0 unless marked: system assets 268 MB, male skins (skins02) 73 MB, sci-fi suits (suits02) 184 MB, trousers (pants01) 21 MB, eyebrows01 11 MB, beards (bodyparts05) 6 MB, eyelashes01 3 MB, face movements (faceunits01) under 1 MB, realistic hair (hair02) 69 MB, CC-BY so credit Elvaerwyn in the post.
 - About 30 recordings from the Carnegie Mellon motion library, BVH copy at github.com/una-dinosauria/cmu-mocap. CMU allows commercial use. Useful: 13_07, 13_08, 14_05 (unscrew a bottle, drink), 03_01 to 03_04 and 36_* (rough ground), 26_09 to 26_11 (bend, lift).
 - Not usable: Bandai Namco's library, non-commercial only.
+- JT picked test A (elevenlabs_v4): "less dramatic, but still heaviness in his voice". Record the film that way, not with seed_audio.
+- Script drafted 2026-12-20 in script.txt. Quetzalcoatlus: wingspan about 10 to 11 m, walked on all fours, at least 3 m at the shoulder; full standing height is uncertain (5 to 6 m). Use 66 million years, not 65. A gravel filter clears dirt but doesn't kill germs: say so in the post.
