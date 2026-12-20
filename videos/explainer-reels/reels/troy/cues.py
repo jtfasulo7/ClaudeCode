@@ -1,0 +1,17 @@
+# Real recordings, quiet, one or two per scene. The party stops dead when they sleep, so the rope is the loudest thing in the silence.
+sail, ships, war, plan_, work, dark, dawn_ = at("it"), at("a", 4), at("ten"), at("so"), at("the", 5), at("thirty", 1), at("at")
+throw, pull, drink, sleep_, drop = at("threw"), at("they"), at("they", 2), at("they", 4), at("rope")
+turn_, open_, sunrise, today, last = at("behind", 1), at("opened"), at("by", 1), at("did"), at("but", 1)
+bed("night", 0, sail, .10, .3, .4); bed("creak", at("but"), at("inside", 1), .34, .2, .2)
+bed("row", sail - .1, ships, .40, .4, .4); bed("shore", sail - .1, war, .38, .4, .4); bed("creak", sail, war, .16, .4, .4)
+bed("battle", war - .1, at("achilles"), .20, .2, .5); hit("arrows", war + .5, .16, cut=3.2, fade=.5); hit("spear", at("achilles") - .05, .30, cut=.5)
+bed("fire", plan_, work, .34, .4, .4); bed("hammer", work, dark, .40, .2, .4); hit("gate", at("door") - .1, .22, cut=1.1, fade=.4)
+bed("creak", dark, dawn_, .34, .2, .3); bed("shore", dawn_ - .1, pull, .50, .5, .5); bed("fire", dawn_, at("one", 2), .22, .4, .6)
+hit("spear", at("at", 1) - .05, .62, cut=.45)
+bed("wagon", pull, drink, .34, .2, .3); bed("feast", pull, sleep_, .20, .3, .12); bed("fire", drink, sleep_, .40, .1, .1)
+bed("night", sleep_, turn_, .07, .2, .3); hit("rope", drop - .28, .42, cut=1.2)
+bed("shore", turn_, open_, .45, .3, .3); bed("creak", turn_, open_, .2, .3, .3)
+hit("gate", open_ - .45, .36, cut=2.6, fade=.6); hit("charge", open_ + .25, .24, cut=5, fade=2.6)
+bed("fire", sunrise - .2, today, .62, .4, .8); bed("night", today, total, .07, .6, .8); hit("creak", at("gift") - .2, .30, cut=2, fade=1)
+music("score_siege", 0, drop - .25, .42, 1.0, .25); music("score_ash", sunrise - 2.2, total, .42, .4, 1.2)
+fx.mix *= 2; score.mix *= .75  # overall balance under the voice

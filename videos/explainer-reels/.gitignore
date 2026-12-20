@@ -5,3 +5,5 @@ __pycache__/
 # Licensed library recordings: fine in the film, not for a public repo
 public/nfl/fx/*
 !public/nfl/fx/score_*.mp3
+public/troy/fx/*
+!public/troy/fx/score_*.mp3
