@@ -67,14 +67,14 @@ def ten(S):
 
 
 def trek(S):
-    n = S.n; fresh(n); M = kitmats(); sn = snowmat(size=2.4); body, leg = people(M); bodies = [dress(M, body, k) for k in range(3)]; st = S.f('snowstorm'); h = lambda x, y: .16 * y + rough(x, y, .30, .10)
-    ground('near', h, -7, 7, -6, 26, .08, sn); ground('far', lambda x, y: h(x, y) - .12 + rough(x, y, 1.4, .02), -240, 240, -20, 320, 2.2, sn); slow = lambda f: f - .35 * max(0, f - st)
+    n = S.n; fresh(n); M = kitmats(); sn = snowmat(size=2.4); body, leg = people(M); bodies = [dress(M, body, k) for k in range(3)]; st = S.f('snowstorm'); h = lambda x, y: .16 * y + rough(x, y, .30, .10) * smooth(.8, 2.4, abs(x))  # a trodden track, so the skis ride on top
+    ground('near', h, -7, 7, -6, 26, .08, sn); ground('far', lambda x, y: h(x, y) - .12 + rough(x, y, 1.4, .02) * smooth(3, 10, abs(x)), -240, 240, -20, 320, 2.2, sn); slow = lambda f: f - .35 * max(0, f - st)
     for k in range(9):  # the leader is furthest ahead; the camera climbs past the others
         y0 = -.2 + k * 2.3; sx = .55 * math.sin(k * 1.3)
-        skier(bodies[(k + 1) % 3], leg, M, n, lambda f, y0=y0, sx=sx: (sx, y0 + .040 * slow(f), h(sx, y0 + .040 * slow(f)) - .03, .05 * math.sin(y0) + .30 * smooth(st, n, f), 1 - .35 * smooth(st, st + 30, f)), ph=k * 2.3, pitch=math.atan(.16))
-    ridge('otorten', 430, 620, 205, rockysnow('rock', 34, .14), 7.7, 40, 20); ridge('side', 520, 700, 130, rockysnow('rock2', 40, .14), 3.3, -330, 10)
+        skier(bodies[(k + 1) % 3], leg, M, n, lambda f, y0=y0, sx=sx: (sx, y0 + .040 * slow(f), h(sx, y0 + .040 * slow(f)) + .042, .05 * math.sin(y0) + .30 * smooth(st, n, f), 1 - .35 * smooth(st, st + 30, f)), ph=k * 2.3, pitch=math.atan(.16))
+    ridge('otorten', 430, 620, 235, rockysnow('rock', 34, .14), 7.7, 40, -22); ridge('side', 520, 700, 130, rockysnow('rock2', 40, .14), 3.3, -330, 10)
     lamp('SUN', (0, 0, 0), (1, .86, .70), [(1, 3.4), (st - 8, 3.2), (st + 40, .5), (n + 1, .35)], .02).rotation_euler = (math.radians(64), 0, math.radians(58)); b = sky((.52, .58, .66), (.10, .20, .42), .8, bend=.5); keyval(b.inputs[1], 'default_value', [(st - 8, .8), (st + 45, 1.15)])
-    air((120, 110, 40), (0, 44, 14), [(1, .0006), (st - 14, .0012), (st + 34, .055), (n + 1, .085)], (.80, .86, 1), patchy=(.07, .12, .60), drift=(60, -14, 0), n=n); appear(flakes(n, (13, -4, -1.6), (-6, 7, -5, 12, 0, 9), 21000, .0062), st - 16)
+    air((120, 110, 40), (0, 44, 14), [(1, .0030), (st - 14, .0034), (st + 34, .055), (n + 1, .085)], (.80, .86, 1), patchy=(.07, .12, .60), drift=(60, -14, 0), n=n); appear(flakes(n, (13, -4, -1.6), (-6, 7, -5, 12, 0, 9), 21000, .0062), st - 16)
     camera([(1, (1.9, -3.2, 1.7), (.1, 14, 5.4)), (st, (1.9, 1.6, 2.6), (.2, 18, 5.6)), (n + 1, (1.7, 4.0, 3.0), (.3, 14, 4.1))], n, 28, .003, jolts=[(st + 8, .0012, 60)]); finish(**S.look, fog_end=120, bloom=.35)
 
 
