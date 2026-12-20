@@ -16,6 +16,8 @@ The voice uses the ElevenLabs key in `tools/instagram-dashboard/.env`, or `ELEVE
 
 A final `Water` render takes well over an hour on JT's laptop. It saves in parts, so after a crash run it again with `RESUME=1`. Footage and captions render separately, and each part is checked for blank frames.
 
+To change only captions or sound effects, run `node scripts/render.mjs Water text`. It reuses the saved footage in `out/water-parts`, so don't delete that folder. A new voice recording changes the timing and needs a full render.
+
 The water video delivered on 2026-12-19 still has the older step labels and corner note. The code now draws captions only, so the next full render will drop them.
 
 | Reusable | What it does |
