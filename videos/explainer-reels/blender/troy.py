@@ -203,15 +203,25 @@ def spear(S):
     camera([(1, (13.0, -1.5, 2.1), (2.8, .8, 3.3)), (t + 2, (12.2, -1.3, 2.1), (2.6, .8, 3.5)), (h + 2, (6.0, -1.9, 3.5), (1.5, .6, 4.5)), (S.f('nobody') - 4, (5.5, -2.1, 3.7), (1.5, .6, 4.6)), (n, (11.0, -2.8, 2.5), (1.4, 1.2, 3.8))], n, 30, .003, jolts=[(h, .007, 7)]); look(S, fog_end=70)
 
 
+def taut(name, n, m, at, r=.021):
+    """A rope under tension. at(frame) gives every point it runs through, so it stays in the hands that hold it."""
+    c = bpy.data.curves.new(name, 'CURVE'); c.dimensions = '3D'; c.bevel_depth = r; c.bevel_resolution = 3; R_ = [at(f) for f in range(n + 2)]; s = c.splines.new('POLY'); s.points.add(len(R_[0]) - 1); c.materials.append(m); o = place(name, c)
+    for i in range(len(R_[0])):
+        s.points[i].co = (*R_[0][i], 1)
+        for a in range(3): curve(c, 'splines[0].points[%d].co' % i, a, list(range(n + 2)), [p[i][a] for p in R_])
+    return o
+
+
 def haul(S):
     """Through their own broken wall, pulled by the people it will kill."""
     n = S.n; fresh(n); M = kitmats(); rnd = random.Random(11); walls(M, rnd, 0, -44, 44, None, 9.0, breach=(0, 7.2)); stones(rnd, M, 260, (-7, 7, -7, 8), (.12, .8)); ground('road', lambda x, y: rough(x, y, .14, .2), -40, 40, -50, 40, .7, M['dust']); city(M, rnd, [(s * (11 + 7 * k), y) for s in (-1, 1) for k in range(4) for y in (13, 21)], lit=0); v = 1.15; y0 = -4.2; root, wheels, _ = horse(M, garland=True); drive(root, 'location', 1, n, lambda f: y0 + v * SEC(f)); drive(root, 'rotation_euler', 1, n, lambda f: .010 * math.sin(f * .21))
     for w in wheels: drive(w, 'rotation_euler', 0, n, lambda f: -v * SEC(f) / .65)
-    G = {'a': man('trojan', M, 'ochre', None, False), 'b': man('trojan', M, 'red', None, False), 'c': man('trojan', M, 'blue', None, False), 'r': man('robe', M, 'cream', None, False)}; crew = []; T = SEC(n) + 1
+    G = {'a': man('trojan', M, 'ochre', None, False), 'b': man('trojan', M, 'red', None, False), 'c': man('trojan', M, 'blue', None, False), 'r': man('robe', M, 'cream', None, False)}; crew = []; teams = []; T = SEC(n) + 1
     for s in (-1, 1):
-        hose('rope', [(s * 1.1, 3.2, 1.1), (s * 1.3, 5.5, 1.05), (s * 1.5, 12.5, 1.28)], .035, M['rope'], parent=root)
-        for k in range(5): x, y = s * (1.12 + .1 * k), y0 + 5.2 + k * 1.5; crew.append(('abc'[(k + s) % 3], Man('h%d%d' % (s + 1, k), [(0, x, y), (T, x, y + v * T)], [(-2, 'haul')]), 1))
+        team = []; teams.append((s, team))
+        for k in range(5): x, y = s * (1.12 + .1 * k), y0 + 5.2 + k * 1.5; crew.append(('abc'[(k + s) % 3], Man('h%d%d' % (s + 1, k), [(0, x, y), (T, x, y + v * T)], [(-2, 'haul')]), 1)); crew[-1][1].side = -s; team.append(crew[-1][1])
     for i, (x, y) in enumerate(((-4.6, 7), (4.8, 6), (-5.4, 10.5), (5.6, 10), (-4.4, 13), (4.6, 13.6))): crew.append(('rabc'[i % 4], Man('ch%d' % i, [(0, x, y)], [(-2, 'cheer', math.degrees(math.atan2(x, 6 + 0 * y)) + (90 if x > 0 else -90) * .5 + 90 * (x > 0) - 90 * (x < 0))]), 1))
+    for s, team in teams: taut('rope%d' % s, n, M['rope'], lambda f: [(s * .9, y0 + v * SEC(f) + 3.0, 1.12)] + [m.fist(SEC(f), q) for m in team for q in (('R', 'L') if m.side > 0 else ('L', 'R'))] + [tuple(team[-1].fist(SEC(f), 'L' if team[-1].side > 0 else 'R') + Vector(d)) for d in ((0, .10, -.10), (0, .14, -.45), (0, .02, -.85))])
     troop(S, G, crew); hide(*G.values()); sunlamp((1, .74, .46), 5.0, 66, 168, .012); heaven((.95, .70, .46), (.20, .32, .52), .85, (toward(70, 168), (1, .8, .5), 500, 3), ((.95, .74, .55), .44, .70), n=n); air((60, 60, 14), (0, 0, 7), .013, (1, .80, .58), patchy=(.16, .25, .7), drift=(3, 2, 0), n=n); camera([(1, (.9, 16.2, 1.5), (0, 0, 4.0)), (n, (.3, 15.4, 1.3), (0, 2, 4.6))], n, 28, .006); look(S, fog_end=60)
 
 

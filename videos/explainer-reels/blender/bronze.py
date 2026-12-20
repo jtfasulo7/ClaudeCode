@@ -124,8 +124,10 @@ def man(kind, M, cloth='red', weapon=None, shield=True, crest='red'):
         add(obj('crest', v, f, M[crest]), 'head')
     else:
         sk = room.body('head', [((0, -.005, 1.705), (0, .03, 1.70), .096, .09, 'head'), ((0, .05, 1.655), (0, .065, 1.625), .068, .05, 'head'), ((0, .078, 1.64), (0, .060, 1.60), .050, .040, 'head')], .008, M0(), 3); sk.data.materials.clear(); [sk.data.materials.append(m) for m in (M['skin'], M['hair'])]
-        for p in sk.data.polygons: c = p.center; p.material_index = int(c.z > 1.63 + .55 * max(0, c.y + .03) or (c.z < 1.632 and c.y > .05 and not long))
+        for p in sk.data.polygons: c = p.center; p.material_index = int(c.z > 1.63 + .85 * max(0, c.y + .03) or (c.z < 1.632 and c.y > .05 and not long))
         add(sk, 'head')
+        for s in (-1, 1): add(ball('white', 1, M['cream'], (0, 0, 0), sub=2), 'head'); add(ball('iris', 1, M['dark'], (0, 0, 0), sub=2), 'head'); add(ball('brow', 1, M['hair'], (0, 0, 0), sub=2), 'head'); [x.data.transform(Matrix.Translation(c) @ Matrix.Diagonal((*z, 1))) for x, c, z in zip(parts[-3:], ((s * .034, .108, 1.700), (s * .034, .1155, 1.700), (s * .036, .113, 1.722)), ((.0150, .008, .0080), (.0068, .0050, .0068), (.021, .007, .0045)))]
+        add(ball('nose', 1, M['skin'], (0, 0, 0), sub=2), 'head'); parts[-1].data.transform(Matrix.Translation((0, .122, 1.678)) @ Matrix.Diagonal((.011, .016, .022, 1)))
     if shield and arm:
         s = lathe('shield', [(0, .105), (.09, .10), (.10, .085), (.30, .060), (.315, .066), (.40, .030), (.43, .012), (.43, -.01), (.0, .02)], M['bronze'], seg=40, axis='X'); s.data.materials.append(M[crest]); s.data.materials.append(M['cream'])
         for p in s.data.polygons: r = math.hypot(p.center.y, p.center.z); p.material_index = 1 if .10 < r < .30 and int((math.atan2(p.center.z, p.center.y) / math.tau + 1) * 8) % 2 else 2 if .10 < r < .30 else 0
@@ -158,14 +160,20 @@ POSE.update({
     'asleep': {**legs(20, 46, 8, 22), 'head': (-12, 0, 24), 'armL': (30, 50, 0), 'armR': (60, -20, 0), 'foreL': (40, 0, 0), 'foreR': (70, 0, 0), 'fly': (88, .16)}, 'heave': {**legs(18, 16, -22, 30), 'hips': (-4, 0, -30), 'chest': (4, 0, -24), 'head': (0, 0, 50), 'armL': (80, 10, 0), 'foreL': (10, 0, 0), 'armR': (30, -86, 0), 'foreR': (96, -40, 0)}, 'sent': {**legs(40, 34, -32, 24), 'hips': (-24, 0, 26), 'chest': (-12, 0, 20), 'head': (20, 0, -30), 'armL': (-20, 20, 0), 'foreL': (30, 0, 0), 'armR': (70, 10, 0), 'foreR': (16, 0, 0)}})
 
 
+# arm angles that close both fists on a rope at the man's right (1) or left (-1)
+HAUL = {1: {'armR': (5.6, 22, 0), 'foreR': (95, -9, 0), 'armL': (119, 89, 0), 'foreL': (15, -7, 0)}, -1: {'armL': (5.6, -22, 0), 'foreL': (95, 9, 0), 'armR': (119, -89, 0), 'foreR': (15, 7, 0)}}
+
+
 class Man(Player):
     """A Player in metres, with a few more ways to move."""
     def __init__(s, name, way, acts, turn=0, t0=-2.0, t1=12.0):
         ROSTER[name] = ('', 0, 'plain', 0); SIZE.setdefault('plain', (1.0, 1.0)); OFFENSE.append(name) if name not in OFFENSE else None
         super().__init__(name, [(t, x / YD, y / YD) for t, x, y in way], [(a[0], a[1], a[2] if len(a) > 2 else turn) if a[1] not in ('run', 'carry', 'haul') else a for a in acts], t0, t1)
+    side = 1
+    def fist(s, t, q): return s.point(t, 'fore' + q, ((1 if q == 'R' else -1) * .295, .042, .835))
     def raw(s, k, t):
         w = math.sin(t * 6.5 + s.ph * 3); g = s.at(s.gait, t)
-        if k == 'haul': p = s.moving('run', t); a = math.sin(g); p.update({**legs(26 + 26 * a, 30 + 22 * max(0, math.cos(g)), 26 - 26 * a, 30 + 22 * max(0, -math.cos(g))), 'hips': (-40, 0, 0), 'chest': (-12, 0, 4 * a), 'head': (34, 0, 0), 'armL': (52, 16, 0), 'foreL': (74, -20, 0), 'armR': (8, -14, 0), 'foreR': (104, 30, 0)}); return p
+        if k == 'haul': p = s.moving('run', t); a = math.sin(g); p.update({**legs(26 + 26 * a, 30 + 22 * max(0, math.cos(g)), 26 - 26 * a, 30 + 22 * max(0, -math.cos(g))), 'hips': (-34, 0, 0), 'chest': (-10, 0, 0), 'head': (30, 0, 2 * a), **HAUL[s.side]}); return p
         if k in ('cheer', 'dance'): b = abs(w); q = 1 if k == 'dance' else .4; return {**legs(10 + 34 * q * max(0, w), 12 + 50 * q * max(0, w), 10 + 34 * q * max(0, -w), 12 + 50 * q * max(0, -w)), 'hips': (-2, 4 * w, 10 * w * q), 'head': (-10, 0, 0), 'armL': (150 + 14 * w, 22, 0), 'armR': (150 - 14 * w, -22, 0), 'foreL': (24 + 16 * b, 0, 0), 'foreR': (24 + 16 * b, 0, 0)}
         if k == 'hammer': h = max(0, math.sin(t * 7 + s.ph)) ** .6; return {**legs(26, 34, -8, 22), 'hips': (-14, 0, -8), 'chest': (-8, 0, 0), 'head': (12, 0, 0), 'armL': (70, 0, 0), 'foreL': (36, 0, 0), 'armR': (50 + 64 * h, -8, 0), 'foreR': (40 + 50 * h, 0, 0)}
         if k == 'climb': a = math.sin(t * 5 + s.ph); return {**legs(46 + 34 * a, 70 + 30 * a, 46 - 34 * a, 70 - 30 * a), 'hips': (-6, 0, 0), 'head': (-24, 0, 0), 'armL': (140 - 26 * a, 4, 0), 'armR': (140 + 26 * a, -4, 0), 'foreL': (40 + 20 * a, 0, 0), 'foreR': (40 - 20 * a, 0, 0)}
