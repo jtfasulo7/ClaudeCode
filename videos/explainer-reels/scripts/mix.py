@@ -1,4 +1,4 @@
-"""Separate effects and music files for a Blender reel: py -3.13 scripts/mix.py <reel>. Cues are in reels/<reel>/cues.py, sounds in public/<reel>/fx. Both dip under the voice."""
+"""Separate effects and music files for a Blender reel: py -3.13 scripts/mix.py <reel>. Cues are in reels/<reel>/cues.py, sounds in public/<reel>/fx. Both dip gently under each spoken phrase."""
 import os, sys
 from synth import *
 
@@ -26,8 +26,8 @@ def music(name, a, b, gain, up=1.5, down=1.5): bed(name, a, b, gain, up, down, s
 
 
 exec(open(f"reels/{reel}/cues.py", encoding="utf8").read())
-both = Track(reel, tail); both.mix = fx.mix + score.mix; before = both.mix.copy(); both.duck(15); dip = np.divide(both.mix, before, out=np.ones_like(before), where=np.abs(before) > 1e-7)
+both = Track(reel, tail); both.mix = fx.mix + score.mix; under = both.ride(16, most=7, carve=14)  # gentle, phrase-long dips; see Track.ride
 for name, tr in (("effects", fx), ("music", score)):
-    y = np.tanh(tr.mix * dip); assert np.isfinite(y).all() and np.abs(y).max() > .02, name
+    y = np.tanh(under(tr.mix)); assert np.isfinite(y).all() and np.abs(y).max() > .02, name
     with wave.open(f"{out}/{name}.wav", "wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((y * 32767).astype("<i2")[: int(total * SR)].tobytes())
     print(name, f"{total:.1f}s peak {np.abs(y).max():.2f}")

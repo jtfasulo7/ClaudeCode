@@ -74,6 +74,38 @@ class Track:
         gain = smooth(np.min([np.roll(gain, k) for k in range(-6, 7)], 0), 0.12)  # already down when the word starts, then eases back
         self.mix *= np.interp(np.arange(len(voice)) / 882, np.arange(n) + 0.5, gain)[:, None]
 
+    def ride(self, clear=15, most=6, carve=6, gap=1.2, early=.35, late=.9):
+        """Film-style ride: one gentle dip per spoken phrase, never per word. Returns gain(sound): the sound under the voice.
+        Down at most `most` dB across the whole sound and `carve` dB more only around 1-4 kHz, where speech is understood.
+        Pauses shorter than `gap` s stay down; it starts down `early` s before the phrase and comes back over `late` s after."""
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", f"public/{self.reel}/vo.mp3", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        voice = np.zeros(len(self.mix)); v = np.frombuffer(raw, np.float32)[: len(voice)]; voice[: len(v)] = v
+        n, step = len(voice) // 882, lambda s_: max(1, int(s_ * 50))  # 50 steps a second
+        box = lambda x, d: np.convolve(np.pad(x, step(d), mode="edge"), np.ones(2 * step(d) + 1) / (2 * step(d) + 1), "valid")
+        level = lambda x: np.sqrt(box((band(x, 300, 5000)[: n * 882].reshape(n, 882) ** 2).mean(1), .1)) + 1e-6
+        a, b = level(voice), level(self.mix.mean(1)); on = a > .12 * np.percentile(a, 90)
+        idx = np.flatnonzero(on); talk = np.zeros(n, bool)
+        for i, j in zip(idx[:-1], idx[1:]):
+            talk[i] = True
+            if j - i <= step(gap): talk[i:j] = True
+        if len(idx): talk[idx[-1]] = True
+        need = np.zeros(n); k = 0  # dB each phrase needs, from its typical loudness, not word by word
+        while k < n:
+            if not talk[k]: k += 1; continue
+            e = k
+            while e < n and talk[e]: e += 1
+            w = on[k:e] | (e - k < 3); need[k:e] = min(0, np.median(20 * np.log10(a[k:e][w] / b[k:e][w])) - clear); k = e
+        ahead = np.min([np.roll(need, -j) for j in range(step(early + late * .3) + 1)], 0)  # already down when the phrase starts
+        need = box(np.min([np.roll(ahead, j) for j in range(step(late * .4) + 1)], 0), late * .3)  # holds briefly, then eases back up
+        broad = np.maximum(need, -most); pres = np.maximum(need - broad, -carve)
+        t_ = np.arange(len(voice)) / 882; g = lambda d: 10 ** (np.interp(t_, np.arange(n) + .5, d) / 20)
+        gb, gp = g(broad)[:, None], g(pres)[:, None]
+        def apply(x):
+            f = np.fft.rfftfreq(len(x), 1 / SR); m = np.clip(np.minimum(np.log2(np.maximum(f, 1) / 600), np.log2(7000 / np.maximum(f, 1))), 0, 1)  # flat 1.2-3.5 kHz, gone by 600 Hz and 7 kHz
+            mid = np.stack([np.fft.irfft(np.fft.rfft(x[:, c]) * m, len(x)) for c in range(x.shape[1])], 1)
+            return (x + mid * (gp - 1)) * gb
+        return apply
+
     def save(self):
         assert np.isfinite(self.mix).all() and np.abs(self.mix).max() > 0.1
         out = (np.tanh(self.mix) * 32767).astype("<i2")[: int(self.total * SR)]

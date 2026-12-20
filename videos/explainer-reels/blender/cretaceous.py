@@ -303,21 +303,32 @@ def team(S, top, who, gesture=None):
 WORK = ((.16, .42, 1.06), (.16, .40, 1.04))
 
 
+def push(S, by, start=1, stop=None):
+    """The camera creeps towards what it is looking at, a little each picture."""
+    c = bpy.context.scene.camera; d = (c.rotation_euler.to_matrix() @ Vector((0, 0, -1))).normalized(); p, z = c.location.copy(), c.data.dof.focus_distance
+    for f in range(1, S.n + 1, 2): k = by * smooth(start - S.n * .25, (stop or S.n) + S.n * .25, f); c.location = p + d * k; c.data.dof.focus_distance = z - k; c.keyframe_insert('location', frame=f); c.data.keyframe_insert('dof.focus_distance', frame=f)
+
+
 def wait(S):
-    """First picture of the film: he is on the machine, and the man at the desk has just seen something."""
-    top = lab(S); call = S.f('wait') - 7; M = Man(True, 0, 1, .62); M.act(S, lambda f: M.stand((.05, .40), 4, top, ((.25, .04, .88), (.17, .20, 1.14)), 2, 14 * smooth(call + 4, call + 10, f) - 4))
+    """First picture of the film: he is on the machine, checking his wrist. The old man finds something in the numbers, and throws up a hand."""
+    top = lab(S); call = S.f('wait') - 5; see = call - 22; M = Man(True, 0, 1, .62)
+    def he(f):
+        up = smooth(1 - 12, 12, f) * (1 - smooth(52, 70, f)); hear = smooth(call + 3, call + 8, f); p = M.stand((.05, .40), 4, top, ((mix(.25, .10, up), mix(.04, .30, up), mix(.88, 1.16, up)), (mix(.24, .10, up), mix(.04, .32, up), mix(.88, 1.04, up))), 2 + 5 * up - 5 * hear, (1 - up) * (1 - hear) * 22 * math.sin((f - 60) / 14) + 12 * hear); p.turn('Neck', p.left, 14 * up); p.turn('Head', p.left, 18 * up); return p
+    M.act(S, he)
     def g(i, f, A, at, turn, o):
         if i: return A.stand(at, turn, **o)
-        k = smooth(call, call + 6, f); o['hands'] = (tuple(mix(x, y, k) for x, y in zip((.16, .40, 1.04), (.10, .62, 1.50))), tuple(mix(x, y, k) for x, y in zip((.16, .40, 1.04), (.12, .68, 1.46)))); o['lean'] = 10 - 4 * k; o['look'] = mix(-34, 0, k); return A.stand((at[0], at[1] + .12 * k), turn, **o)
+        n, k = smooth(see, see + 6, f), smooth(call, call + 5, f); o['hands'] = ((.12, .36, 1.14), (.12, .36, 1.14)); o['lean'] = 14 - 6 * n + 4 * k; o['look'] = -10 + 8 * n + 3 * math.sin(f / 5) * (1 - n); p = A.stand((at[0] + .02 * k, at[1] + .16 * k), turn, **o); p.turn('Neck', p.left, 12 * (1 - n)); p.turn('Head', p.left, 16 * (1 - n))
+        if k > 0: a = p.heads()['HandR']; t = a.lerp(p.O - p.left * .20 + p.fwd * .60 + Z * (p.g + 1.58), k); A.hand(p, 'R', t, Z * k + p.fwd * (1.05 - k), p.fwd * k - p.left * -.3 * (1 - k) - Z * .6 * (1 - k), mix(28, 3, k), 4, t - p.left * .30 - p.fwd * .30 - Z * .40)
+        return p
     team(S, top, [('marcus', (-.50, -2.00), 160, .62, {}), ('woman', (2.2, 2.2), -70, .55, {'hands': WORK, 'lean': 10})], g)
-    power(S.glow, [(f, 3 + 2.4 * math.sin(f * .9) * (f % 3 > 0)) for f in range(1, S.n + 1, 2)]); J.step(S.glow.node_tree); J.lens((.20, -4.05, 1.46), (-.14, .4, 1.60), 32, 2.8, 4.1); draw(S, .55)
+    power(S.glow, [(f, 3 + 2.4 * math.sin(f * .9) * (f % 3 > 0)) for f in range(1, S.n + 1, 2)]); J.step(S.glow.node_tree); J.lens((.34, -4.75, 1.40), (-.10, .4, 1.58), 32, 2.8, 4.8); push(S, 1.0); draw(S, .55)
 
 
 def team_(S):
     """The whole room from behind the desk: six people, nine years."""
     top = lab(S); M = Man(True, 0, 1, .62); M.act(S, lambda f: M.stand((.1, .4), 12, top, ((.22, .12, 1.05), (.12, .22, 1.22)), 4, 20 * math.sin(f / 60)))
     J.prop('desk', (-.42, -2.55, 0), 4, 1.0, size=.06, dull=.5); team(S, top, [('marcus', (-.50, -3.32), 186, .62, {'hands': ((.2, .46, 1.02), (.18, .42, 1.00)), 'lean': 14}), ('woman', (1.45, -1.15), 150, .55, {'hands': WORK, 'lean': 12}), ('marcus', (2.1, 1.9), 60, .40, {'hands': WORK}), ('woman', (-2.0, 1.2), -70, .72, {'hands': WORK, 'look': 10}), ('marcus', (.75, 3.4), 12, .75, {'look': -20})])
-    power(S.glow, [(1, 1.2)]); J.lens((.50, -5.75, 2.60), (-.08, .1, 1.05), 27, 5, 4.8); draw(S, .6)
+    power(S.glow, [(1, 1.2)]); J.lens((.50, -5.75, 2.60), (-.08, .1, 1.05), 27, 5, 4.8); push(S, 0.8); draw(S, .6)
 
 
 def works(S):
@@ -326,7 +337,7 @@ def works(S):
     off = mat('unlit', (.10, .11, .11), .4)
     for j, o in S.coils:  # dark caps come off one ring at a time
         c = ball('cap', .0295, off, o.location); J.curve(c, 'hide_render', 0, [1, t0 - 8 + j * 5], [0, 1]); J.step(c)
-    power(S.glow, [(1, 7)]); t = range(1, S.n + 1, 2); J.curve(S.core.data if hasattr(S.core, 'data') else S.core, 'energy', 0, list(t), [4 + 150 * smooth(t0 - 8, t0 + 30, f) * (1 - .18 * (f // 2 % 3 == 0)) for f in t]); J.lens((.55, -2.35, .85), (-.02, .5, 2.12), 25); draw(S, .6)
+    power(S.glow, [(1, 7)]); t = range(1, S.n + 1, 2); J.curve(S.core.data if hasattr(S.core, 'data') else S.core, 'energy', 0, list(t), [4 + 150 * smooth(t0 - 8, t0 + 30, f) * (1 - .18 * (f // 2 % 3 == 0)) for f in t]); J.lens((.55, -2.35, .85), (-.02, .5, 2.12), 25); push(S, 0.45); draw(S, .6)
 
 
 def dial(S):
@@ -353,7 +364,7 @@ def marcus(S):
         for c, q in (('L', 1), ('R', -1)): A.hand(p, c, p.O + p.left * .155 * q + p.fwd * .33 + Z * mix(1.22, 1.08, k), p.fwd * .25 + Z * .9 - p.left * .35 * q, -p.left * q * .8 + p.fwd * .4, 46, 40)
         return p
     A.act(S, fn); p0 = fn(1); H = p0.heads(); mid = (H['FingL'] + H['FingR']) / 2; page = box('page', (.235, .0016, .31), (0, 0, 0), sheet, 0); P.attach(page, A.rig, 'HandR', Matrix.Translation(mid + Z * .06 - p0.fwd * .004) @ Matrix.Rotation(-.30, 4, 'X'), p0)
-    lamp('SPOT', (.25, -2.75, 1.00), (.80, 1, .86), 34, .05, to=(0, -1.45, 1.62), spot_size=.9); power(S.glow, [(1, 4)]); J.lens((.10, -2.62, 1.40), (.0, -1.42, 1.53), 36, 2.4, 1.15); draw(S, .7)
+    lamp('SPOT', (.25, -2.75, 1.00), (.80, 1, .86), 34, .05, to=(0, -1.45, 1.62), spot_size=.9); power(S.glow, [(1, 4)]); J.lens((.10, -2.62, 1.40), (.0, -1.42, 1.53), 36, 2.4, 1.15); push(S, 0.22); draw(S, .7)
 
 
 def jump(S):
@@ -363,7 +374,7 @@ def jump(S):
         k = smooth(see + 4, see + 12, f); w = smooth(go - 14, go - 4, f); return M.stand((0, .40), 2, top, ((mix(.25, .12, k), mix(.05, .34, k), mix(.88, 1.20, k)), (mix(.24, .34, w), mix(.05, .22, w), mix(.88, 1.20, w))), mix(0, 9, k) - 12 * w, mix(-6, 4, k))
     M.act(S, fn); t = list(range(1, S.n + 1, 2)); U = random.Random(2).uniform; rise = [smooth(1, go, f) ** 2 for f in t]; power(S.glow, [(f, 3 + 45 * k * U(.5, 1)) for f, k in zip(t, rise)]); J.step(S.glow.node_tree); J.curve(S.core.data, 'energy', 0, t, [8 + 1500 * k * k * U(.45, 1) for k in rise]); J.step(S.core.data)
     for l in LAMPS: e = l.data.energy; J.curve(l.data, 'energy', 0, t, [e * (1 - .85 * k * U(.3, 1)) for k in rise]); J.step(l.data)
-    J.lens((.08, -2.15, 1.55), (0, .4, 1.80), 36, 2.8, 2.5); draw(S, .55)
+    J.lens((.08, -2.15, 1.55), (0, .4, 1.80), 36, 2.8, 2.5); push(S, 0.35); draw(S, .55)
     for f, e in [(1, .55), (go, .55), (go + 2, 3), (go + 4, 8), (go + 6, 10), (go + 10, -30), (S.n, -30)]: sc.view_settings.exposure = e; sc.view_settings.keyframe_insert('exposure', frame=f)
     J.step(sc); S.still = True
 
@@ -372,7 +383,7 @@ def memory(S):
     """Back in the lab: an empty platform, and people who know exactly where he went."""
     top = lab(S, .42); J.prop('desk', (-.42, -2.55, 0), 4, 1.0, size=.06, dull=.5)
     team(S, top, [('marcus', (-.62, -3.30), 184, .62, {'hands': ((.2, .46, 1.02), (.22, .40, 1.00)), 'lean': 22}), ('woman', (.30, -2.95), 150, .55, {'hands': ((.2, .02, .9), (.14, .44, 1.14)), 'lean': 14, 'look': 12})])
-    power(S.glow, [(f, .25 + .5 * (f // 8 % 2)) for f in range(1, S.n + 1, 2)]); lamp('SPOT', (.1, -2.3, 1.5), (.75, 1, .85), 22, .05, to=(-.4, -3.3, 1.4), spot_size=1.3); J.lens((.10, -5.35, 1.95), (-.10, 0, 1.15), 29, 3.2, 3.6); draw(S, .75)
+    power(S.glow, [(f, .25 + .5 * (f // 8 % 2)) for f in range(1, S.n + 1, 2)]); lamp('SPOT', (.1, -2.3, 1.5), (.75, 1, .85), 22, .05, to=(-.4, -3.3, 1.4), spot_size=1.3); J.lens((.10, -5.35, 1.95), (-.10, 0, 1.15), 29, 3.2, 3.6); push(S, 0.5); draw(S, .75)
 
 
 # ---------- the first day ----------
@@ -538,7 +549,9 @@ def snap(S):
 def turn(S):
     """It stops drinking. It looks at him."""
     K, h, U = water_side(S, [(-1.0, 2.7, f, .7) for f in (1,)]); B = Beast(); fl = h(1.4, 5) - .02; a = B.stand((1.75, 5.9), -48, jaw=2, floor=fl, **DRINK); hear, go = 9, 37; mid = B.stand((1.75, 5.9), -48, (22, 20, 14, 8), -14, 1, (0, 0, 0, 4, 6), fl); look = B.stand((1.75, 5.9), -48, (30, 26, 14, 0), -10, 1, (6, 8, 10, 12, 14), fl)
-    def fn(f): c = a.blend(mid, smooth(go, go + 5, f)).blend(look, smooth(go + 9, go + 15, f)); t = max(0, f - go - 15); c.turn('Head', yaw(0) @ Vector((0, 1, 0)), 9 * smooth(50, 74, t)); c.turn('Neck2', a.ax, 5 * smooth(20, S.n - go - 20, t)); c.turn('Jaw', look.ax, 10 * smooth(84, 110, t)); return c
+    def fn(f): c = a.blend(mid, smooth(go, go + 5, f)).blend(look, smooth(go + 9, go + 15, f)); t = max(0, f - go - 15); c.turn('Head', Z, S.job.get('cock', 34) * smooth(20, 46, t)); c.turn('Neck2', a.ax, 5 * smooth(20, S.n - go - 20, t)); c.turn('Jaw', look.ax, 10 * smooth(84, 110, t)); return c
     B.act(S, fn); lamp('SPOT', (-2.2, .6, 3.4), (.86, .94, 1), 330, .05, to=(-.2, 3.6, 2.2), spot_size=.7); J.lens((-.34, -.95, 1.50), (-.12, 4.0, 1.95), 32, 2.8, 4.3); draw(S, 1.2); sc = bpy.context.scene
     for f, e in ((1, 1.2), (S.n - 22, -30)): sc.view_settings.exposure = e; sc.view_settings.keyframe_insert('exposure', frame=f)
-    J.step(sc); S.still = True
+    J.step(sc); S.still = True; c = sc.camera; A, E = Vector((-.34, -.95, 1.50)), fn(120).heads()['Head'] + Vector((-.05, 0, .02)); t0 = Vector((-.12, 4.0, 1.95)); c.rotation_mode = 'QUATERNION'  # creeps towards the eye
+    for f in range(1, S.n + 1, 2):
+        k = smooth(go + 22, S.n - 20, f); at = A.lerp(E, .50 * k); to = t0.lerp(E + Vector((.20, 0, -.22)), smooth(go + 22, go + 90, f)); c.location = at; c.rotation_quaternion = (to - at).to_track_quat('-Z', 'Y'); c.data.dof.focus_distance = mix(4.3, (E - at).length, smooth(go + 5, go + 30, f)); c.keyframe_insert('location', frame=f); c.keyframe_insert('rotation_quaternion', frame=f); c.data.keyframe_insert('dof.focus_distance', frame=f)
