@@ -17,3 +17,11 @@ Very solid overall. Always push for more refinement and detail so it looks more 
 - Length: up to 2.5 minutes for this film.
 - Voice: a brand-new one, unique to these videos, instead of a stock AI voice.
 - Voice auditions sent 2026-12-20 (made with Higgsfield seed_audio_1_5 from written descriptions): out/voices/1..6. Waiting for a pick, then clone it (create_voice_from_confirmed_audio) so it stays the same in every film. Until then the default is still Harrison.
+- Voice picked: number 2, the young survivor (out/voices/2.wav, kept in reels/cretaceous/voice-sample.mp3). First person: the man tells his own story.
+- Voice saved on Higgsfield as "Young Survivor", id 7f2fa4a4-6107-40e5-8d56-e1a796bda985, type element. Tests of new lines: A = elevenlabs_v4, B = seed_audio_1_5. Waiting for JT to say which sounds right.
+
+## Downloads proposed (waiting for JT's yes)
+- MPFB 2.0.18, human maker for Blender, about 43 MB, extensions.blender.org, GPL.
+- MakeHuman packs, all CC0 unless marked: system assets 268 MB, male skins (skins02) 73 MB, sci-fi suits (suits02) 184 MB, trousers (pants01) 21 MB, eyebrows01 11 MB, beards (bodyparts05) 6 MB, eyelashes01 3 MB, face movements (faceunits01) under 1 MB, realistic hair (hair02) 69 MB, CC-BY so credit Elvaerwyn in the post.
+- About 30 recordings from the Carnegie Mellon motion library, BVH copy at github.com/una-dinosauria/cmu-mocap. CMU allows commercial use. Useful: 13_07, 13_08, 14_05 (unscrew a bottle, drink), 03_01 to 03_04 and 36_* (rough ground), 26_09 to 26_11 (bend, lift).
+- Not usable: Bandai Namco's library, non-commercial only.
