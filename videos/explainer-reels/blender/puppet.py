@@ -236,3 +236,40 @@ def fur(rig, me, bones, n, length, colours, seed=2, root=.0035):
         t = R.random() ** 1.6
         for j in range(5): data += [(lo[i] + (hi[i] - lo[i]) * t) * (.55 + .12 * j) for i in range(3)] + [1]
     col.data.foreach_set('color', data); q.L.new(q('ShaderNodeAttribute', attribute_name='tint').outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .8; fm.materials.append(mt); o.parent = rig; md = o.modifiers.new('a', 'ARMATURE'); md.object = rig; md.use_bone_envelopes = False; return o
+
+
+# The T-Rex, model units (0.572 high) after turning its model a quarter turn so it faces -y; its left is +x. Rest pose is mid-stride:
+# the left leg is the back one. Measured from the model's own surface (scratchpad measrex.py, groove.py), 2026-12-20.
+REX_TALL = 3.7 / .572  # about 3.7 m to the top of the head standing, a large adult
+REX = {'Hips': (None, (0, .150, .370), (0, .020, .390)), 'Chest': ('Hips', (0, .020, .390), (0, -.100, .410)), 'Neck': ('Chest', (0, -.100, .410), (0, -.190, .470)),
+       'Head': ('Neck', (0, -.190, .470), (0, -.430, .470)), 'Jaw': ('Head', (0, -.225, .440), (0, -.370, .330)),
+       'Tail1': ('Hips', (0, .170, .370), (0, .330, .370)), 'Tail2': ('Tail1', (0, .330, .370), (0, .490, .350)), 'Tail3': ('Tail2', (0, .490, .350), (0, .690, .315)),
+       'ArmL': ('Chest', (.065, -.100, .340), (.075, -.120, .290)), 'ForeL': ('ArmL', (.075, -.120, .290), (.080, -.140, .250)),
+       'ArmR': ('Chest', (-.065, -.100, .340), (-.075, -.120, .290)), 'ForeR': ('ArmR', (-.075, -.120, .290), (-.080, -.140, .250)),
+       'ThighL': ('Hips', (.090, .150, .370), (.085, .160, .230)), 'ShinL': ('ThighL', (.085, .160, .230), (.075, .250, .120)), 'FootL': ('ShinL', (.075, .250, .120), (.080, .240, .025)), 'ToeL': ('FootL', (.080, .240, .025), (.100, .160, .010)),
+       'ThighR': ('Hips', (-.090, .150, .370), (-.110, .070, .220)), 'ShinR': ('ThighR', (-.110, .070, .220), (-.122, .100, .120)), 'FootR': ('ShinR', (-.122, .100, .120), (-.135, .060, .030)), 'ToeR': ('FootR', (-.135, .060, .030), (-.150, -.030, .010))}
+
+
+def make_rex(faces=200000):
+    """T-Rex model (made with its mouth open) + skeleton + skin weights. Jaw range: turn Jaw about X from -24 (nearly shut) to +12 (full roar); past -26 the upper teeth go through the lower jaw. The jaw takes everything below the line through the open mouth, so closing it needs no cut. Saved as rex.blend."""
+    import bmesh
+    scale = REX_TALL
+    bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'{ASSETS}puppets/trex.glb'); o = next(x for x in bpy.context.scene.objects if x.type == 'MESH'); mw = o.matrix_world.copy(); o.parent = None; o.matrix_world = Matrix(); o.data.transform(Matrix.Scale(scale, 4) @ Matrix.Rotation(math.radians(90), 4, 'Z') @ mw)
+    for x in list(bpy.context.scene.objects):
+        if x is not o: bpy.data.objects.remove(x)
+    b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-5 * scale); b.to_mesh(o.data); b.free(); o.name = 'rex'; bpy.context.view_layer.objects.active = o; o.select_set(True)
+    if faces < len(o.data.polygons): d = o.modifiers.new('d', 'DECIMATE'); d.ratio = faces / len(o.data.polygons); bpy.ops.object.modifier_apply(modifier='d')
+    o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); tidy(o, 4096)
+    rig = skeleton('rexRig', REX, scale); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); rig.select_set(True); bpy.context.view_layer.objects.active = rig; bpy.ops.object.parent_set(type='ARMATURE_AUTO')
+    a = Vector(REX['Jaw'][1]) * scale; s = math.tan(math.radians(19))  # the line halfway between the open jaws, 19 degrees down from the hinge
+    g = {x.name: x for x in o.vertex_groups}; jaw = 0
+    for v in o.data.vertices:
+        p = v.co / scale; h = REX['Jaw'][1]
+        if p.y > -.19 or p.z < .28: continue
+        below = (h[2] - s * (h[1] - p.y)) - p.z  # how far under the mouth line
+        k = max(0, min(1, below / .03 + .5)) * max(0, min(1, (-.19 - p.y) / .07))  # soft at the line and at the throat behind the hinge
+        for x in g.values(): x.remove([v.index])
+        if k: g['Jaw'].add([v.index], k, 'REPLACE'); jaw += k > .5
+        if k < 1: g['Head' if p.y < -.205 else 'Neck'].add([v.index], 1 - k, 'REPLACE')
+    o['jaw'] = f'{jaw} points'; bare = sum(1 for v in o.data.vertices if not v.groups)
+    bpy.ops.wm.save_as_mainfile(filepath=f'{ASSETS}puppets/rex.blend', compress=True); return len(o.data.vertices), bare
