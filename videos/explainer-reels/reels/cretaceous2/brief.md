@@ -7,7 +7,7 @@ Target about 2:10, under the 2.5 minute cap. Same narrator (Young Survivor, elev
 3. He turns to run, slips in the mud, falls, gets up and sprints through the woods to the hut. Fear; the roars grow fainter. (~15 s)
 4. At the hut he catches his breath, sets the filter bottle down. Close-up: the gravel and sediment sit above a small clean chamber at the bottom with its own cap; he opens that end and gulps all the water, gasps, sets it down, goes to bed. (~18 s)
 5. Next morning: fever and stomach ache, bedridden. He realises he never boiled the water; germs. His pack from the test run has antibiotics; he takes them. (~18 s)
-6. Starving. Plants could be poisonous, so a fish or a small animal is the safe bet. (~10 s)
+6. The pack also has two protein bars (he packed two because he was starving before the jump). He eats both that morning; now he has no food at all (JT, 2026-12-20). Plants could be poisonous, so a fish or a small animal is the safe bet. (~14 s)
 7. Back to the same river, wary after last night. Sets down the bag, takes out rope and a small hook, ties the rope to a stick he wedges in the mud by the water; berries he found (and won't eat) as bait; throws the line in. (~18 s)
 8. Builds a fire pit: a ring of rocks, filled with sticks; a grill of twigs laid parallel across stick stands above it. The rope hasn't tightened once. (~15 s)
 9. He sits and waits. Time-lapse through the rest of the day: nothing. (~10 s)
