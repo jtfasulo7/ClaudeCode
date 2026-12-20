@@ -16,4 +16,4 @@ hit("slash", cutting + .12, 1.3); hit("slash", at("slash") + .45, 1.0, pan=.25);
 hit("run", at("run") - .15, .10, cut=3.6, fade=2.2); bed("blizzard", at("run") - .2, at("and", 4) - .1, .20, .2, .8)
 bed("wind_low", at("and", 4) - .4, total, .12, .8, 1.2)
 music("score_cold", 0, at("weeks") - .3, .085, .2, .5); music("score_cold", at("nine", 2) - .1, at("the", 8) - .1, .075, 1.5, .4)
-music("score_rise", at("sixty") - .1, at("breaks") - .15, .11, 1.2, .08); music("score_end", at("fits") - .3, total, .50, 1.5, 1.3)
+music("score_rise", at("sixty") - .1, at("breaks") - .15, .11, 1.2, .08); music("score_end", at("fits") - .3, total, .27, 1.5, 1.3)

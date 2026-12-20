@@ -1,5 +1,6 @@
 """The Trojan Horse film, shot by shot. Outside Troy is -y, inside is +y. Helmets, backs, distance or darkness keep every face unseen."""
 from bronze import *
+POSE['fallen'] = {**legs(6, 10, 16, 40), 'head': (-10, 0, 20), 'armL': (24, 60, 0), 'foreL': (20, 0, 0), 'armR': (40, -50, 0), 'foreR': (30, 0, 0), 'fly': (88, .16)}
 MOON = (.46, .60, 1.0); SEC = lambda f: f / 30
 
 
@@ -115,7 +116,7 @@ def siege(S):
 
 def achilles(S):
     """The greatest of them, down in the dust, an arrow in his heel."""
-    n = S.n; fresh(n); M = kitmats(); rnd = random.Random(6); g = man('greek', M, 'red', None, True); m = Man('ach', [(0, 0, 0)], [(-2, 'flat')]); troop(S, {'g': g}, [('g', m, 1)]); hide(g); heel = m.point(0, 'shinR', (.12, -.05, .07)); tubes('arrow', [(heel, heel + Vector((.16, .50, .42)), .009)], M['old'], 8); d = Vector((.16, .50, .42)).normalized(); boxes('fletch', [(heel + Vector((.16, .50, .42)) - d * k, (.012, .05, .05)) for k in (.02, .06, .10)], M['cream'], 0)
+    n = S.n; fresh(n); M = kitmats(); rnd = random.Random(6); g = man('greek', M, 'red', None, True); m = Man('ach', [(0, 0, 0)], [(-2, 'fallen')]); troop(S, {'g': g}, [('g', m, 1)]); hide(g); heel = m.point(0, 'shinR', (.12, -.05, .07)); tubes('arrow', [(heel, heel + Vector((.16, .50, .42)), .009)], M['old'], 8); d = Vector((.16, .50, .42)).normalized(); boxes('fletch', [(heel + Vector((.16, .50, .42)) - d * k, (.012, .05, .05)) for k in (.02, .06, .10)], M['cream'], 0)
     ground('dust', lambda x, y: rough(x, y, .08, .5), -20, 20, -24, 14, .25, M['dust']); walls(M, rnd, -20, -40, 40, None, 9.5); stones(rnd, M, 160, (-5, 5, -7, 5), (.03, .14))
     sunlamp((1, .62, .34), 4.2, 72, 215); heaven((.80, .46, .26), (.18, .20, .32), .8, None, ((.7, .36, .22), .42, .70), n=n); air((50, 50, 8), (0, -5, 4), .016, (1, .72, .5), patchy=(.3, .25, .7), drift=(3, 0, 0), n=n)
     h = tuple(heel); camera([(1, (h[0] + .95, h[1] + 1.25, .42), (h[0] - .05, h[1] - .15, .22)), (n, (h[0] + .75, h[1] + 1.42, .36), (h[0] - .08, h[1] - .3, .25))], n, 32, .004, fstop=2.8, focus=[(1, 1.45), (n, 1.6)]); look(S, fog_end=40)
@@ -169,16 +170,16 @@ def build(S):
 
 def climb(S):
     """Up the ladder and into the dark."""
-    n = S.n; fresh(n); M = kitmats(); rnd = random.Random(7); yard(S, M, rnd, n, False); _, _, door = horse(M); door.rotation_euler.x = R(-92); L = [((s * .24, 1.25, .95), (s * .24, .05, 3.5), .07, .07) for s in (-1, 1)] + [((-.26, mix(1.25, .05, u), mix(.95, 3.5, u)), (.26, mix(1.25, .05, u), mix(.95, 3.5, u)), .05, .05) for u in [k / 9 for k in range(10)]]; beams('ladder', L, M['old']); T = {'a': man('greek', M, 'red', None, False), 'b': man('greek', M, 'blue', None, False, 'cream')}; crew = [('ab'[i % 2], Man('c%d' % i, [(0, 0, 0)], [(-2, 'climb', 180)]), .94) for i in range(3)]
+    n = S.n; fresh(n); M = kitmats(); rnd = random.Random(7); yard(S, M, rnd, n, False); _, _, door = horse(M); door.rotation_euler.x = R(-92); L = [((s * .24, 1.25, .95), (s * .24, .05, 3.5), .07, .07) for s in (-1, 1)] + [((-.26, mix(1.25, .05, u), mix(.95, 3.5, u)), (.26, mix(1.25, .05, u), mix(.95, 3.5, u)), .05, .05) for u in [k / 9 for k in range(10)]]; beams('ladder', L, M['old']); T = {'a': man('greek', M, 'red', None, False), 'b': man('greek', M, 'blue', None, False, 'cream')}; crew = [('ab'[i % 2], Man('c%d' % i, [(0, 0, 0)], [(-2, 'climb', 180)]), .94) for i in range(2)]
     for i, r in enumerate(troop(S, T, crew)):
-        p = place('lift', None); r.parent = p; u = lambda f, i=i: .52 - i * .62 + .0105 * f; drive(p, 'location', 1, n, lambda f, u=u: mix(1.62, .30, u(f))); drive(p, 'location', 2, n, lambda f, u=u: mix(.75, 3.2, u(f)))
+        p = place('lift', None); r.parent = p; u = lambda f, i=i: .50 - i * .48 + .0075 * f; drive(p, 'location', 1, n, lambda f, u=u: mix(1.62, .36, u(f))); drive(p, 'location', 2, n, lambda f, u=u: mix(1.08, 3.2, u(f)))
     g = [('ab'[i % 2], Man('q%d' % i, [(0, x, y)], [(-2, 'guard', t)]), 1) for i, (x, y, t) in enumerate(((-1.7, 5.0, 172), (1.9, 5.4, 190), (2.8, 4.4, 160)))]; troop(S, T, g); hide(*T.values()); F = firemat(n); tubes('post', [((-2.5, 2.4, 0), (-2.5, 2.4, 1.9), .05)], M['old'], 8); flame(F, (-2.5, 2.4, 1.85), .8, n, 1); firelight((-2.4, 2.5, 2.5), 300, n, 1); firelight((.5, 4.4, 2.0), 110, n, 5)
     nightsky(n, 58, 130, 1.6); air((40, 40, 14), (0, 0, 7), .012, (.6, .68, 1), patchy=(.2, .3, .7), drift=(2, 0, 0), n=n); camera([(1, (.25, 5.4, 1.5), (0, .5, 2.6)), (n, (.08, 4.1, 1.45), (0, .1, 2.9))], n, 27, .004); look(S, fog_end=40, exposure=.25)
 
 
 def dawn(S):
     """Ashes, an empty sea, and then the horse."""
-    n = S.n; sh, o = S.f('ships'), S.f('one'); fresh(n); M = kitmats(); rnd = random.Random(9); yard(S, M, rnd, n); horse(M, (0, 6, 0), 200, garland=True); ash = mat('ash', (.030, .028, .028), .98, bump=1, size=.3, dirt=.6); F = firemat(n, 4)
+    n = S.n; sh, o = S.f('ships', 1), S.f('one', 2); fresh(n); M = kitmats(); rnd = random.Random(9); yard(S, M, rnd, n); horse(M, (0, 6, 0), 200, garland=True); ash = mat('ash', (.030, .028, .028), .98, bump=1, size=.3, dirt=.6); F = firemat(n, 4)
     for i, (x, y) in enumerate(((-3.2, -13), (4.5, -9), (-9, -5), (9, 2), (-6, 12), (13, -12))): ground('ashpile', lambda a, b, x=x, y=y: -.35 + .62 * math.exp(-(math.hypot(a - x, b - y) / 1.15) ** 2) + .05 * noise.noise((a * 5, b * 5, i)), x - 2.4, x + 2.4, y - 2.4, y + 2.4, .10, ash); beams('char', [((x + rnd.uniform(-1.2, 1.2), y + rnd.uniform(-1.2, 1.2), rnd.uniform(-.1, .2)), (x + rnd.uniform(-1, 1), y + rnd.uniform(-1, 1), rnd.uniform(.1, .8)), .10, .10) for _ in range(9)], M['pitch'], seed=i); air((7, 7, 15), (x, y, 7), .16, (.5, .48, .48), patchy=(.5, .35, .7), drift=(.5, 0, 3), n=n, plume=(.35, 1.8, 2.2))
     for x, y in ((-3.2, -13), (4.5, -9)): flame(F, (x, y, .1), .30, n, int(x)); firelight((x, y, .45), 14, n, int(x), .1)
     sunlamp((1, .60, .34), 3.6, 80, 152, .02); lamp('SUN', (0, 0, 0), (.45, .58, 1), .7, .6).rotation_euler = (R(30), 0, R(-30)); heaven((.98, .55, .34), (.22, .30, .50), .9, (toward(82, 152), (1, .7, .42), 700, 4), ((.92, .46, .34), .42, .70), n=n); air((170, 190, 12), (0, -20, 5), .0030, (1, .74, .6), patchy=(.06, .3, .7), drift=(5, 0, 0), n=n)
@@ -187,8 +188,8 @@ def dawn(S):
 
 def spear(S):
     """The priest throws. The horse answers like a drum. Nobody minds."""
-    n = S.n; t, h = S.f('threw'), S.f('at'); fresh(n); M = kitmats(); rnd = random.Random(10); yard(S, M, rnd, n); root, _, _ = horse(M, garland=True); G = {'p': man('robe', M, 'cream', None, False), 'a': man('trojan', M, 'ochre', None, False), 'b': man('trojan', M, 'red', None, False), 'c': man('robe', M, 'blue', None, False)}; tr = SEC(t)
-    pr = Man('priest', [(0, 7.6, .9)], [(-2, 'guard', 90), (tr - .5, 'heave', 90), (tr + .12, 'loose', 90), (tr + .3, 'sent', 90), (SEC(h) + 1.0, 'stand', 90)]); crew = [('p', pr, 1.02)]; spots = [(3.4, 5.8), (4.6, -4.8), (5.8, 5.4), (-3.6, 5.0), (2.2, 7.8), (7.6, -4.2), (9.2, 6.2)]
+    n = S.n; t, h = S.f('threw'), S.f('at', 1); fresh(n); M = kitmats(); rnd = random.Random(10); yard(S, M, rnd, n); root, _, _ = horse(M, garland=True); G = {'p': man('robe', M, 'cream', None, False), 'a': man('trojan', M, 'ochre', None, False), 'b': man('trojan', M, 'red', None, False), 'c': man('robe', M, 'blue', None, False)}; tr = SEC(t)
+    pr = Man('priest', [(0, 7.6, .9)], [(-2, 'guard', 90), (tr - .5, 'heave', 90), (tr + .12, 'loose', 90), (tr + .3, 'sent', 90), (SEC(h) + 1.0, 'stand', 90)]); crew = [('p', pr, 1.02)]; spots = [(3.4, 5.8), (4.6, 3.4), (5.8, 5.2), (-3.6, 5.0), (2.7, 4.5), (6.6, 3.7), (8.6, 5.8)]
     for i, (x, y) in enumerate(spots): crew.append(('abc'[i % 3], Man('v%d' % i, [(0, x, y)], [(-2, 'guard', math.degrees(math.atan2(x, -y)) + 0), (SEC(S.f('nobody')) - .5 + .13 * i, 'cheer', math.degrees(math.atan2(x, -y)))]), 1))
     troop(S, G, crew); hide(*G.values()); a, b = Vector((7.0, 1.1, 1.95)), Vector((1.55, .55, 4.75)); j = place('javelin', None); tubes('shaft', [((-.05, 0, 0), (-2.3, 0, 0), .020)], M['old'], 10, parent=j); lathe('jt', [(0, .32), (.03, .12), (.02, 0)], M['bronze'], (-.05, 0, 0), 'X', 8, j)
     def fly(f):
@@ -199,19 +200,19 @@ def spear(S):
         p, d = fly(f); w = math.sin((f - h) * 2.2) * .10 * math.exp(-(f - h) / 14) if f > h else 0; rows.append((p, (d + Vector((0, 0, w))).to_track_quat('X', 'Z')))
     j.rotation_mode = 'QUATERNION'; fr = list(range(0, n + 2)); [curve(j, 'location', i, fr, [r[0][i] for r in rows]) for i in range(3)]; [curve(j, 'rotation_quaternion', i, fr, [r[1][i] for r in rows]) for i in range(4)]
     appear(flakes(n, (1.2, 0, -1.0), (1.4, 1.9, .2, .9, 4.3, 5.1), 260, .012, M['cream'], .02, 4), h); sunlamp((1, .80, .58), 4.2, 56, 62, .01); heaven((.80, .66, .50), (.16, .30, .54), .85, None, ((.95, .84, .72), .44, .70), n=n); air((80, 80, 12), (0, 0, 6), .0035, (1, .85, .68), patchy=(.1, .3, .7), drift=(5, 0, 0), n=n)
-    camera([(1, (10.4, 2.5, 1.9), (3.0, .9, 3.2)), (t + 2, (9.8, 2.3, 2.0), (2.6, .8, 3.6)), (h + 2, (5.4, 2.7, 3.7), (1.5, .6, 4.6)), (S.f('nobody') - 4, (5.0, 2.9, 3.9), (1.5, .6, 4.7)), (n, (8.8, 8.6, 2.6), (1.2, 1.4, 4.0))], n, 30, .003, jolts=[(h, .007, 7)]); look(S, fog_end=70)
+    camera([(1, (13.0, -1.5, 2.1), (2.8, .8, 3.3)), (t + 2, (12.2, -1.3, 2.1), (2.6, .8, 3.5)), (h + 2, (6.0, -1.9, 3.5), (1.5, .6, 4.5)), (S.f('nobody') - 4, (5.5, -2.1, 3.7), (1.5, .6, 4.6)), (n, (11.0, -2.8, 2.5), (1.4, 1.2, 3.8))], n, 30, .003, jolts=[(h, .007, 7)]); look(S, fog_end=70)
 
 
 def haul(S):
     """Through their own broken wall, pulled by the people it will kill."""
-    n = S.n; fresh(n); M = kitmats(); rnd = random.Random(11); walls(M, rnd, 0, -44, 44, None, 9.0, breach=(0, 7.2)); stones(rnd, M, 260, (-7, 7, -7, 8), (.12, .8)); ground('road', lambda x, y: rough(x, y, .14, .2), -40, 40, -50, 40, .7, M['dust']); city(M, rnd, [(s * (11 + 7 * k), y) for s in (-1, 1) for k in range(4) for y in (13, 21)], lit=0); v = 1.15; y0 = -7.5; root, wheels, _ = horse(M, garland=True); drive(root, 'location', 1, n, lambda f: y0 + v * SEC(f)); drive(root, 'rotation_euler', 1, n, lambda f: .010 * math.sin(f * .21))
+    n = S.n; fresh(n); M = kitmats(); rnd = random.Random(11); walls(M, rnd, 0, -44, 44, None, 9.0, breach=(0, 7.2)); stones(rnd, M, 260, (-7, 7, -7, 8), (.12, .8)); ground('road', lambda x, y: rough(x, y, .14, .2), -40, 40, -50, 40, .7, M['dust']); city(M, rnd, [(s * (11 + 7 * k), y) for s in (-1, 1) for k in range(4) for y in (13, 21)], lit=0); v = 1.15; y0 = -4.2; root, wheels, _ = horse(M, garland=True); drive(root, 'location', 1, n, lambda f: y0 + v * SEC(f)); drive(root, 'rotation_euler', 1, n, lambda f: .010 * math.sin(f * .21))
     for w in wheels: drive(w, 'rotation_euler', 0, n, lambda f: -v * SEC(f) / .65)
     G = {'a': man('trojan', M, 'ochre', None, False), 'b': man('trojan', M, 'red', None, False), 'c': man('trojan', M, 'blue', None, False), 'r': man('robe', M, 'cream', None, False)}; crew = []; T = SEC(n) + 1
     for s in (-1, 1):
         hose('rope', [(s * 1.1, 3.2, 1.1), (s * 1.3, 5.5, 1.05), (s * 1.5, 12.5, 1.28)], .035, M['rope'], parent=root)
         for k in range(5): x, y = s * (1.12 + .1 * k), y0 + 5.2 + k * 1.5; crew.append(('abc'[(k + s) % 3], Man('h%d%d' % (s + 1, k), [(0, x, y), (T, x, y + v * T)], [(-2, 'haul')]), 1))
     for i, (x, y) in enumerate(((-4.6, 7), (4.8, 6), (-5.4, 10.5), (5.6, 10), (-4.4, 13), (4.6, 13.6))): crew.append(('rabc'[i % 4], Man('ch%d' % i, [(0, x, y)], [(-2, 'cheer', math.degrees(math.atan2(x, 6 + 0 * y)) + (90 if x > 0 else -90) * .5 + 90 * (x > 0) - 90 * (x < 0))]), 1))
-    troop(S, G, crew); hide(*G.values()); sunlamp((1, .74, .46), 5.0, 66, 168, .012); heaven((.95, .70, .46), (.20, .32, .52), .85, (toward(70, 168), (1, .8, .5), 500, 3), ((.95, .74, .55), .44, .70), n=n); air((60, 60, 14), (0, 0, 7), .013, (1, .80, .58), patchy=(.16, .25, .7), drift=(3, 2, 0), n=n); camera([(1, (2.4, 17.5, 1.5), (0, 0, 4.2)), (n, (1.4, 15.2, 1.25), (0, 0, 4.8))], n, 28, .006); look(S, fog_end=60)
+    troop(S, G, crew); hide(*G.values()); sunlamp((1, .74, .46), 5.0, 66, 168, .012); heaven((.95, .70, .46), (.20, .32, .52), .85, (toward(70, 168), (1, .8, .5), 500, 3), ((.95, .74, .55), .44, .70), n=n); air((60, 60, 14), (0, 0, 7), .013, (1, .80, .58), patchy=(.16, .25, .7), drift=(3, 2, 0), n=n); camera([(1, (.9, 16.2, 1.5), (0, 0, 4.0)), (n, (.3, 15.4, 1.3), (0, 2, 4.6))], n, 28, .006); look(S, fog_end=60)
 
 
 def feast(S, asleep=False):
@@ -235,8 +236,8 @@ def rope(S):
     """The door in the belly falls open. A rope. Then a man."""
     n = S.n; d = S.f('rope'); fresh(n); M = kitmats(); rnd = random.Random(13); _, _, door = horse(M); drive(door, 'rotation_euler', 0, n, lambda f: R(-96 * smooth(3, d - 2, f) + 7 * math.sin((f - d) * .5) * math.exp(-max(0, f - d) / 9) * (f > d - 2))); ground('square', lambda x, y: rough(x, y, .06, .3), -30, 30, -30, 24, .5, M['dust']); city(M, rnd, [(x, y) for x in range(-30, 31, 8) for y in (-15, -23)], lit=.03)
     r = place('ropeobj', None, (0, -.15, 3.3)); hose('drop', [(0, 0, 0), (.02, .01, -.8), (-.02, .015, -1.6), (.01, 0, -2.25)], .026, M['rope'], parent=r); ball('knot', .05, M['rope'], (.01, 0, -2.25), r); drive(r, 'scale', 2, n, lambda f: max(.02, 1 - math.exp(-max(0, f - d) / 3.2) * math.cos(max(0, f - d) * .34)) if f >= d else .02); drive(r, 'rotation_euler', 1, n, lambda f: .10 * math.sin((f - d) * .16) * math.exp(-max(0, f - d) / 40))
-    g = {'a': man('greek', M, 'red', None, False), 't': man('trojan', M, 'ochre', None, False)}; m = Man('first', [(0, 0, 0)], [(-2, 'climb', 180)]); q = troop(S, g, [('a', m, .95)])[0]; p = place('slide', None, (0, -.02, 0)); q.parent = p; go = S.f('from'); drive(p, 'location', 2, n, lambda f: mix(3.35, 1.10, smooth(go - 6, n + 6, f))); troop(S, g, [('t', Man('sl', [(0, -1.7, 3.1)], [(-2, 'asleep', 110)]), 1)]); hide(*g.values())
-    firelight((2.6, 3.4, .5), 46, n, 3, .2); firelight((0, -.2, 3.75), 9, n, 1, .1); nightsky(n, 56, 150, 2.4); lamp('AREA', (-4, 5, 4), (.45, .6, 1), 90, 2, (0, 0, 2.6)); air((30, 30, 12), (0, 0, 6), .014, (.55, .66, 1), patchy=(.25, .3, .7), drift=(1, 0, 0), n=n); camera([(1, (-1.1, 4.6, .62), (0, .3, 2.75)), (n, (-.6, 3.9, .70), (0, -.1, 2.4))], n, 27, .002); look(S, fog_end=35, exposure=.3)
+    g = {'a': man('greek', M, 'red', None, False), 't': man('trojan', M, 'ochre', None, False)}; m = Man('first', [(0, 0, 0)], [(-2, 'climb', 180)]); q = troop(S, g, [('a', m, .95)])[0]; p = place('slide', None, (0, -.02, 0)); q.parent = p; go = S.f('from', 1); drive(p, 'location', 2, n, lambda f: mix(3.35, 1.10, smooth(go - 6, n + 6, f))); troop(S, g, [('t', Man('sl', [(0, -2.4, 5.0)], [(-2, 'asleep', 110)]), 1)]); hide(*g.values())
+    firelight((2.4, 4.2, 1.2), 150, n, 3, .2); lamp('AREA', (0, 4.6, 2.6), (.45, .6, 1), 60, 1, (0, 0, 2.4)); firelight((0, -.2, 3.75), 9, n, 1, .1); nightsky(n, 56, 150, 2.4); lamp('AREA', (-4, 5, 4), (.45, .6, 1), 90, 2, (0, 0, 2.6)); air((30, 30, 12), (0, 0, 6), .014, (.55, .66, 1), patchy=(.25, .3, .7), drift=(1, 0, 0), n=n); camera([(1, (.12, 5.2, 1.55), (0, .2, 2.75)), (n, (.04, 4.2, 1.5), (0, -.1, 2.45))], n, 27, .002); look(S, fog_end=35, exposure=.3)
 
 
 def gates(S):
@@ -252,21 +253,21 @@ def gates(S):
             for a in range(3): drive(o, 'location', a, n, lambda f, a=a, m=m: (m.point(SEC(f), 'foreR', (.297, .50, .795)))[a])
         l = firelight((0, 0, 0), 120, n, m.ph, .12); [drive(l, 'location', a, n, lambda f, a=a, m=m: (m.point(SEC(f), 'foreR', (.297, .80, .795)) + Vector((0, 0, .2)))[a]) for a in range(3)]
     for s in (-1, 1): troop(S, T, [('b', Man('open%d' % s, [(0, s * .9, 1.45), (tg - .4, s * .9, 1.45), (tg + .7, s * 2.9, 2.3)], [(-2, 'block', 180), (tg + .8, 'guard', 180)]), 1)])
-    hide(*T.values()); nightsky(n, 60, 188, 1.8); firelight((0, -16, 3), 900, n, 4, 1.5); air((40, 60, 12), (0, -6, 6), .022, (1, .7, .48), patchy=(.2, .3, .7), drift=(1, 2, 0), n=n); camera([(1, (1.0, 11.5, 1.5), (0, 0, 2.6)), (n, (.5, 10.2, 1.3), (0, 0, 2.4))], n, 28, .006); look(S, fog_end=45)
+    hide(*T.values()); nightsky(n, 60, 188, 1.8); firelight((0, -16, 3), 900, n, 4, 1.5); air((40, 60, 12), (0, -6, 6), .022, (1, .7, .48), patchy=(.2, .3, .7), drift=(1, 2, 0), n=n); camera([(1, (.7, 9.6, 1.5), (0, 0, 2.6)), (n, (.3, 7.4, 1.25), (0, 0, 2.3))], n, 28, .006); look(S, fog_end=45)
 
 
 def ash(S):
     """Sunrise over what is left, then out over the wall that never fell."""
-    n = S.n; t = S.f('ten'); fresh(n); M = kitmats(); rnd = random.Random(2); M['plaster'] = mat('burnt', (.13, .10, .08), .95, bump=.9, size=1.4, dirt=.75, streak=.5); glow = light_mat('burnwin', (1, .30, .05), 5); town(M, rnd, .45, glow=glow); walls(M, rnd, 0, -56, 56); box('plain', (400, 220, .2), (0, -110, -.25), M['dust'], 0); horse(M, (0, 42, 0), 180); F = firemat(n, 7)
+    n = S.n; t = S.f('ten', 1); fresh(n); M = kitmats(); rnd = random.Random(2); M['plaster'] = mat('burnt', (.13, .10, .08), .95, bump=.9, size=1.4, dirt=.75, streak=.5); glow = light_mat('burnwin', (1, .20, .025), 3.5); town(M, rnd, .45, glow=glow); walls(M, rnd, 0, -56, 56); box('plain', (400, 220, .2), (0, -110, -.25), M['dust'], 0); horse(M, (0, 42, 0), 180); F = firemat(n, 7)
     for i in range(15): x, y = rnd.choice((-1, 1)) * rnd.uniform(9, 38), rnd.uniform(14, 84); z = hill(x, y) + rnd.uniform(3, 5); flame(F, (x, y, z), rnd.uniform(2.2, 4.4), n, i, w=.42); (firelight((x, y, z + 2), 1600, n, i, 1.0) if i < 8 else None)
     for i, (x, y) in enumerate(((-24, 34), (20, 52), (-12, 74), (34, 24), (6, 88))): air((26, 26, 64), (x + 6, y, hill(x, y) + 34), .085, (.16, .13, .13), patchy=(.11, .35, .68), drift=(1.5, 0, 9), n=n, plume=(2.2, 9, 13))
-    embers(n, (-14, 14, -14, 60, 1, 26), 1500, (1.2, -.4, 1.3), .035); sunlamp((1, .50, .24), 4.6, 80, 196, .02); lamp('SUN', (0, 0, 0), (.5, .55, .9), .5, .6).rotation_euler = (R(35), 0, R(20)); heaven((1, .42, .16), (.20, .16, .26), .9, (toward(83, 196), (1, .6, .3), 500, 5), ((.50, .20, .16), .38, .68), n=n); air((180, 170, 34), (0, 40, 16), .0055, (1, .62, .42), patchy=(.04, .3, .7), drift=(6, 0, 1), n=n)
+    embers(n, (-14, 14, -14, 60, 1, 26), 1500, (1.2, -.4, 1.3), .018); sunlamp((1, .50, .24), 4.6, 80, 196, .02); lamp('SUN', (0, 0, 0), (.5, .55, .9), .5, .6).rotation_euler = (R(35), 0, R(20)); heaven((1, .42, .16), (.20, .16, .26), .9, (toward(83, 196), (1, .6, .3), 500, 5), ((.50, .20, .16), .38, .68), n=n); air((180, 170, 34), (0, 40, 16), .0055, (1, .62, .42), patchy=(.04, .3, .7), drift=(6, 0, 1), n=n)
     camera([(1, (-3.6, 22, 4.5), (0, 42, 5.6)), (t - 10, (-5, 12, 14), (0, 46, 7)), (n, (-9, -34, 17), (0, 30, 7))], n, 30, .002); look(S, fog_end=150, exposure=-.1)
 
 
 def dig(S):
     """The mound today: a trench, a black layer, and an empty square where the horse would be."""
-    n = S.n; b, h = S.f('burned'), S.f('nobody'); fresh(n); M = kitmats(); rnd = random.Random(15); cols = [(.36, .27, .17), (.28, .20, .13), (.022, .018, .016), (.33, .23, .14), (.24, .18, .12)]; lay = [mat('layer%d' % i, c, .98, bump=1, size=.45, dirt=.45) for i, c in enumerate(cols)]; z = [0, -.55, -1.15, -1.5, -2.2, -3.2]
+    n = S.n; b, h = S.f('burned'), S.f('nobody', 1); fresh(n); M = kitmats(); rnd = random.Random(15); cols = [(.36, .27, .17), (.28, .20, .13), (.022, .018, .016), (.33, .23, .14), (.24, .18, .12)]; lay = [mat('layer%d' % i, c, .98, bump=1, size=.45, dirt=.45) for i, c in enumerate(cols)]; z = [0, -.55, -1.15, -1.5, -2.2, -3.2]
     def edge(a, s, k): return .07 * noise.noise((a * 1.3, s * 3, k * .9)) + .03 * noise.noise((a * 5, s, k * 3))
     for k in range(5):  # trench walls, one band of earth at a time
         for nm, pt in (('back', lambda a, t: (a, 2.6 + edge(a, 1, t * 3), 0)), ('left', lambda a, t: (-2.1 + edge(a, 2, t * 3), a, 0)), ('right', lambda a, t: (2.1 + edge(a, 3, t * 3), a, 0))):
