@@ -240,7 +240,7 @@ def fur(rig, me, bones, n, length, colours, seed=2, root=.0035):
 
 # The T-Rex, model units (0.572 high) after turning its model a quarter turn so it faces -y; its left is +x. Rest pose is mid-stride:
 # the left leg is the back one. Measured from the model's own surface (scratchpad measrex.py, groove.py), 2026-12-20.
-REX_TALL = 3.7 / .572  # about 3.7 m to the top of the head standing, a large adult
+REX_TALL = 5.2 / .558  # 5.2 m to the top of the head, 10.4 m nose to tail, hips 3.4 m up: a large adult
 REX = {'Hips': (None, (0, .150, .370), (0, .020, .390)), 'Chest': ('Hips', (0, .020, .390), (0, -.100, .410)), 'Neck': ('Chest', (0, -.100, .410), (0, -.190, .470)),
        'Head': ('Neck', (0, -.190, .470), (0, -.430, .470)), 'Jaw': ('Head', (0, -.225, .440), (0, -.370, .330)),
        'Tail1': ('Hips', (0, .170, .370), (0, .330, .370)), 'Tail2': ('Tail1', (0, .330, .370), (0, .490, .350)), 'Tail3': ('Tail2', (0, .490, .350), (0, .690, .315)),
