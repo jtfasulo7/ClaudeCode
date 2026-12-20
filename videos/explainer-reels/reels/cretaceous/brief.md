@@ -11,3 +11,9 @@ World, environment and creatures rendered as well as possible: terrifying, reali
 
 ## Feedback on the three overnight films
 Very solid overall. Always push for more refinement and detail so it looks more professionally made. Physics and movement need work: in the NFL film the ball looks like it floats between the hands instead of being held, and the players don't move fluidly like people.
+
+## Decisions (2026-12-20)
+- Free human models and recorded human motion: approved. Send names and sizes before downloading; well-known free sources only.
+- Length: up to 2.5 minutes for this film.
+- Voice: a brand-new one, unique to these videos, instead of a stock AI voice.
+- Voice auditions sent 2026-12-20 (made with Higgsfield seed_audio_1_5 from written descriptions): out/voices/1..6. Waiting for a pick, then clone it (create_voice_from_confirmed_audio) so it stays the same in every film. Until then the default is still Harrison.
