@@ -5,18 +5,19 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 const [reel, accent = '#ffb020'] = process.argv.slice(2), dir = `out/${reel}`, stems = `${dir}/stems`, film = `${dir}/film`;
 const run = (cmd, args, io = 'pipe') => execFileSync(cmd, args, {stdio: ['ignore', io, io], maxBuffer: 1 << 28})?.toString() ?? '', ff = (...a) => run('ffmpeg', ['-v', 'error', '-y', ...a]);
-const words = JSON.parse(fs.readFileSync(`public/${reel}/words.json`, 'utf8')), total = words.at(-1).e + 1.4, frames = Math.round(total * 30);
-if (total > 90) throw new Error(`${total.toFixed(1)} s is over the 90 s limit`);
+const words = JSON.parse(fs.readFileSync(`public/${reel}/words.json`, 'utf8')), conf = `reels/${reel}/film.json`, {fps = 30, step = 1, tail = 1.4, limit = 90, smallest = 20000} = fs.existsSync(conf) ? JSON.parse(fs.readFileSync(conf, 'utf8')) : {}, total = words.at(-1).e + tail, frames = Math.round(total * fps);
+if (total > limit) throw new Error(`${total.toFixed(1)} s is over the ${limit} s limit`);
 fs.mkdirSync(stems, {recursive: true});
 if (!fs.existsSync(`${stems}/footage.mp4`)) {
-  const missing = []; for (let f = 0; f < frames; f++) { const p = `${film}/${String(f).padStart(5, '0')}.png`; if (!fs.existsSync(p) || fs.statSync(p).size < 20000) missing.push(f); }
+  const missing = []; for (let f = 0; f < frames; f += step) { const p = `${film}/${String(f).padStart(5, '0')}.png`; if (!fs.existsSync(p) || fs.statSync(p).size < smallest) missing.push(f); }
   if (missing.length) throw new Error(`${missing.length} pictures missing or blank, first: ${missing.slice(0, 12)}`);
   const look = `reels/${reel}/grade.txt`, grade = fs.existsSync(look) ? fs.readFileSync(look, 'utf8').trim() + ',' : ''; // optional ffmpeg colour filter
-  ff('-framerate', '30', '-i', `${film}/%05d.png`, '-frames:v', `${frames}`, '-vf', `${grade}fade=out:st=${(total - 1).toFixed(2)}:d=1,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', `${stems}/footage.mp4`);
+  if (step > 1) { const first = []; for (let f = 0; f < frames; f += step) first.push(`file 'film/${String(f).padStart(5, '0')}.png'`); fs.writeFileSync(`${dir}/pictures.txt`, first.map((l) => `${l}\nduration ${step / fps}`).join('\n') + `\n${first.at(-1)}\n`); }
+  ff(...(step > 1 ? ['-f', 'concat', '-safe', '0', '-i', `${dir}/pictures.txt`] : ['-framerate', `${fps}`, '-i', `${film}/%05d.png`]), '-frames:v', `${frames}`, '-vf', `fps=${fps},${grade}fade=out:st=${(total - 1).toFixed(2)}:d=1,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`, '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', `${stems}/footage.mp4`);
 }
 if (!fs.existsSync(`${stems}/voice.wav`)) ff('-i', `public/${reel}/vo.mp3`, '-af', `apad,atrim=0:${total}`, '-ar', '44100', '-ac', '2', `${stems}/voice.wav`);
 if (!fs.existsSync(`${stems}/effects.wav`) || !fs.existsSync(`${stems}/music.wav`)) run('py', ['-3.13', 'scripts/mix.py', reel]);
-if (!fs.existsSync(`${stems}/captions.mov`)) run(process.execPath, ['node_modules/@remotion/cli/remotion-cli.js', 'render', 'src/index.tsx', 'Captions', `${stems}/captions.mov`, '--codec=prores', '--prores-profile=4444', '--image-format=png', '--pixel-format=yuva444p10le', '--color-space=bt709', '--concurrency=2', '--muted', `--props=${JSON.stringify({reel, accent, words: []})}`, '--log=error']);
+if (!fs.existsSync(`${stems}/captions.mov`)) run(process.execPath, ['node_modules/@remotion/cli/remotion-cli.js', 'render', 'src/index.tsx', 'Captions', `${stems}/captions.mov`, '--codec=prores', '--prores-profile=4444', '--image-format=png', '--pixel-format=yuva444p10le', '--color-space=bt709', '--concurrency=2', '--muted', `--props=${JSON.stringify({reel, accent, words: [], fps, tail})}`, '--log=error']);
 // Picture with captions is kept too, so a sound change takes seconds
 const age = (f) => fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0, picture = `${stems}/picture.mp4`, small = `${stems}/picture-phone.mp4`, h264 = ['-c:v', 'libx264', '-preset', 'slow', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-an'];
 if (age(picture) < Math.max(age(`${stems}/footage.mp4`), age(`${stems}/captions.mov`))) ff('-i', `${stems}/footage.mp4`, '-i', `${stems}/captions.mov`, '-filter_complex', '[0:v][1:v]overlay=format=auto,format=yuv420p[v]', '-map', '[v]', '-t', `${total}`, ...h264, '-crf', '16', picture);

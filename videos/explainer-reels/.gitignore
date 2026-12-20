@@ -6,4 +6,5 @@ __pycache__/
 public/nfl/fx/*
 !public/nfl/fx/score_*.mp3
 public/troy/fx/*
+public/cretaceous/fx/*
 !public/troy/fx/score_*.mp3

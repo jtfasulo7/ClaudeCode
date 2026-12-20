@@ -2,7 +2,7 @@
 import os, sys
 from synth import *
 
-reel = sys.argv[1]; fx, score = Track(reel, 1.4), Track(reel, 1.4); at, total = fx.at, fx.total; out = f"out/{reel}/stems"; os.makedirs(out, exist_ok=True)
+reel = sys.argv[1]; conf = f"reels/{reel}/film.json"; tail = json.load(open(conf)).get("tail", 1.4) if os.path.exists(conf) else 1.4; fx, score = Track(reel, tail), Track(reel, tail); at, total = fx.at, fx.total; out = f"out/{reel}/stems"; os.makedirs(out, exist_ok=True)
 
 
 def load(name):
@@ -26,7 +26,7 @@ def music(name, a, b, gain, up=1.5, down=1.5): bed(name, a, b, gain, up, down, s
 
 
 exec(open(f"reels/{reel}/cues.py", encoding="utf8").read())
-both = Track(reel, 1.4); both.mix = fx.mix + score.mix; before = both.mix.copy(); both.duck(15); dip = np.divide(both.mix, before, out=np.ones_like(before), where=np.abs(before) > 1e-7)
+both = Track(reel, tail); both.mix = fx.mix + score.mix; before = both.mix.copy(); both.duck(15); dip = np.divide(both.mix, before, out=np.ones_like(before), where=np.abs(before) > 1e-7)
 for name, tr in (("effects", fx), ("music", score)):
     y = np.tanh(tr.mix * dip); assert np.isfinite(y).all() and np.abs(y).max() > .02, name
     with wave.open(f"{out}/{name}.wav", "wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((y * 32767).astype("<i2")[: int(total * SR)].tobytes())

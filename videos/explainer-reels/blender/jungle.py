@@ -211,7 +211,7 @@ def bottle(level=.6, r=.040, tall=.25):
     """Clear plastic water bottle packed with gravel. Origin at the middle, standing up."""
     import bmesh
     g = bpy.data.materials.new('plastic'); g.use_nodes = True; g.surface_render_method = 'BLENDED'; b = g.node_tree.nodes['Principled BSDF']
-    for k, v in (('Base Color', (.42, .47, .47, 1)), ('Roughness', .10), ('Alpha', .20), ('Specular IOR Level', 1)): b.inputs[k].default_value = v
+    for k, v in (('Base Color', (.20, .23, .23, 1)), ('Roughness', .10), ('Alpha', .17), ('Specular IOR Level', 1)): b.inputs[k].default_value = v
     h = tall / 2; o = lathe('bottle', [(0, -h), (r * .9, -h), (r, -h + .008), (r, -.03), (r * .94, -.026), (r * .94, -.016), (r, -.012), (r, h * .42), (r * .8, h * .62), (.014, h * .82), (.013, h), (.016, h), (.016, h * .86)], g, seg=36); R = random.Random(3); me = bpy.data.meshes.new('gravel'); bm = bmesh.new()
     for _ in range(int(230 * level)): a, q = R.uniform(0, math.tau), (r - .008) * math.sqrt(R.uniform(0, 1)); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=R.uniform(.004, .0078), matrix=Matrix.Translation((math.cos(a) * q, math.sin(a) * q, -h + .007 + R.uniform(0, 1) * tall * .72 * level)) @ Matrix.Diagonal((1, R.uniform(.6, 1), R.uniform(.5, .9), 1)))
     bm.to_mesh(me); bm.free(); me.materials.append(stuff('gravel', (.03, .03, .03), (.15, .14, .13), .6, .02, .4)); place('gravel', me, parent=o); return o

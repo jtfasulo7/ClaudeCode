@@ -25,18 +25,20 @@ try:
     import importlib, re; shots = importlib.import_module(job.get('shots', 'shots'))
     words = json.load(open(job['words'], encoding='utf8')); spoken = [(re.sub(r"[^a-z0-9']", '', w['w'].lower()), w['s']) for w in words]
     table = shots.table(lambda text, nth=0: [s for w, s in spoken if w == text][nth], words[-1]['e'])
-    i = next(i for i, s in enumerate(table) if s[0] == job['shot']); name, start, (module, func), extra = table[i]; first, last = round(start * 30), round(table[i + 1][1] * 30); n = last - first
+    cf = f"{os.path.dirname(job['words'])}/../../reels/{os.path.basename(os.path.dirname(job['words']))}/film.json"; cfg = json.load(open(cf)) if os.path.exists(cf) else {}; fps, step = cfg.get('fps', 30), cfg.get('step', 1)  # step 2: every picture is held for two, like stop motion
+    grid = lambda t: round(t * fps / step) * step
+    i = next(i for i, s in enumerate(table) if s[0] == job['shot']); name, start, (module, func), extra = table[i]; first, last = grid(start), grid(table[i + 1][1]); n = last - first
     class Shot: pass
-    S = Shot(); S.n, S.job = n, job; S.f = lambda text, nth=0: round([s for w, s in spoken if w == text][nth] * 30) - first; S.cache = job['cache'] + '/' + name; S.look = {'scale': job.get('scale', 60), 'samples': job.get('samples', 24), 'tile': job.get('tile', '8')}
+    S = Shot(); S.n, S.job = n, job; S.f = lambda text, nth=0: round([s for w, s in spoken if w == text][nth] * fps) - first; S.cache = job['cache'] + '/' + name; S.look = {'scale': job.get('scale', 60), 'samples': job.get('samples', 24), 'tile': job.get('tile', '8')}
     getattr(importlib.import_module(module), func)(S, **extra); out['setup_s'] = round(time.time() - t0); out['n'] = n
     sc = bpy.context.scene; os.makedirs(job['dir'], exist_ok=True)
     last = (None, None)
-    for f in range(1, n + 1) if job['frames'] == 'all' else [x if x > 0 else n + x for x in job['frames']]:
-        p = f"{job['dir']}/{first + f - 1:05d}.png"
+    for f in range(1, n + 1, step) if job['frames'] == 'all' else [x if x > 0 else n + x for x in job['frames']]:
+        f -= (f - 1) % step; p = f"{job['dir']}/{first + f - 1:05d}.png"
         if job.get('resume') and os.path.exists(p) and os.path.getsize(p) > 1000: continue
         t = time.time(); sc.frame_set(f); sc.render.filepath = p[:-4] + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(p[:-4] + '.part.png', p); out['frame_s'].append(round(time.time() - t, 1))
         same = pixels(p)  # the camera always drifts, so two equal pictures mean the graphics chip has stopped drawing
-        if same == last[0]: os.remove(p); os.remove(last[1]); raise RuntimeError(f'Blank or repeated picture at {p}')
+        if same == last[0] and not getattr(S, 'still', False): os.remove(p); os.remove(last[1]); raise RuntimeError(f'Blank or repeated picture at {p}')
         last = (same, p); out['least_gb'] = round(min(out.get('least_gb', 99), free_gb()), 1)
         if free_gb() < 1.5: raise MemoryError('LOW MEMORY: stopping so the PC stays healthy; the queue carries on from here')
 except Exception: out['error'] = traceback.format_exc()
