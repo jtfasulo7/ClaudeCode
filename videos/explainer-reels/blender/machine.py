@@ -41,7 +41,7 @@ def test(S):
         u = lambda f, ph=ph: ((spin[max(0, min(len(spin) - 1, int(f)))] * .045 + ph) % 1) * 50
         for i in range(3): drive(o, 'location', i, n, lambda f, i=i: P[i](u(f)) + (.02 if i == 2 else 0))
     # Cooling pumps: motor on top, spiral housing below, water shown in a cut pipe
-    water = light_mat('water', (.05, .42, 1), 1.1); bright = light_mat('flow', (.35, .78, 1), 4)
+    water = light_mat('water', (.03, .34, 1), 1.25, soft_edge=1.1); bright = light_mat('flow', (.35, .78, 1), 4)
     for k, x in enumerate((21.5, 26.5, 31.5)):
         y = .6 + k * .5; tubes('motor', [((x, y, 3.1), (x, y, 6.0), 1.0)], green, 56, bevel=.08); boxes('fins', [((x + math.cos(a) * 1.04, y + math.sin(a) * 1.04, 4.5), (.05, .05, 2.5)) for a in [i / 30 * math.tau for i in range(30)]], dark, 0); tubes('top', [((x, y, 6), (x, y, 6.35), .72)], dark, 40, bevel=.05); tubes('neck', [((x, y, 2.2), (x, y, 3.1), .5), ((x, y, 2.95), (x, y, 3.15), 1.25), ((x, y, 1.95), (x, y, 2.15), 1.35)], steel, 48, bevel=.02)
         hub = place('hub', None, at=(x, y, 2.65)); boxes('coupling', [((math.cos(a) * .56, math.sin(a) * .56, 0), (.14, .14, .5)) for a in [i / 6 * math.tau for i in range(6)]], yellow, .02).parent = hub; drive(hub, 'rotation_euler', 2, n, lambda f: spin[max(0, min(len(spin) - 1, int(f)))] * 1.15)

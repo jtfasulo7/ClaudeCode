@@ -49,6 +49,8 @@ def roof(S):
     fl = lambda e, sp: [(f, e * (1 + .22 * math.sin(f * sp) + .14 * math.sin(f * sp * 2.7 + 1))) for f in range(1, n + 2, 2)]
     lamp('POINT', (0, 10.5, -1.2), (1, .30, .06), fl(5200, .33), 1.8); lamp('POINT', (-5, 12, 1), (1, .34, .08), fl(2400, .41), 1.5); lamp('POINT', (5, 12, 2.5), (1, .34, .08), fl(2600, .29), 1.5); lamp('AREA', (-5, -7, 6), (.34, .48, .9), 190, 4, to=(0, 2, 0)); emb = light_mat('ember', (1, .32, .04), 9); me = ball('ember', 1, emb, (0, 0, -60), sub=1).data
     for k in range(230):
-        o = place('ember', me); o.scale = (U(.008, .026),) * 3; x, y, ph, v = U(-8, 8), U(3, 13), U(0, 6), U(1.2, 3.2); h0 = U(0, 11); fr = list(range(0, n + 3, 2)); z = [((h0 + v * f / 30) % 11) - 1 for f in fr]; curve(o, 'location', 0, fr, [x + .5 * math.sin(f * .07 + ph) + f * .010 for f in fr]); curve(o, 'location', 1, fr, [y + .4 * math.cos(f * .06 + ph) for f in fr]); curve(o, 'location', 2, fr, z)
+        o = place('ember', me); sz = U(.008, .026); x, y, ph, v = U(-8, 8), U(3, 13), U(0, 6), U(1.2, 3.2); h0 = U(0, 11); fr = list(range(0, n + 3, 2)); z = [((h0 + v * f / 30) % 11) - 1 for f in fr]; curve(o, 'location', 0, fr, [x + .5 * math.sin(f * .07 + ph) + f * .010 for f in fr]); curve(o, 'location', 1, fr, [y + .4 * math.cos(f * .06 + ph) for f in fr]); curve(o, 'location', 2, fr, z)
+        wrap = [(g + 1 < len(z) and z[g + 1] < z[g]) or (g > 0 and z[g] < z[g - 1]) for g in range(len(z))]  # hidden while it jumps back down, or it streaks
+        for i in range(3): curve(o, 'scale', i, fr, [0 if w else sz for w in wrap])
     air((34, 12, 20), (0, 13.5, 7), .50, (.34, .30, .28), patchy=(.30, .44, .66), drift=(3.5, 0, 9), n=n); air((34, 16, 12), (0, 0, 5), .016, (.8, .75, .72), patchy=(.3, .35, .7), drift=(3, 0, 1), n=n); sky((.010, .012, .022), (.004, .006, .014), 1)
     camera([(1, (-2.9, -5.2, .62), (.1, 2.6, 1.22)), (n + 1, (-1.3, -4.5, .52), (.35, 3, 1.28))], n, 27, .003); finish(**S.look, fog_end=34, bloom=.45)

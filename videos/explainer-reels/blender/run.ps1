@@ -1,8 +1,9 @@
 # Runs film.py on one job file and waits. The Store build of Blender only starts through its launcher, which returns at once.
 param([string]$Job, [int]$Limit = 20000)
 $env:FILM_JOB = $Job.Replace('\', '/'); $done = "$Job.done"; Remove-Item $done -ErrorAction SilentlyContinue
+$gpu = (Get-Content $Job -Raw | ConvertFrom-Json).gpu; if (-not $gpu) { $gpu = 'vulkan' }  # opengl is for scenes too heavy for Vulkan on this laptop, which loses the graphics chip and draws black
 $old = @(Get-Process blender -ErrorAction SilentlyContinue).Id
-& "$env:LOCALAPPDATA\Microsoft\WindowsApps\blender-launcher.exe" --background --factory-startup --python "$PSScriptRoot\film.py"
+& "$env:LOCALAPPDATA\Microsoft\WindowsApps\blender-launcher.exe" --background --factory-startup --gpu-backend $gpu --python "$PSScriptRoot\film.py"
 $s = Get-Date; $mine = $null
 while (-not (Test-Path $done)) {
   Start-Sleep -Milliseconds 500; $e = ((Get-Date) - $s).TotalSeconds
