@@ -1,5 +1,7 @@
 # Explainer reels
 
+**New Blender film?** Start with [VISUAL-DIRECTION.md](VISUAL-DIRECTION.md): choose the style and write `reels/<name>/STYLE-LOCK.md` before building anything.
+
 Vertical, narrated 3D films. Newer ones (`chernobyl`) are made in Blender, see [Blender films](#blender-films). The first two are drawn in code (Remotion + three.js). `Mold` shows how a plastic bottle cap is made. `Water` follows water from a river to a kitchen tap, and is the one to copy: it runs on the newer, more detailed engine in `src/engine`.
 
 | Step | Command |

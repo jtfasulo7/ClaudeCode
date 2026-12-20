@@ -28,3 +28,6 @@ Very solid overall. Always push for more refinement and detail so it looks more 
 - JT picked test A (elevenlabs_v4): "less dramatic, but still heaviness in his voice". Record the film that way, not with seed_audio.
 - Script drafted 2026-12-20 in script.txt. Quetzalcoatlus: wingspan about 10 to 11 m, walked on all fours, at least 3 m at the shoulder; full standing height is uncertain (5 to 6 m). Use 66 million years, not 65. A gravel filter clears dirt but doesn't kill germs: say so in the post.
 - Also got: 17_03 17_04 sneaking, 69_39 69_40 backward, 69_70 to 69_75 squat and pick up, 62_07 hammering, 56_02 yawn, 77_16 77_18 111_06 lie down and get up, 77_06 77_08 search the ground and work with both hands, 91_09 stagger, 86_12 drag.
+
+## Look
+Not chosen yet. First film made under VISUAL-DIRECTION.md: style menu sent 2026-12-20, STYLE-LOCK.md comes after the pick. No building before JT approves it.
