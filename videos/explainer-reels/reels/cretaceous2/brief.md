@@ -21,3 +21,5 @@ Target about 2:10, under the 2.5 minute cap. Same narrator (Young Survivor, elev
 - The T-Rex is a new model with a bite and a fight: send test pictures before rendering the fight.
 - The bottle's clean chamber with a bottom cap is new detail; part 1 only showed gravel going in.
 - Antibiotics treat bacteria only; say nothing that claims more.
+
+**Opening attack (JT, 2026-12-20):** the Quetzalcoatlus is NOT drinking when the T-Rex strikes. It carries on from Part 1's last shot: head up, looking at him, and it has started walking towards him. The T-Rex comes in from behind and to its right and bites the middle of the neck.
