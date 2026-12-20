@@ -36,5 +36,7 @@ if (layered) { // the caption layer carries the sound too
   remotion('render', `${dir}/site`, id, `${dir}/sound.wav`, '--codec=wav', '--log=error');
   run('ffmpeg', [...input, '-c:v', 'copy', ...audio, `out/${name}-4k.mp4`]);
 }
-run('ffmpeg', ['-v', 'error', '-y', '-i', `out/${name}-4k.mp4`, '-vf', 'scale=1080:1920:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', `out/${name}.mp4`]);
+const rate = Math.floor(90 * 8000 / Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', `out/${name}-4k.mp4`])) - 200); // JT's rule: the finished 1080p video is under 100 MB
+run('ffmpeg', ['-v', 'error', '-y', '-i', `out/${name}-4k.mp4`, '-vf', 'scale=1080:1920:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-maxrate', `${rate}k`, '-bufsize', `${rate}k`, '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', `out/${name}.mp4`]);
+if (fs.statSync(`out/${name}.mp4`).size >= 100e6) throw new Error('the finished video is over 100 MB');
 console.log(`done: out/${name}.mp4 and out/${name}-4k.mp4`);

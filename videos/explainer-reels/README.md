@@ -34,7 +34,7 @@ The water video delivered on 2026-12-19 still has the older step labels and corn
 
 ## Blender films
 
-At most 90 seconds. Every part is its own file in `out/<name>/stems`: `footage.mp4` (no text), `captions.mov`, `voice.wav`, `effects.wav`, `music.wav`.
+At most 90 seconds, and the finished 1080p video is always under 100 MB (both build scripts enforce it). Every part is its own file in `out/<name>/stems`: `footage.mp4` (no text), `captions.mov`, `voice.wav`, `effects.wav`, `music.wav`.
 
 | Step | Command |
 |---|---|

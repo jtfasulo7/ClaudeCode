@@ -20,12 +20,17 @@ if (!fs.existsSync(`${stems}/effects.wav`) || !fs.existsSync(`${stems}/music.wav
 if (!fs.existsSync(`${stems}/captions.mov`)) run(process.execPath, ['node_modules/@remotion/cli/remotion-cli.js', 'render', 'src/index.tsx', 'Captions', `${stems}/captions.mov`, '--codec=prores', '--prores-profile=4444', '--image-format=png', '--pixel-format=yuva444p10le', '--color-space=bt709', '--concurrency=2', '--muted', `--props=${JSON.stringify({reel, accent, words: [], fps, tail})}`, '--log=error']);
 // Picture with captions is kept too, so a sound change takes seconds
 const age = (f) => fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0, picture = `${stems}/picture.mp4`, small = `${stems}/picture-phone.mp4`, h264 = ['-c:v', 'libx264', '-preset', 'slow', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-an'];
-if (age(picture) < Math.max(age(`${stems}/footage.mp4`), age(`${stems}/captions.mov`))) ff('-i', `${stems}/footage.mp4`, '-i', `${stems}/captions.mov`, '-filter_complex', '[0:v][1:v]overlay=format=auto,format=yuv420p[v]', '-map', '[v]', '-t', `${total}`, ...h264, '-crf', '16', picture);
-if (age(small) < age(picture)) { const two = (n, out) => ff('-i', picture, ...h264, '-b:v', `${Math.floor(27 * 8192 / total - 160)}k`, '-pass', `${n}`, '-passlogfile', `${stems}/pass`, ...(n === 1 ? ['-f', 'null', '-'] : [out])); two(1); two(2, small); for (const f of fs.readdirSync(stems)) if (f.startsWith('pass')) fs.unlinkSync(`${stems}/${f}`); } // under the 30 MB phone limit
+const squeeze = (src, mb, out) => { const two = (n, o) => ff(...src, ...h264, '-b:v', `${Math.floor(mb * 8000 / total - 200)}k`, '-pass', `${n}`, '-passlogfile', `${stems}/pass`, ...o); two(1, ['-f', 'null', '-']); two(2, [out]); for (const f of fs.readdirSync(stems)) if (f.startsWith('pass')) fs.unlinkSync(`${stems}/${f}`); };
+if (age(picture) < Math.max(age(`${stems}/footage.mp4`), age(`${stems}/captions.mov`))) {
+  const both = ['-i', `${stems}/footage.mp4`, '-i', `${stems}/captions.mov`, '-filter_complex', '[0:v][1:v]overlay=format=auto,format=yuv420p[v]', '-map', '[v]', '-t', `${total}`];
+  ff(...both, ...h264, '-crf', '16', picture); if (fs.statSync(picture).size > 92e6) squeeze(both, 92, picture); // JT's rule: every finished video is under 100 MB, sound included
+}
+if (age(small) < age(picture)) squeeze(['-i', picture], 28, small); // under the 30 MB phone limit
 const target = 'loudnorm=I=-14:TP=-1.5:LRA=11', sound = ['-i', `${stems}/voice.wav`, '-i', `${stems}/effects.wav`, '-i', `${stems}/music.wav`];
 // Two passes, so the level is set once for the whole film instead of pumping up and down
 const m = JSON.parse(execFileSync('bash', ['-c', `ffmpeg -hide_banner -i ${stems}/voice.wav -i ${stems}/effects.wav -i ${stems}/music.wav -filter_complex "[0:a][1:a][2:a]amix=inputs=3:normalize=0,${target}:print_format=json" -f null - 2>&1`]).toString().match(/\{[\s\S]*\}/)[0]);
 const level = `${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
 ff(...sound, '-filter_complex', `[0:a][1:a][2:a]amix=inputs=3:normalize=0,${level}[a]`, '-map', '[a]', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', `${stems}/mix.m4a`);
 for (const [v, out] of [[picture, reel], [small, `${reel}-phone`]]) ff('-i', v, '-i', `${stems}/mix.m4a`, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-movflags', '+faststart', `${dir}/${out}.mp4`);
+if (fs.statSync(`${dir}/${reel}.mp4`).size >= 100e6) throw new Error('the finished video is over 100 MB');
 console.log(`done: ${dir}/${reel}.mp4 and -phone.mp4, ${total.toFixed(1)} s`);
