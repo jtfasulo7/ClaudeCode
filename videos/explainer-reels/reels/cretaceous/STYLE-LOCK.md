@@ -1,5 +1,5 @@
 # STYLE LOCK: Cretaceous, part 1
-Status: DRAFT, sent to JT 2026-12-20. Not approved yet, so nothing is built.
+Status: APPROVED by JT 2026-12-20 ("those images look fantastic. Proceed"). Target pictures: look/river.jpg and look/night.jpg. They are concept pictures made with Higgsfield, not Blender; the film must be judged against them.
 
 - **Primary style:** stop-motion creature film. Handmade puppets on a miniature set. JT's condition: it must feel high stakes, eerie and terrifying, and the sound effects must be done well.
 - **Secondary influence:** folk-horror restraint. Nothing cute, no toy look, no jokes in the movement.
