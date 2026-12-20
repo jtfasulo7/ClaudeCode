@@ -22,6 +22,7 @@ Every project built with Claude Code, sorted by what it is. This file is the ind
 |---|---|---|
 | `b-137` | Horror short in a paper-diorama style. Stopped 2026-12-19, no film made. The stills were deleted but can be re-rendered | `node render-still.mjs <hand\|creature\|face>` |
 | `dave-modules` | Peps by Dave training and onboarding videos | `npm start` |
+| `explainer-reels` | Narrated 3D explainer reels drawn in code. First one: how a bottle cap is molded | `npm run render` |
 | `dave-vsl-edit` | Edit of Dave's Loom walkthrough | `npm start` |
 | `sybago-ads` | Sybago video ad | `npm run studio` |
 | `sybago-gifs` | Feature clips. Renders into `websites/sybago-website/media/` | `npm run preview` |
