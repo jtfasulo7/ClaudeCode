@@ -36,7 +36,7 @@ At most 90 seconds. Every part is its own file in `out/<name>/stems`: `footage.m
 
 | Step | Command |
 |---|---|
-| 1. Voice and word times | `node scripts/voice.mjs <name>` |
+| 1. Record the voice (default: Harrison, through Higgsfield), then get the word times | `py -3.13 scripts/align.py <name> <audio file> [speed]` |
 | 2. Sound clips listed in `reels/<name>/fx.json` | `node scripts/fx.mjs <name>` |
 | 3. Scenes in `blender/*.py` (helpers in `kit.py`), edit list in `blender/shots.py` (`shots_<name>.py` for later films) | |
 | 4. Quick stills of a shot, or several shots on one sheet | `REEL=<name> bash blender/test.sh <shot> "[1, 30, -1]"`, `REEL=<name> bash blender/tests.sh 'shot [5,60]' 'shot2 [10]'` |
