@@ -18,7 +18,7 @@ def bed(name, a, b, gain, up=.5, down=.6, track=fx):
 
 def hit(name, when, gain, pan=0., cut=None, fade=.3):
     x = load(name); track = fx
-    if cut: x = swell(x[: int(cut * SR)], .005, fade)
+    x = swell(x[: int(cut * SR)] if cut else x, .005, fade if cut else .15)  # every hit fades out, even when its file ends abruptly
     track.put(x, when, gain, pan)
 
 
