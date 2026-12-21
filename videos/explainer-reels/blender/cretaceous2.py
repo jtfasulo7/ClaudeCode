@@ -1,6 +1,6 @@
 """Cretaceous, part 2: the scenes. Same sets, cast and look as part 1 (cretaceous.py); S as there. Every animal reacts only to what it can see or hear."""
 import bpy, math, random
-from mathutils import Vector, Matrix
+from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 from kit import *
 import puppet as P, jungle as J, cretaceous as C
@@ -162,3 +162,156 @@ def bite(S):
     for o in list(bpy.data.objects):  # nothing between the lens and them
         if o.type == 'MESH' and o.name.startswith(('fern', 'leaf', 'sprig', 'tuft')) and (o.location - cam).length < 3: o.hide_render = True
     J.lens(cam, tg0 + Vector((.3, .3, -.9)), 24, 4, (tg0 - cam).length); C.cam_shake(S, [CLAMP - g(S, 0), CLAMP - g(S, 0) + 40], .01); C.draw(S, 1.25)
+
+
+# ---------- the run ----------
+_cycle = {}
+
+
+def run_cycle(M):
+    """The recorded run as one seamless stride: the stretch of the clip that best ends where it began, repeated."""
+    if 'p' not in _cycle:
+        ps = P.mocap(M.rig, '09_01', [i / FPS for i in range(29)]); best = None
+        for per in range(12, 22):
+            for s in range(0, 29 - per):
+                d = sum(ps[s].R[k].rotation_difference(ps[s + per].R[k]).angle for k in ps[s].R)
+                if not best or d < best[0]: best = (d, s, per)
+        _, s, per = best; _cycle['p'] = (ps[s:s + per + 1], per)
+    return _cycle['p']
+
+
+def running(M, h, t, start, heading, speed=1.0):
+    """His pose t pictures (24 a second) into a run that begins at `start` going towards `heading` (degrees, 0 = +y)."""
+    cyc, per = run_cycle(M); n = int(t * speed); u = t * speed - n; i, c = n % per, n // per
+    a, b = cyc[i], cyc[i + 1]; p = a.blend(b, u); step = cyc[per].root - cyc[0].root; step.z = 0; p.root = p.root + step * c
+    d = cyc[-1].root - cyc[0].root; rec = math.degrees(math.atan2(-d.x, d.y)); o0 = cyc[0].root.copy(); o0.z = 0
+    p.root -= o0; p.spin(heading - rec, (0, 0, 0)); p.root += Vector((start[0], start[1], 0)); p.root.z += h(p.root.x, p.root.y) - .01; return p
+
+
+def flee(S):
+    """Nothing left at the water but rain. He turns and runs, straight past us, back the way he came."""
+    K, h, lv = night(S, [(8, .7)]); M = C.Man(); still = C.backing(M, h, 200, -90, -11); go = S.f('ran') - 8; spin = 7
+    o = still.O; side = yaw(172 + 90); half = M.stand((o.x, o.y), 172 + 100, h(o.x, o.y) - .05, ((.30, .1, 1.0), (.30, .1, .95)), 18, 0)
+    def fn(f):
+        if f < go - 14: c = still.copy(); c.turn('Head', Z, -10 * smooth(4, 16, f)); return c  # frozen, then his eyes go to where it was
+        if f < go - 14 + spin: return still.blend(half, smooth(go - 14, go - 14 + spin, f))
+        r = running(M, h, f - (go - 14 + spin), (o.x, o.y), 172 + 188 - 180 + 8, 1.15); k = smooth(go - 14 + spin, go - 14 + spin + 5, f); return half.blend(r, k)
+    M.act(S, fn); C.hold_bottle(M, still)
+    J.lens((-1.25, -3.0, 1.35), (-.05, -.6, 1.15), 26, 3.2, 3.2); C.draw(S, 1.2)
+
+
+def sprint(S):
+    """Black trees, rain, lightning. He comes at us through the trunks and past. Behind him, roars, further each time."""
+    U = C.begin(61); clear = lambda x, y: abs(x - .15 * math.sin(y * .4)) < 1.0
+    K, h, U = C.thicket(S, 61, clear, [(-1.7, 1.5, .8, 30), (1.9, 3.2, .9, 210), (-2.2, 6.5, 1.0, 120), (2.3, 8.8, .85, 15), (-1.9, 11.5, .95, 80), (2.0, 14, 1.0, 300), (-2.5, 17, .9, 190), (2.6, 19.5, .9, 40)], ferns=110, gap=1.6)
+    C.storm(S, [(4, .9), (S.n // 2, 1.0), (S.n - 18, .7)], at=(.2, 1, .5), key=(-6, 14, 12), to=(.5, 8, 2), power_=7000, low=.7, front=380)
+    J.rain(S.n, (10, 20, 9), (0, 8, 3.5), 5000, .26, (.06, .03), .36, .0015); J.dome((.14, .18, .26), (.02, .03, .05), .6, .75)
+    for a, t, e in (((-4, 4, 7), (0, 9, 0), 1400), ((4, 14, 7), (0, 6, 0), 1100), ((-2.5, -3.5, 3), (0, 3, .9), 260)): lamp('SPOT', a, (.80, .88, 1), e, .12, to=t, spot_size=1.0)  # moonlight down the path
+    M = C.Man(); start = (.1, 17.5); fn = lambda f: running(M, h, f + 6, start, 182, 1.2); M.act(S, fn); C.hold_bottle(M, fn(1) if hasattr(fn(1), 'palm') else C.backing(M, h, 200, -90, -11))
+    c = J.lens((-1.15, -2.6, .95), (.1, 10, 1.3), 30, 2.8, 12); c.rotation_mode = 'QUATERNION'
+    for f in range(1, S.n + 1, 2):
+        H = fn(f).heads()['Chest']; to = H + Vector((0, -.6, -.05)); c.rotation_quaternion = (to - c.location).to_track_quat('-Z', 'Y'); c.data.dof.focus_distance = max(.6, (H - c.location).length)
+        c.keyframe_insert('rotation_quaternion', frame=f); c.data.keyframe_insert('dof.focus_distance', frame=f)
+    J.step(c); C.draw(S, 1.25)
+
+
+# ---------- the hut ----------
+def cyl(name, r, tall, m, seg=24):
+    """Closed cylinder standing on its middle."""
+    return lathe(name, [(0, -tall / 2), (r, -tall / 2), (r, tall / 2), (0, tall / 2)], m, seg=seg)
+
+
+HUT = Vector((.12, 1.35, 0))
+
+
+def hutset(S, night_=True, seed=44):
+    """Part 1's clearing and hut. By night in the rain, or a grey morning after."""
+    K, h, U = C.thicket(S, seed, lambda x, y: math.hypot(x, y - .6) < 1.9, [(-3.0, 3.6, .9, 40), (3.3, 4.4, 1.0, 200), (-1.4, 8.5, 1.0, 100), (5.6, 8, 1.0, 10)], ferns=60, near=[(-2.1, .2), (2.2, .4), (-1.7, 2.6), (2.0, 2.5)])
+    J.prop('hut', (HUT.x, HUT.y, h(HUT.x, HUT.y) - .03), -8, 1.12, dark=.75)
+    if night_: lv = C.storm(S, [(3, .8), (S.n // 2, 1.0), (S.n - 10, .7)], at=(.1, 1, .5), key=(-5, -2, 9), to=(.1, 1.2, .5), power_=4500, low=.85, front=420); J.rain(S.n, (8, 8, 8), (0, 1, 3), 2600, .26, (.06, .03), .36, .0015)
+    else: C.daylight(low=(.24, .26, .28), high=(.12, .13, .14), strength=.8, key=260); lamp('SPOT', (1.5, -2.5, 2.2), (.9, .93, 1), 120, .3, to=(HUT.x, HUT.y - 1, .2), spot_size=1.0)
+    return K, h
+
+
+def seated(M, h, f, pant=1.0):
+    """Sitting in the doorway, knees up, forearms on knees, chest heaving."""
+    b = math.sin(f / 24 * 2 * math.pi * 1.6) * pant; p = M.crouch((.10, -.10), 12, h, .33, (16 + 4 * b, 12 + 3 * b, 6, 2, 18 + 4 * b), (.16, .10), .17)
+    M.hand(p, 'L', p.heads()['ShinL'] + Z * .09 - p.left * .03, p.fwd * .8 - Z * .5, -Z, 24, 10); M.hand(p, 'R', p.heads()['ShinR'] + Z * .09 + p.left * .03, p.fwd * .8 - Z * .5, -Z, 24, 10); return p
+
+
+def chambered(at, level=.55, r=.040, tall=.25, germs=0, empty=False):
+    """The filter bottle: gravel and grit above a cloth disc, a small chamber of clean water below it, and a cap screwed on at the bottom."""
+    o = J.bottle(0, r, tall); o.location = at; hh = tall / 2; R = random.Random(5); fl = -hh + .062
+    wm = bpy.data.materials.new('clean'); wm.use_nodes = True; b = wm.node_tree.nodes['Principled BSDF']
+    for k, v in (('Base Color', (.55, .72, .78, 1)), ('Roughness', .02), ('Transmission Weight', .9), ('Alpha', .55)): b.inputs[k].default_value = v
+    wm.surface_render_method = 'BLENDED'
+    if not empty: w = cyl('water', r - .004, fl + hh - .006, wm, seg=32); w.parent = o; w.location = (0, 0, (-hh + .004 + fl) / 2)
+    d = cyl('cloth', r - .002, .004, mat('cloth', (.55, .48, .36), .9), seg=32); d.parent = o; d.location = (0, 0, fl)
+    g = mat('grit', (.10, .085, .07), .85)
+    for i in range(int(520 * level)):
+        a, q = R.uniform(0, math.tau), (r - .008) * math.sqrt(R.uniform(0, 1)); s = ball('pebble', R.uniform(.0025, .0045), g, sub=1, squash=(1, R.uniform(.6, 1), R.uniform(.5, .8))); s.parent = o; s.location = (math.cos(a) * q, math.sin(a) * q, fl + .006 + R.uniform(0, 1) * (tall * .6 * level)); s.rotation_euler = (R.uniform(0, 3), R.uniform(0, 3), 0)
+    cap = cyl('cap', .022, .016, mat('capblue', (.05, .12, .35), .45), seg=28); cap.parent = o; cap.location = (0, 0, -hh - .006)
+    if empty: cap.parent = None; cap.location = Vector(at) + Vector((.09, -.05, -hh + .008 - .125 + .02)); cap.rotation_euler = (.2, .1, 0); o.rotation_euler = (math.pi / 2, 0, .6); o.location = Vector(at) + Vector((0, 0, -.125 + r))  # on its side, cap off, dry
+    for i in range(germs):  # what you can't see: specks drifting in the clean water
+        s = cyl('germ', .0011, .0028, light_mat('germ', (.4, 1, .55), 3), seg=6); s.parent = o; s.location = (R.uniform(-.026, .026), R.uniform(-.026, .026), R.uniform(-hh + .01, fl - .006)); s.rotation_euler = (R.uniform(0, 3), R.uniform(0, 3), 0)
+    return o
+
+
+def lying(M, h, at, turn, f, shiver=1.0, head=None):
+    """On his side on the floor of the hut, knees drawn up, shaking."""
+    p = M.stand(at, turn, 0, ((.10, .35, 1.1), (.10, .30, 1.05)), 18, 0); s = .8 * math.sin(f * 2.3) * shiver
+    for c in 'LR': p.turn('Thigh' + c, p.left, -55); p.turn('Shin' + c, p.left, 75)
+    p.turn('Chest', p.left, 2 * s); ax = p.fwd; q = Quaternion(ax, math.radians(90 + s)); o = Vector((at[0], at[1], .0))
+    p.root = o + q @ (p.root - o)
+    for k in p.R: p.R[k] = q @ p.R[k]
+    H = p.heads(); low = min(v.z for v in H.values()); p.root.z += h(at[0], at[1]) - low + .10
+    if head: p.root.x += head[0] - H['Head'].x; p.root.y += head[1] - H['Head'].y
+    return p
+
+
+def hut(S):
+    """He makes it. He drops down in the doorway, chest heaving, the bottle beside him."""
+    K, h = hutset(S); M = C.Man(); fn = lambda f: seated(M, h, f, 1.0 - .5 * smooth(0, S.n, f)); M.act(S, fn); p = fn(1)
+    chambered(p.heads()['FootL'] + p.left * .16 + p.fwd * .18 + Z * (.125 - .02))
+    J.lens((.55, -2.9, .85), (.15, .1, .55), 30, 2.8, 2.6); C.draw(S, 1.2)
+
+
+def flask(S):
+    """The bottle in the lightning: the gravel at the top, a little chamber of clean water under it, a cap on the bottom."""
+    K, h = hutset(S); M = C.Man(); fn = lambda f: seated(M, h, f, .4); M.act(S, fn); p = fn(1); at = p.heads()['FootL'] + p.left * .16 + p.fwd * .18 + Z * (.125 - .02); chambered(at)
+    c = J.lens(at + Vector((.05, -.42, .09)), at + Vector((0, 0, .06)), 50, 6.0, .42); c.rotation_mode = 'QUATERNION'; a, b = S.f('underneath'), S.f('capped')
+    for f in range(1, S.n + 1, 2):
+        z = mix(.07, -.035, smooth(a - 6, a + 14, f)); z = mix(z, -.12, smooth(b - 4, b + 12, f)); loc = at + Vector((.04, -mix(.42, .30, smooth(0, S.n, f)), z + .02)); to = at + Vector((0, 0, z))
+        c.location = loc; c.rotation_quaternion = (to - loc).to_track_quat('-Z', 'Y'); c.data.dof.focus_distance = (to - loc).length; c.keyframe_insert('location', frame=f); c.keyframe_insert('rotation_quaternion', frame=f); c.data.keyframe_insert('dof.focus_distance', frame=f)
+    J.step(c); lamp('SPOT', at + Vector((-.6, -.5, .5)), (.8, .9, 1), 25, .03, to=at, spot_size=.6); C.draw(S, 1.2)
+
+
+def drink(S):
+    """I drank every drop: the bottle on its side by his boot, cap off, the little chamber empty."""
+    K, h = hutset(S); M = C.Man(); fn = lambda f: seated(M, h, f, .3); M.act(S, fn); p = fn(1); at = p.heads()['FootL'] + p.left * .16 + p.fwd * .18 + Z * (.125 - .02); chambered(at, empty=True)
+    J.lens(at + Vector((.10, -.48, .16)), at + Vector((0, 0, -.08)), 45, 5.6, .5); lamp('SPOT', at + Vector((-.6, -.5, .5)), (.8, .9, 1), 25, .03, to=at, spot_size=.6); C.draw(S, 1.2)
+
+
+def fever(S, push=False):
+    """Grey morning. He lies curled up inside the hut, shaking."""
+    K, h = hutset(S, False); M = C.Man(False); at = (HUT.x, HUT.y); hd = (HUT.x - .55, HUT.y - 1.35); M.act(S, lambda f: lying(M, h, at, 0, f, head=hd)); H = lying(M, h, at, 0, 1, head=hd).heads()['Head']  # he fell asleep where he sat, in the doorway
+    if push:
+        c = J.lens(H + Vector((.3, -1.6, .4)), H, 40, 2.4, 1.6); c.rotation_mode = 'QUATERNION'
+        for f in (1, S.n): k = smooth(1, S.n, f); loc = H + Vector((mix(.3, .10, k), -mix(1.6, .55, k), mix(.4, .14, k))); c.location = loc; c.rotation_quaternion = (H - loc).to_track_quat('-Z', 'Y'); c.data.dof.focus_distance = (H - loc).length; c.keyframe_insert('location', frame=f); c.keyframe_insert('rotation_quaternion', frame=f); c.data.keyframe_insert('dof.focus_distance', frame=f)
+    else: J.lens(H + Vector((.75, -2.5, .75)), H + Vector((.6, 0, -.05)), 30, 3.0, 2.6)
+    if S.job.get('wide'): J.lens((0, -.5, 14) if S.job['wide'] == 2 else (2.6, -4.6, 2.8), (0, 0, 0) if S.job['wide'] == 2 else (HUT.x, HUT.y - .8, .3), 28)
+    C.draw(S, 1.1)
+
+
+def germs(S):
+    """Gravel stops mud. In the clean water, things too small to see."""
+    K, h = hutset(S, False); at = Vector((HUT.x + .55, HUT.y - 1.75, 0)); at.z = h(at.x, at.y) + .125; chambered(at, germs=70)
+    c = J.lens(at + Vector((.02, -.40, .10)), at + Vector((0, 0, .07)), 50, 5.0, .41); c.rotation_mode = 'QUATERNION'; a = S.f('stop')
+    for f in range(1, S.n + 1, 2):
+        k = smooth(a - 4, a + 30, f); to = at + Vector((0, 0, mix(.07, -.10, k))); loc = at + Vector((.02, -mix(.40, .13, k), mix(.10, -.08, k))); c.location = loc; c.rotation_quaternion = (to - loc).to_track_quat('-Z', 'Y'); c.data.dof.focus_distance = (to - loc).length; c.keyframe_insert('location', frame=f); c.keyframe_insert('rotation_quaternion', frame=f); c.data.keyframe_insert('dof.focus_distance', frame=f)
+    J.step(c); lamp('SPOT', at + Vector((-.5, -.4, .6)), (1, .97, .9), 30, .03, to=at, spot_size=.6)
+    if S.job.get('wide'): J.lens((2.6, -4.6, 2.8), (HUT.x, HUT.y - .8, .3), 28)
+    C.draw(S, 1.1)
+
+
+def ill(S): fever(S, True)
