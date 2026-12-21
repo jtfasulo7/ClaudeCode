@@ -51,3 +51,12 @@ Not one night. About 2,900 pictures for 4 minutes = roughly 16-30 hours of rende
 1. Two test stills to lock the look: cinematic James in the recliner by TV light, and a dashcam frame of the leg spearing down in the dense forest. Then write the style lock (VISUAL-DIRECTION.md).
 2. Script with the beats above, timed for two parts of about 2 minutes.
 3. Voices, then shot list on the words, then build.
+
+## New ending (JT, 2026-12-21) — replaces the creature attack
+- No cruiser in the canopy, no falling body, the creature is never seen.
+- James pulls up to the crash site in thick forest: glowing blue pieces of the black sphere scattered through the trees, trees burning.
+- The other officers are already there, alive. He meets them. One says: "James, I think this is a whole lot bigger than we thought."
+- The camera pulls back and up into the sky: a massive glowing crater, and a path smashed through the forest leading away toward the nearest city. Something was inside the sphere, broke out, and is heading for the city.
+- Feel: like the hatched-egg discovery in Godzilla (2014), a slow aerial pull-back revealing the trail, with a loud, dramatic orchestra. Evoke the feel only: our own shots, licensed music.
+- Story fixes this needs: the deputies' radio lines must not suggest they died (drop "Where are you guys?" silence); the shell pieces are bent OUTWARD (broken from inside); the trail starts at the crater and runs one way; the city glow on the horizon tells the viewer where it leads (Pueblo is the nearest metro, about 50 miles east of Westcliffe: check).
+- Test (JT 2026-12-21): build it in the code engine (three.js + Remotion) instead of Blender, if a style there can rival Blender, so it can be made in one day.
