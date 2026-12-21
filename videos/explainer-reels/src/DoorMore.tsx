@@ -105,7 +105,7 @@ const build = (part: 2 | 3) => (): World => {
 
     if (t < 2.32) { const g = local(gun.g), k = smooth(0, 2.3, t), qq = new THREE.Quaternion(); gun.g.getWorldQuaternion(qq); const side = new THREE.Vector3(1, 0, 0).applyQuaternion(qq), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(qq), d = mix(0.3, 0.27, k); him.rightHand.children[0].visible = false;
       return look([g[0] - side.x * d - fwd.x * 0.04, g[1] - side.y * d - 0.03, g[2] - side.z * d - fwd.z * 0.04], [g[0] + fwd.x * 0.03, g[1] + fwd.y * 0.03, g[2] + fwd.z * 0.03], 30, true, room(0.08, 0.35)); }
-    if (t < 4.3) { const k = smooth(2.3, 4.3, t); return look([mix(-1.1, -1.4, k), 1.05, H.doorZ - 0.3], [-3.5, 1.1, H.doorZ], 46, true, room(0.05, 0.3)); }
+    if (t < 4.3) { const k = smooth(2.3, 4.3, t); return look([mix(-0.55, -0.85, k), 1.6, H.doorZ - 1.0], [-3.5, 1.1, H.doorZ + 0.1], 46, true, room(0.05, 0.3)); }
     if (t < 6.2) return face(him, [-0.4, 0, 0.6], 34);
     if (t < 9.8) return look([-1.6, 1.85, 2.3], [1.4, 0.95, -1.6], 60, true, room(0.1, 0.35));
     if (t < 12.4) return look([2.6, 1.55, -1.7], [2.6, 1.0, -6.0], 44, true, room(0.03, 0.25, true));
