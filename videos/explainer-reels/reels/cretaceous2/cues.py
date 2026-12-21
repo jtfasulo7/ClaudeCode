@@ -9,6 +9,7 @@ clamp, run0 = 158 / 24, at("ran") - .35  # the jaws shut (picture 158 of the fil
 bed("rain", 0, fever_, .27, .05, .8); bed("river", 0, sprint_, .17, .05, .4)
 for k in range(4): part("foot", 0, 1, 1.9 + .95 * k, .10 + .02 * k, .3, .45, .5)  # its slow steps towards him
 part("roar", 0, 4, at("roared") - .05, 1.0, .2, .95, 1.2); part("thunder", 0, 6, at("roared") + .25, .45, -.3, fade=3)
+part("lunge", .8, .7, clamp - .32, .55, .2, .85, .2); part("boom", 0, 3.5, clamp, .75, 0, .9, 1.5); part("wings", 5.6, 1.8, clamp + .1, .45, .3, .9, .6)  # the lunge, the weight of the bite, its wings thrashing
 part("crunch", 0, 3.5, clamp, .95, .25, .9, .6); part("moan", 10, 2, clamp + .08, .30, .3, 1.35, .6)  # its scream as the jaws close
 for k in range(6): part("foot", 0, 1, clamp + .5 + .38 * k, .55 - .07 * k, .3 + .1 * k, .4, .4)  # the rex running off into the dark
 part("roar", 0, 4, 9.4, .30, .7, .75, 1.5)
