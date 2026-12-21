@@ -171,10 +171,10 @@ def shot(S, k, t0):
     elif k == 'village': keys, L = [(1, P(40, 130, 22), P(0, 72, 2)), (e, P(30, 130, 22), P(0, 72, 2))], 42
     elif k == 'tilt': keys, L = [(1, P(10, 120, 14), Vector((0, -72, 10))), (e, P(10, 120, 14), Vector((0, 120, 70)))], 46
     elif k == 'crater':
-        def at(a): return Vector((CX + math.sin(a) * 100, -(CZ + math.cos(a) * 100), YL + 85))
+        def at(a): return Vector((CX + math.sin(a) * 95, -(CZ + math.cos(a) * 95), YL + 45))
         keys, L = [(1, at(.5), Vector((CX, -CZ, YL))), (e // 2, at(.32), Vector((CX, -CZ, YL))), (e, at(.15), Vector((CX, -CZ, YL)))], 40
     elif k == 'fountain':
-        c = Vector((CX + 8, -(CZ + 80), YL + 3)); keys, L = [(f, c, Vector((CX, -CZ, YL + 40 * smooth(36.5, 38.6, T(f))))) for f in range(1, e + 1, 6)], 46
+        c = Vector((CX + 8, -(CZ + 38), YL + 4)); keys, L = [(f, c, Vector((CX, -CZ, YL + 1 + 5 * smooth(36.5, 38.6, T(f))))) for f in range(1, e + 1, 6)] + [(e, c, Vector((CX, -CZ, YL + 6)))], 46
     elif k == 'spill': keys, L = [(1, P(-40, -80, 30), Vector((CX, -(CZ + 50), YL + 2))), (e, P(-40, -80, 30), Vector((CX, -(CZ + 50), YL + 2)))], 46
     elif k == 'flood':
         def at(f): t = T(f); z = min(front(t), 120); return f, P(32, z + 26, 16 - 10 * smooth(47, 49.5, t)), P(0, z - 6, 2)

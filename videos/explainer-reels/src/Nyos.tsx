@@ -79,13 +79,13 @@ const build = (): World => {
   for (let i = 0; i < gp.count; i++) { gx[i] = gp.getX(i); gz[i] = gp.getZ(i) - 50; gy[i] = height(gx[i], gz[i]); }
   const gasM = new THREE.MeshStandardMaterial({color: '#6fe6cf', emissive: '#2fa892', emissiveIntensity: 0.35, transparent: true, opacity: 0.32, roughness: 0.6, depthWrite: false, side: THREE.DoubleSide});
   const gas = new THREE.Mesh(gg, gasM); gas.frustumCulled = false; scene.add(gas);
-  const MN = 2600, mr = rng(3), mote = new Float32Array(MN * 3), seed = Float32Array.from({length: MN * 3}, mr), motes = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(mote, 3)), new THREE.PointsMaterial({map: dot(), size: 1.4, color: '#9ff5e2', transparent: true, opacity: 0.4, depthWrite: false}));
+  const MN = 2600, mr = rng(3), mote = new Float32Array(MN * 3), seed = Float32Array.from({length: MN * 3}, mr), motes = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(mote, 3)), new THREE.PointsMaterial({map: dot(), size: 0.7, color: '#9ff5e2', transparent: true, opacity: 0.4, depthWrite: false}));
   motes.frustumCulled = false; scene.add(motes);
   const setGas = (t: number) => {
     for (let i = 0; i < gp.count; i++) { const d = gasDepth(gx[i], gz[i], t, gy[i]); gp.setXYZ(i, gx[i], gy[i] + d - 0.25, gz[i]); }
     gp.needsUpdate = true; gg.computeVertexNormals(); gas.visible = t > 38.8 && t < 68.2;
     for (let i = 0; i < MN; i++) { const x = (seed[i * 3] - 0.5) * 120, z = mix(C.z, 130, seed[i * 3 + 1]) + ((t * 3 + seed[i * 3 + 2] * 40) % 40) - 20, y = height(x, z), d = gasDepth(x, z, t, y); mote.set(d > 0.4 ? [x, y + d * seed[i * 3 + 2], z] : [0, -999, 0], i * 3); }
-    motes.geometry.attributes.position.needsUpdate = true;
+    motes.geometry.attributes.position.needsUpdate = true; motes.visible = t < 54.6 || t >= 64.1; // close shots: specks near the lens look like balls
   };
   // the fountain and its wave
   const sprayN = 1800, spray = new Float32Array(sprayN * 3), sr = Float32Array.from({length: sprayN * 3}, rng(8));
@@ -176,9 +176,9 @@ const build = (): World => {
     if (t < 6.8) return look(on(hx + 1.2, hz + 7 - k(3.3, 6.8), 1.3), on(hx, hz + 1.6, 0.8), 34, NIGHT);
     if (t < 10.8) return look(on(mix(40, 30, k(6.8, 10.8)), 130, 22), on(0, 72, 2), 42, NIGHT);
     if (t < 13.1) { const q = k(10.8, 13.1); return look(on(10, 120, 14), [0, mix(10, 70, q), mix(72, -120, q)], 46, NIGHT); }
-    if (t < 16.9) { const q = k(13.1, 16.9), a = mix(0.5, 0.15, q); return look([C.x + Math.sin(a) * 100, YL + 85, C.z + Math.cos(a) * 100], [C.x, YL, C.z], 40, {...NIGHT, key: 0.12}); }
+    if (t < 16.9) { const q = k(13.1, 16.9), a = mix(0.5, 0.15, q); return look([C.x + Math.sin(a) * 95, YL + 45, C.z + Math.cos(a) * 95], [C.x, YL, C.z - 10], 42, {...NIGHT, key: 0.3, env: 0.5}); }
     if (cutaway) { const q = k(16.9, 36.5); return look([CUT[0] + mix(-6, 0, q), CUT[1] - 6, CUT[2] + mix(118, 100, q) - 20 * k(32.4, 36)], [CUT[0], CUT[1] - 8, CUT[2]], 40, {fog: '#06090f', haze: 0.02, key: 0.25, env: 0.6}); }
-    if (t < 39.1) return look([C.x + 8, YL + 3, C.z + 80], [C.x, YL + 40 * k(36.5, 38.6), C.z], 46, NIGHT);
+    if (t < 39.1) return look([C.x + 8, YL + 4, C.z + 38], [C.x, YL + 1 + 5 * k(36.5, 38.6), C.z], 46, {...NIGHT, key: 0.2});
     if (t < 43.3) return look(on(-40, -80, 30), [C.x, YL + 2, C.z + 50], 46, NIGHT);
     if (t < 51.6) { const f = Math.min(FRONT(t), 120); return look(on(32, f + 26, 16 - 10 * k(47, 49.5)), on(0, f - 6, 2), 46, NIGHT); }
     if (t < 54.6) return look(on(-30, 110, 22), on(0, 72, 0), 42, NIGHT);
