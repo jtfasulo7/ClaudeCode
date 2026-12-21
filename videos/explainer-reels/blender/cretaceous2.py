@@ -10,7 +10,7 @@ T = -48                      # the Quetzalcoatlus faces him across the river, as
 Q0 = Vector((1.75, 5.9, 0))
 HEARD = .35                  # how far its head turns towards the roar
 WALK = (40, 129)             # it starts towards him, and stops at the roar (frames of the whole film)
-CLAMP = 172                  # the jaws shut on its neck
+CLAMP = 158                  # the jaws shut on its neck
 FPS = 24
 
 
@@ -138,15 +138,15 @@ def bite(S):
         shut = j
     B.rig.animation_data_clear(); X.rig.animation_data_clear(); S.shut = shut; grab = shut_jaw(at, shut); hz = at.root.z - (h(at.root.x, at.root.y) - .05)
     # after the bite: lift its head, swing round towards the trees (away from him) and run
-    TURN, LIFT, RUN = -65, 16, .15; t0 = CLAMP + 4; frames = range(t0, g(S, S.n) + 40); pos = {t0: Vector((0, 0, 0))}; head = {}
+    TURN, LIFT, RUN = -65, 16, .34; t0 = CLAMP + 3; frames = range(t0, g(S, S.n) + 40); pos = {t0: Vector((0, 0, 0))}; head = {}
     for f in frames:
-        d = TURN * smooth(t0, t0 + 30, f); head[f] = d; v = RUN * smooth(t0, t0 + 24, f); pos[f + 1] = pos[f] + (yaw(turn + d) @ Vector((0, -1, 0))) * v
+        d = TURN * smooth(t0, t0 + 16, f); head[f] = d; v = RUN * smooth(t0, t0 + 14, f); pos[f + 1] = pos[f] + (yaw(turn + d) @ Vector((0, -1, 0))) * v
     def body(f):
-        f = max(t0, f); r = grab.copy(); r.turn('Neck', at.ax, -LIFT * smooth(t0, t0 + 14, f)); r.spin(head[f]); r.root += pos[f]; r.root.z = h(r.root.x, r.root.y) - .05 + hz; return r
-    STRIDE = 14; keys = [t0 + STRIDE * i for i in range(40)]
+        f = max(t0, f); r = grab.copy(); r.turn('Neck', at.ax, -LIFT * smooth(t0, t0 + 8, f)); r.spin(head[f]); r.root += pos[f]; r.root.z = h(r.root.x, r.root.y) - .05 + hz; return r
+    STRIDE = 9; keys = [t0 + STRIDE * i for i in range(40)]
     def rex(f):
         gf = g(S, f)
-        if gf < CLAMP - 2: return X.stepped(back, at, smooth(CLAMP - 26, CLAMP - 2, gf), h)
+        if gf < CLAMP - 2: return X.stepped(back, at, smooth(CLAMP - 12, CLAMP - 2, gf), h, .7)  # a quick lunge out of the dark
         if gf < t0: return shut_jaw(at, shut * smooth(CLAMP - 2, CLAMP + 1, gf))  # snap
         i = (gf - t0) // STRIDE; k = (gf - t0 - i * STRIDE) / STRIDE; c = body(gf); A, Bh = body(keys[i]).heads(), body(keys[i + 1]).heads()
         for side, (k0, k1) in (('L', (0, .5)), ('R', (.5, 1))):  # one foot at a time, planted when not moving
