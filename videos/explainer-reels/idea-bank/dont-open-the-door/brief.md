@@ -18,3 +18,24 @@ The voice every time: pleading and scared, soft and intimate. It must sound like
 
 ## Rules carried over
 No NFL logos (made-up game, orange and navy, "Denver" in the commentary if wanted). No gore. Check the clip in motion before sending it to JT.
+
+## Narration (JT, 2026-12-20)
+Told in the SECOND PERSON: the viewer is the man. Examples from JT: "You hear a knock at the door. It's your wife's voice, but you thought she was asleep." "You crack open the door to see that your wife is asleep, exactly as you thought she was." "You go to your office to grab your gun." Narrator: Harrison (default). The wife's lines are a separate voice.
+
+## Look (JT, 2026-12-20)
+Simple 3D cartoon (rounded, low-detail, soft-lit, claymation-like), made in the code engine (src/door/).
+
+## Draft script v1 (not yet approved)
+It's late. The storm hasn't let up in hours, and the nearest neighbor is miles away. Your wife went to bed early. You stayed up for the game.
+Then you hear a knock at the front door.
+WIFE: "Honey? Are you in there? Please come let me in. I'm cold."
+It's your wife's voice. You'd know it anywhere. But you thought she was asleep.
+You get up without a sound and go down the hall to the bedroom. You crack open the door.
+She's there. Asleep, exactly as you thought she was. You can hear her breathing.
+So who's at the door?
+You go to your office. The gun is still clipped under the desk, right where you keep it.
+You walk back down the hall, slowly. The TV is still talking to nobody.
+You raise the gun at the door.
+WIFE: "Honey... please."
+Your finger finds the trigger.
+[cut to black: Follow for part 2]
