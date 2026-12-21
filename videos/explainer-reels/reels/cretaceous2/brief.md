@@ -23,3 +23,4 @@ Target about 2:10, under the 2.5 minute cap. Same narrator (Young Survivor, elev
 - Antibiotics treat bacteria only; say nothing that claims more.
 
 **Opening attack (JT, 2026-12-20):** the Quetzalcoatlus is NOT drinking when the T-Rex strikes. It carries on from Part 1's last shot: head up, looking at him, and it has started walking towards him. The T-Rex comes in from behind and to its right and bites the middle of the neck.
+- Bite pose that works (no contact at all, the neck straight across the open jaws): Quetzalcoatlus near its rest pose, neck (0, 0, 2, 2), head 8, turn towards him spread on the low neck (9, 9, 6, 3, 1). Bigger twists crumple the neck at the head. T-Rex comes from 60 degrees behind its facing, head rolled 60 degrees, jaws +12, the neck halfway between Neck2 and Neck3 sitting 3/4 of the way into the gape. Read it from the Quetzalcoatlus's front-left; side-on the rolled head is a lump.
