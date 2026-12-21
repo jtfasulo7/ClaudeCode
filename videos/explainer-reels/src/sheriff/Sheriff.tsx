@@ -1,0 +1,221 @@
+import React, {useLayoutEffect, useRef, useState} from 'react';
+import {continueRender, delayRender, useCurrentFrame, useVideoConfig} from 'remotion';
+import * as THREE from 'three';
+import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import {clamp, fbm, mix, rng, smooth, TAU} from '../engine/surfaces';
+import {crown, finish, flame, load, scanned, type Assets} from './look';
+
+/** Sheriff film, code engine. Metres, y up. The sphere hit at the origin; its trail runs off toward -z (east, to the city).
+ * Shots: 'aerial' (the pull-back reveal, clean film) and 'bodycam' (James walking up to the officers, found footage). */
+export type ShotId = 'aerial' | 'bodycam';
+
+const R = 95, DEPTH = 26; // crater radius and depth
+const trailX = (z: number) => 38 * Math.sin(z / 900) + 12 * Math.sin(z / 260);
+/** How far (x, z) is from the trail's middle line; Infinity before it starts at the crater. */
+const offTrail = (x: number, z: number) => (z > -R * 0.7 ? Infinity : Math.abs(x - trailX(z)));
+const height = (x: number, z: number) => {
+  let y = 70 * (fbm(x / 30000 + 0.5, z / 30000 + 0.5, 6, 5) - 0.5) * 2 + 14 * (fbm(x / 6000 + 0.3, z / 6000 + 0.7, 6, 4) - 0.5) * 2;
+  const r = Math.hypot(x, z);
+  y += 7 * Math.exp(-(((r - R) / 22) ** 2)); // thrown-up rim
+  if (r < R) y -= DEPTH * (1 - (r / R) ** 2) ** 1.2;
+  const d = offTrail(x, z);
+  if (d < 40) y -= 5.5 * smooth(36, 12, d) * smooth(-R * 0.7, -R * 1.4, z); // the trench it ploughed
+  return y;
+};
+/** 0..1: how scorched the ground is. */
+const burn = (x: number, z: number) => Math.max(smooth(R * 1.5, R * 0.8, Math.hypot(x, z)), smooth(34, 14, offTrail(x, z)) * 0.95);
+
+type Built = {scene: THREE.Scene; cam: THREE.PerspectiveCamera; tick: (t: number) => void; look: Partial<Record<keyof typeof finish.uniforms, any>>; bloom: [number, number, number]; exposure: number};
+
+const terrain = (A: Assets, half: number, cx: number, cz: number, n: number) => {
+  const g = new THREE.PlaneGeometry(half * 2, half * 2, n, n).rotateX(-Math.PI / 2), p = g.attributes.position, uv = g.attributes.uv;
+  const b = new Float32Array(p.count), heat = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) + cx, z = p.getZ(i) + cz; p.setXYZ(i, x, height(x, z), z); uv.setXY(i, x, z);
+    b[i] = burn(x, z); const r = Math.hypot(x, z);
+    heat[i] = smooth(R * 0.55, 0, r) * 1.0 + smooth(R * 0.75, R * 0.5, r) * 0.25 * fbm(x / 400 + 0.5, z / 400 + 0.5, 8, 3) + smooth(R * 2.3, R * 1.1, r) * 0.32 * smooth(0.55, 0.75, fbm(x / 900 + 0.2, z / 900 + 0.6, 12, 4)) + (offTrail(x, z) < 10 ? 0.12 * smooth(-R * 6, -R, z) * fbm(x / 300, z / 300 + 0.5, 9, 3) : 0);
+  }
+  g.computeVertexNormals(); g.setAttribute('burn', new THREE.BufferAttribute(b, 1)); g.setAttribute('heat', new THREE.BufferAttribute(heat, 1)); g.setAttribute('uv1', g.attributes.uv);
+  const m = scanned(A.ground, 3.2), bm = scanned(A.burnt, 4.5);
+  m.onBeforeCompile = (s) => {
+    s.uniforms.map2 = {value: bm.map}; s.uniforms.n2 = {value: bm.normalMap};
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float burn;attribute float heat;varying float vB;varying float vH;varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=burn;vH=heat;vW=(modelMatrix*vec4(position,1.)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D map2;uniform sampler2D n2;varying float vB;varying float vH;varying vec3 vW;')
+      .replace('#include <map_fragment>', `float far=smoothstep(60.,500.,distance(vW,cameraPosition));vec2 tu=vMapUv*mix(1.,.09,far);vec4 g1=texture2D(map,tu);vec4 g2=texture2D(map2,tu*.71);float macro=.75+.5*texture2D(map,vW.xz*.0021).g;diffuseColor*=mix(g1*macro,g2*vec4(.55,.5,.48,1.),vB);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nfloat cr=clamp(vH,0.,1.);vec2 w2=vW.xz;float n1=texture2D(map2,w2*.013).r,n2=texture2D(map2,w2*.031+.3).g;float crack=smoothstep(.06,0.,abs(n1-.5))*.8+smoothstep(.04,0.,abs(n2-.5))*.5;diffuseColor.rgb*=1.-.6*cr;totalEmissiveRadiance+=vec3(.35,.7,1.)*(crack*cr*4.+pow(cr,14.)*4.)+vec3(1.,.35,.08)*crack*smoothstep(.0,.4,cr)*(1.-cr)*1.2;`);
+  };
+  const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; return mesh;
+};
+
+/** Trees on a jittered grid inside [x0,x1]x[z0,z1], skipping the crater and trail; near ones get real twig cards, far ones a cone. */
+const forest = (A: Assets, box: [number, number, number, number], step: number, near: (x: number, z: number) => boolean, seed: number, detail = 0.7, keep = (x: number, z: number) => true, size = 1) => {
+  const r = rng(seed), spots: [number, number, number, number, number][] = [];
+  for (let x = box[0]; x < box[1]; x += step) for (let z = box[2]; z < box[3]; z += step) {
+    const px = x + (r() - 0.5) * step * 0.9, pz = z + (r() - 0.5) * step * 0.9;
+    if (Math.hypot(px, pz) < R * 1.25 + r() * 25 || offTrail(px, pz) < 30 + r() * 10 || !keep(px, pz)) continue;
+    spots.push([px, pz, (18 + r() * 16) * size, r() * TAU, r()]);
+  }
+  const g = new THREE.Group(), nearS = spots.filter((s) => near(s[0], s[1])), farS = spots.filter((s) => !near(s[0], s[1])); g.userData.spots = spots;
+  const twigM = new THREE.MeshStandardMaterial({map: A.twig, normalMap: A.twigN, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85, color: '#8f9e86'});
+  const barkM = scanned(A.bark, 1.6, {color: '#a08f80'});
+  const crowns = [crown(1, detail, detail * 2), crown(2, detail, detail * 2), crown(3, detail, detail * 2)], coreM = (() => { const t = A.twig.clone(); t.repeat.set(7, 14); t.needsUpdate = true; return new THREE.MeshStandardMaterial({map: t, alphaTest: 0.4, side: THREE.DoubleSide, color: '#5d6b58', roughness: 0.9}); })() /* the crown shell is itself twigs, so it reads as needles */, trunk = new THREE.CylinderGeometry(0.004, 0.014, 1, 9, 1).translate(0, 0.5, 0);
+  trunk.attributes.uv.array.forEach((_, i, a) => { (a as Float32Array)[i] *= i % 2 ? 4 : 0.35; }); // bark tiles up the trunk
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  crowns.forEach((cg, k) => {
+    const mine = nearS.filter((_, i) => i % 3 === k); if (!mine.length) return;
+    const cm = new THREE.InstancedMesh(cg.cards, twigM, mine.length), tm = new THREE.InstancedMesh(trunk, barkM, mine.length), km = new THREE.InstancedMesh(cg.core, coreM, mine.length);
+    mine.forEach(([x, z, h, a, w], i) => { const y = height(x, z) - 0.3, k = h / 26, wd = k * (0.85 + w * 0.3); q.setFromEuler(e.set((w - 0.5) * 0.04, a, (w - 0.5) * 0.04)); m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(wd, k, wd)); cm.setMatrixAt(i, m4); km.setMatrixAt(i, m4); m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(h * 0.9, h, h * 0.9)); tm.setMatrixAt(i, m4); });
+    cm.castShadow = tm.castShadow = km.castShadow = cm.receiveShadow = tm.receiveShadow = km.receiveShadow = true; g.add(cm, tm, km);
+  });
+  if (farS.length) {
+    const cone = new THREE.ConeGeometry(0.2, 1, 7, 4).translate(0, 0.55, 0), pc = cone.attributes.position;
+    for (let i = 0; i < pc.count; i++) { const y = pc.getY(i); pc.setX(i, pc.getX(i) * (1 + 0.25 * Math.sin(y * 40))); pc.setZ(i, pc.getZ(i) * (1 + 0.25 * Math.sin(y * 40))); }
+    cone.computeVertexNormals();
+    const fm = new THREE.InstancedMesh(cone, new THREE.MeshStandardMaterial({color: '#2c3a2c', roughness: 0.95}), farS.length);
+    farS.forEach(([x, z, h, a], i) => { m4.compose(new THREE.Vector3(x, height(x, z) - 0.5, z), q.setFromEuler(e.set(0, a, 0)), new THREE.Vector3(h * 1.05, h, h * 1.05)); fm.setMatrixAt(i, m4); });
+    g.add(fm);
+  }
+  return g;
+};
+
+/** Curved pieces of the black shell. Outside matte volcanic glass; the inside, bent outward, still glowing blue. */
+const shards = (n: number, area: (r: () => number) => [number, number], seed: number, big = 1) => {
+  const r = rng(seed), g = new THREE.Group();
+  const outM = new THREE.MeshPhysicalMaterial({color: '#07080a', roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.4, side: THREE.FrontSide});
+  const inM = new THREE.MeshStandardMaterial({color: '#000000', emissive: '#4fa8ff', emissiveIntensity: 5, side: THREE.BackSide});
+  for (let i = 0; i < n; i++) {
+    const s = (1.2 + r() * 3.2) * big, geo = new THREE.SphereGeometry(7.5, 10, 8, 0, 0.25 + r() * 0.35, 0, 0.25 + r() * 0.3), [x, z] = area(r);
+    const p = geo.attributes.position; for (let j = 0; j < p.count; j++) p.setXYZ(j, p.getX(j) + (r() - 0.5) * 0.25, p.getY(j) + (r() - 0.5) * 0.25, p.getZ(j));
+    geo.computeVertexNormals(); geo.center();
+    const o = new THREE.Group(); o.add(new THREE.Mesh(geo, outM), new THREE.Mesh(geo, inM)); o.children.forEach((c) => (c.castShadow = true));
+    o.scale.setScalar(s / 4); o.position.set(x, height(x, z) + 0.15 * s, z); o.rotation.set(r() * TAU, r() * TAU, r() * TAU); g.add(o);
+  }
+  return g;
+};
+
+/** A burning tree: flame cards up the trunk and into the crown, with a smoke column. Returns the tick. */
+const fires = (spots: [number, number, number][], seed: number, big = 1) => {
+  const g = new THREE.Group(), mats: THREE.ShaderMaterial[] = [], r = rng(seed), smoke: THREE.Sprite[] = [];
+  const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!, gr = x.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+  for (const [x, z, h] of spots) {
+    const y0 = height(x, z), k = 3 + Math.round(r() * 4);
+    for (let i = 0; i < k; i++) {
+      const m = flame(r() * 100); m.uniforms.power.value = 0.7 + r() * 0.6; mats.push(m);
+      const w = (1.6 + r() * 2.6) * big, fh = w * (1.6 + r()), card = new THREE.Mesh(new THREE.PlaneGeometry(w, fh).translate(0, fh / 2, 0), m);
+      card.position.set(x + (r() - 0.5) * 1.6, y0 + (i / k) * h * 0.85, z + (r() - 0.5) * 1.6); card.rotation.y = r() * TAU; card.renderOrder = 2; g.add(card);
+      const c2 = card.clone(); c2.rotation.y += Math.PI / 2; g.add(c2);
+    }
+    for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: soft, color: '#5a3c2e', transparent: true, opacity: 0.22, depthWrite: false})); s.position.set(x + (r() - 0.5) * 4, y0 + h * 0.8 + i * 7, z + (r() - 0.5) * 4); s.scale.setScalar((10 + i * 5) * big); s.userData.v = r(); smoke.push(s); g.add(s); }
+  }
+  return {g, tick: (t: number) => { mats.forEach((m) => (m.uniforms.time.value = t)); smoke.forEach((s) => { s.material.rotation = t * 0.05 + s.userData.v * 6; }); }};
+};
+
+/** An officer: a posed man in a dark navy uniform, with a duty belt and a lit flashlight in the right hand if `torch`. */
+const officer = (A: Assets, pose: keyof Assets['people'], at: [number, number], face: number, torch: boolean) => {
+  const o = A.people[pose].clone(true);
+  o.traverse((c: any) => { if (c.isMesh) { const m = c.material.clone(); m.color = new THREE.Color('#3a4150'); m.roughness = 0.85; m.metalness = 0; c.material = m; c.castShadow = c.receiveShadow = true; } });
+  const g = new THREE.Group(); g.add(o);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 8, 24), new THREE.MeshStandardMaterial({color: '#0b0b0c', roughness: 0.5})); belt.rotation.x = Math.PI / 2; belt.scale.set(1, 0.78, 1); belt.position.y = 1.0; g.add(belt);
+  if (torch) {
+    const hand = new THREE.Vector3(-0.1, 1.3, 0.42), body = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.22, 12).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({color: '#111', metalness: 0.8, roughness: 0.4}));
+    body.position.copy(hand); g.add(body);
+    const sp = new THREE.SpotLight('#e8f0ff', 160, 70, 0.32, 0.55, 1.6); sp.position.copy(hand).add(new THREE.Vector3(0, 0, 0.12)); sp.target.position.copy(hand).add(new THREE.Vector3(0.3, -0.9, 6)); sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -0.0004; g.add(sp, sp.target);
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(2.2, 14, 32, 1, true).translate(0, -7, 0).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: {}, vertexShader: 'varying vec3 p;varying vec3 n;varying vec3 v;void main(){p=position;n=normalize(normalMatrix*normal);vec4 w=modelViewMatrix*vec4(position,1.);v=normalize(-w.xyz);gl_Position=projectionMatrix*w;}', fragmentShader: 'varying vec3 p;varying vec3 n;varying vec3 v;void main(){float along=clamp(p.z/14.,0.,1.);float edge=pow(abs(dot(n,v)),1.5);gl_FragColor=vec4(vec3(.55,.62,.75)*(1.-along)*(1.-along)*edge*.16,1.);}'}));
+    beam.position.copy(hand).add(new THREE.Vector3(0, 0, 0.12)); beam.lookAt(sp.target.position.clone()); g.add(beam);
+    const bulb = new THREE.Mesh(new THREE.CircleGeometry(0.02, 12), new THREE.MeshBasicMaterial({color: new THREE.Color('#ffffff').multiplyScalar(20)})); bulb.position.copy(hand).add(new THREE.Vector3(0, 0, 0.112)); g.add(bulb);
+  }
+  g.position.set(at[0], height(at[0], at[1]), at[1]); g.rotation.y = face; return g;
+};
+
+const world = (A: Assets, shot: ShotId): Built => {
+  const scene = new THREE.Scene(); scene.environment = A.sky; scene.add(sky()); scene.environmentIntensity = 0.35; scene.environmentRotation.set(0, 2.2, 0);
+  const moon = new THREE.DirectionalLight('#9db4ff', 0.55); moon.position.set(-600, 900, 400); scene.add(moon, moon.target);
+  const r = rng(7);
+  // the sphere's heart: a hot core at the bottom of the crater lighting everything blue
+  const core = new THREE.PointLight('#5fb0ff', 0, 0, 2); core.position.set(0, height(0, 0) + 6, 0); scene.add(core);
+  if (shot === 'aerial') {
+    scene.fog = new THREE.FogExp2('#141a26', 0.00016);
+    scene.add(terrain(A, 6000, 0, -5000, 1100));
+    const crater = terrain(A, 330, 0, -60, 520); crater.position.y = 0.4; (crater.material as THREE.Material).polygonOffset = true; (crater.material as THREE.Material).polygonOffsetFactor = -2; scene.add(crater); // fine mesh over the crater so its bowl and cracks hold up
+    const camAt = new THREE.Vector3(30, 560, 860);
+    scene.add(forest(A, [-2600, 2600, -9000, 900], 9.5, (x, z) => Math.hypot(x - camAt.x, z - camAt.z) < 1100, 3, 1.6));
+    scene.add(shards(60, (q) => { const a = q() * TAU, d = R * (0.3 + q() * 1.9); return [Math.cos(a) * d, Math.sin(a) * d]; }, 11, 3.5));
+    // trees burning around the rim and down the trail
+    const spots: [number, number, number][] = [];
+    for (let c = 0; c < 6; c++) { const a0 = r() * TAU, d0 = R * (1.3 + r() * 0.9), n = 2 + Math.floor(r() * 4); for (let i = 0; i < n; i++) { const a = a0 + (r() - 0.5) * 0.25, d = d0 + (r() - 0.5) * 30; spots.push([Math.cos(a) * d, Math.sin(a) * d, 22 + r() * 10]); } } // burning in patches where shell pieces landed, not a ring
+    for (let i = 0; i < 14; i++) { const z = -R * 1.3 - r() * 1400, side = r() < 0.5 ? -1 : 1; spots.push([trailX(z) + side * (32 + r() * 12), z, 20 + r() * 10]); }
+    const F = fires(spots, 5, 1.8); scene.add(F.g);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, l = new THREE.PointLight('#ff7a2a', 9000, 900, 2); l.position.set(Math.cos(a) * R * 1.4, height(Math.cos(a) * R * 1.4, Math.sin(a) * R * 1.4) + 30, Math.sin(a) * R * 1.4); scene.add(l); }
+    core.intensity = 2.5e4; core.decay = 2;
+    // the city it's heading for: a warm dome of light on the horizon, at the end of the trail
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float k=exp(-pow(p.y*2.6,2.))*exp(-pow(p.x*1.6,2.));gl_FragColor=vec4(vec3(1.,.55,.22)*k*.55,1.);}'}));
+    glow.position.set(trailX(-10800) + 300, -200, -10800); glow.scale.set(2600, 900, 1200); scene.add(glow);
+    const cam = new THREE.PerspectiveCamera(46, 9 / 16, 1, 40000); cam.position.copy(camAt); cam.lookAt(0, -40, -1300);
+    return {scene, cam, tick: F.tick, look: {barrel: 0, split: 0.0008, sat: 0.85, vig: 0.6, grain: 0.03, tint: new THREE.Vector3(0.96, 1, 1.06)}, bloom: [0.55, 0.7, 0.85], exposure: 1.25};
+  }
+  // bodycam: on the crater's west rim, walking east toward three officers among burning trees
+  scene.fog = new THREE.FogExp2('#141016', 0.012);
+  const E: [number, number] = [-R * 1.72, 18]; // where the officers stand: in the trees, the crater's glow beyond them
+  scene.add(terrain(A, 260, E[0], E[1], 360));
+  const woods = forest(A, [E[0] - 220, E[0] + 140, E[1] - 200, E[1] + 200], 5.2, () => true, 9, 0.42, (x, z) => Math.hypot(x - E[0] - 1, z - E[1]) > 11 && !(x < E[0] && Math.abs(z - E[1] - 1) < 6 && x > E[0] - 40)); scene.add(woods);
+  scene.add(shards(18, (q) => [E[0] + 4.5 + q() * 22, E[1] - 9 + q() * 18], 4, 0.9));
+  const spots: [number, number, number][] = (woods.userData.spots as number[][]).filter(([x, z]) => { const d = Math.hypot(x - E[0], z - E[1]); return d > 10 && d < 55 && x > E[0] + 4 && Math.abs(z - E[1]) < (x - E[0] + 6) * 0.55; }).filter((_, i) => i % 3 === 0).slice(0, 9).map(([x, z, h]) => [x, z, h]);
+  const F = fires(spots, 2); scene.add(F.g); scene.userData.fires = JSON.stringify(spots.slice(0, 4).map((s) => s.map(Math.round))) + " E " + E;
+  for (const [x, z] of spots) { const l = new THREE.PointLight('#ff7a30', 260, 45, 2); l.position.set(x, height(x, z) + 5, z); scene.add(l); }
+  core.intensity = 2.5e4; core.position.set(E[0] + 120, height(E[0] + 110, E[1]) + 8, E[1]);
+  const lb = [new THREE.PointLight('#ff2030', 70, 40, 2), new THREE.PointLight('#2050ff', 70, 40, 2)]; lb[0].position.set(E[0] - 9, height(E[0] - 9, E[1] + 9) + 1.8, E[1] + 9); lb[1].position.set(E[0] - 9.6, height(E[0] - 9.6, E[1] + 8) + 1.8, E[1] + 8); scene.add(...lb); // a cruiser's light bar, just off frame
+  scene.add(officer(A, 'torch', [E[0] + 2.5, E[1] - 1.4], Math.PI / 2 + 0.25, true), officer(A, 'turned', [E[0] + 0.4, E[1] + 2.2], -Math.PI / 2 - 0.4, false), officer(A, 'hips', [E[0] + 4.8, E[1] + 3.6], Math.PI / 2 - 0.2, true));
+    // forest floor: ferns, fallen trunks, stumps and rocks, kept off the path he walks and the spot the officers stand
+  const rr = rng(21), litter = (src: THREE.Object3D, n: number, s0: number, s1: number, ok: (x: number, z: number) => boolean) => { for (let i = 0; i < n; i++) { const x = E[0] - 14 + rr() * 50, z = E[1] - 22 + rr() * 44; if (!ok(x, z)) continue; const o = src.clone(true); o.traverse((c: any) => { if (c.isMesh) c.castShadow = c.receiveShadow = true; }); o.scale.setScalar(s0 + rr() * (s1 - s0)); o.position.set(x, height(x, z) - 0.05, z); o.rotation.y = rr() * TAU; scene.add(o); } };
+  const clear = (x: number, z: number) => Math.hypot(x - E[0] - 2.5, z - E[1] - 1) > 4.2 && !(x < E[0] + 2 && Math.abs(z - E[1] - 1) < 0.7);
+  litter(A.fern, 1400, 1.0, 2.2, clear); litter(A.stump, 14, 0.8, 1.4, clear); litter(A.log, 16, 2.4, 3.2, clear);
+  scene.add(forest(A, [E[0] - 30, E[0] + 60, E[1] - 40, E[1] + 40], 4.5, () => true, 31, 0.4, (x, z) => clear(x, z) && Math.hypot(x - E[0] - 2, z - E[1] - 1) > 9, 0.12)); // young spruce under the old ones litter(A.boulder, 18, 0.25, 0.8, clear);
+  const camP = new THREE.Vector3(E[0] - 6.5, height(E[0] - 6.5, E[1] + 1) + 1.32, E[1] + 1), cam = new THREE.PerspectiveCamera(78, 9 / 16, 0.1, 2000); cam.position.copy(camP); cam.lookAt(E[0] + 8, camP.y - 0.15, E[1] - 0.5); cam.rotateZ(0.035);
+  return {scene, cam, tick: F.tick, look: {barrel: 0.24, split: 0.0022, sat: 0.62, vig: 0.75, grain: 0.07, lift: new THREE.Vector3(0.03, 0.033, 0.036), tint: new THREE.Vector3(0.95, 1, 1.05)}, bloom: [0.45, 0.5, 0.9], exposure: 0.9};
+};
+
+/** Contact shadows that skip see-through things (smoke, flames, beams), or they come out as black boxes. */
+class AO extends GTAOPass {
+  overrideVisibility() {
+    const s = this as any;
+    s.scene.traverse((o: any) => { s._visibilityCache.set(o, o.visible); const m = o.material; if (o.isSprite || o.isPoints || (m && (m.transparent || m.isShaderMaterial))) o.visible = false; });
+  }
+}
+
+/** Night sky: deep blue overhead, stars, a faint warm band low in the east where the city is. */
+const sky = () => new THREE.Mesh(new THREE.SphereGeometry(30000, 64, 32), new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `varying vec3 p;float h(vec3 q){return fract(sin(dot(q,vec3(127.1,311.7,74.7)))*43758.5453);}
+  void main(){float y=p.y;vec3 c=mix(vec3(.025,.035,.06),vec3(.006,.01,.024),smoothstep(0.,.5,y));
+    vec3 g=floor(p*900.);float st=step(.9975,h(g))*smoothstep(.05,.3,y)*(.4+.6*h(g+1.));c+=vec3(.8,.85,1.)*st*.9;
+    float east=pow(max(0.,-p.z),40.);c+=vec3(.55,.26,.1)*east*exp(-pow(y*14.,2.))*.25;
+    gl_FragColor=vec4(c,1.);}`}));
+
+const boot = (A: Assets, shot: ShotId, w: number, h: number, debug = false) => {
+  const r = new THREE.WebGLRenderer({antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
+  r.setPixelRatio(1); r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping;
+  const B = world(A, shot); if (debug) { B.scene.environmentIntensity = 4; B.scene.add(new THREE.AmbientLight('#fff', 2)); console.log('fires', B.scene.userData.fires); } B.cam.aspect = w / h; B.cam.updateProjectionMatrix(); r.toneMappingExposure = B.exposure;
+  const fx = new EffectComposer(r, new THREE.WebGLRenderTarget(w, h, {type: THREE.HalfFloatType, samples: 4}));
+  const ao = new AO(B.scene, B.cam, w, h); ao.updateGtaoMaterial({radius: shot === 'aerial' ? 18 : 1.2, distanceExponent: 1.5, thickness: shot === 'aerial' ? 20 : 1.5, scale: 1.2, samples: 16});
+  const fin = new ShaderPass(finish); Object.entries(B.look).forEach(([k, v]) => (fin.uniforms[k].value = v)); fin.uniforms.aspect.value = w / h;
+  fx.addPass(new RenderPass(B.scene, B.cam)); fx.addPass(ao); fx.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), ...B.bloom)); fx.addPass(new OutputPass()); fx.addPass(fin);
+  return {canvas: r.domElement, draw: (t: number) => { B.tick(t); fin.uniforms.time.value = t; fx.render(); }};
+};
+
+export const SheriffTest: React.FC<{shot: ShotId; debug?: boolean}> = ({shot, debug}) => {
+  const frame = useCurrentFrame(), {fps, width, height: h} = useVideoConfig(), ref = useRef<HTMLCanvasElement>(null), gl = useRef<ReturnType<typeof boot> | null>(null);
+  const [A, setA] = useState<Assets | null>(null), [handle] = useState(() => delayRender('sheriff assets', {timeoutInMilliseconds: 200000}));
+  useLayoutEffect(() => { load().then((a) => { setA(a); }).catch((e) => { console.error(e); throw e; }); }, []);
+  useLayoutEffect(() => {
+    if (!A) return;
+    gl.current ??= boot(A, shot, width, h, debug);
+    gl.current.draw(frame / fps + 2); ref.current!.getContext('2d')!.drawImage(gl.current.canvas, 0, 0);
+    continueRender(handle);
+  }, [A, frame]);
+  return <canvas ref={ref} width={width} height={h} style={{width, height: h, display: 'block'}} />;
+};
