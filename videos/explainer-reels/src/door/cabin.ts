@@ -11,7 +11,23 @@ const P = {
 };
 
 /** Where things are, so later shots line up with the outside. Front of the cabin faces +z. */
-export const CABIN = {w: 7, d: 5.2, h: 2.7, window: [-1.6, 1.45, 2.6] as V3, door: [1.5, 0, 2.6] as V3};
+export const CABIN = {w: 7, d: 5.2, h: 2.7, window: [-1.6, 1.45, 2.6] as V3, door: [-3.5, 0, 0.9] as V3};
+
+/** Front door on the LEFT side wall (matches the inside), with a step, a small roof, a porch lamp and the woodpile. Built facing +z, turned onto the wall. */
+const porch = () => {
+  const b = new Build(2), z = 0.02;
+  b.box(P.frame, 1.2, 2.25, 0.16, [0, 1.12, z]); b.box(P.door, 0.98, 2.1, 0.12, [0, 1.07, z + 0.05]);
+  for (const k of [-0.24, 0.24]) b.box(paint('#4a271c'), 0.36, 0.8, 0.04, [k, 1.45, z + 0.12]);
+  b.add(P.knob, new THREE.SphereGeometry(0.06, 16, 12), [0.35, 1.02, z + 0.15]);
+  b.box(P.log, 2.4, 0.2, 1.5, [0, 0.1, z + 0.75], [0, 0, 0], 0.05); b.box(P.snow, 2.3, 0.1, 1.3, [0, 0.24, z + 0.8], [0, 0, 0], 0.05);
+  b.box(P.roof, 2.6, 0.12, 1.7, [0, 2.6, z + 0.8], [0.28, 0, 0], 0.04); b.box(P.snow, 2.5, 0.16, 1.6, [0, 2.71, z + 0.82], [0.28, 0, 0], 0.08);
+  for (const k of [-1.15, 1.15]) b.cyl(P.log, 0.07, 2.5, [k, 1.25, z + 1.5], 'y', 10);
+  b.box(P.knob, 0.16, 0.24, 0.16, [-0.8, 2.0, z + 0.12], [0, 0, 0], 0.03); b.add(paint('#fff2c8', 0.5, '#ffd27a', 4), new THREE.SphereGeometry(0.07, 16, 12), [-0.8, 1.95, z + 0.2]);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4 - i; j++) b.cyl(P.log, 0.13, 0.9, [1.0 + j * 0.27 + i * 0.135, 0.36 + i * 0.23, z + 0.5], 'z', 12); // woodpile beside the door
+  b.box(P.snow, 1.1, 0.12, 0.95, [1.4, 1.27, z + 0.5], [0, 0, 0], 0.06);
+  const g = b.done(), bulb = new THREE.PointLight('#ffcf80', 5, 7, 1.6); bulb.position.set(-0.8, 1.9, z + 0.5); bulb.castShadow = true; bulb.shadow.mapSize.set(512, 512); g.add(bulb);
+  return g;
+};
 
 const cabin = () => {
   const b = new Build(2), {w, d, h} = CABIN, R = 0.17, rows = Math.round(h / (R * 2));
@@ -44,16 +60,11 @@ const cabin = () => {
     b.box(P.snow, 1.58, 0.14, 0.34, [x, y - 0.45, z + 0.12], [0, 0, 0], 0.07); // snow on the sill
   };
   win(CABIN.window[0], true);
-  const [dx] = CABIN.door; // front door, with a step and a small roofed porch
-  b.box(P.frame, 1.2, 2.25, 0.16, [dx, 1.12, z + 0.02]); b.box(P.door, 0.98, 2.1, 0.12, [dx, 1.07, z + 0.07]);
-  for (const k of [-0.24, 0.24]) b.box(paint('#4a271c'), 0.36, 0.8, 0.04, [dx + k, 1.45, z + 0.14]);
-  b.add(P.knob, new THREE.SphereGeometry(0.06, 16, 12), [dx + 0.35, 1.02, z + 0.17]);
-  b.box(P.log, 1.8, 0.2, 1.1, [dx, 0.1, z + 0.55], [0, 0, 0], 0.05); b.box(P.snow, 1.7, 0.1, 0.9, [dx - 0.1, 0.24, z + 0.62], [0, 0, 0], 0.05);
-  b.box(P.roof, 2.0, 0.12, 1.3, [dx, 2.55, z + 0.6], [0.28, 0, 0], 0.04); b.box(P.snow, 1.9, 0.16, 1.2, [dx, 2.66, z + 0.62], [0.28, 0, 0], 0.08);
-  for (const k of [-0.85, 0.85]) b.cyl(P.log, 0.07, 2.4, [dx + k, 1.2, z + 1.1], 'y', 10);
-  const r = rng(11); // drifts piled against the walls
-  for (let i = 0; i < 26; i++) { const a = r() * TAU, side = i % 4, x = side < 2 ? (r() - 0.5) * w : (side === 2 ? -1 : 1) * w / 2, zz = side < 2 ? (side ? 1 : -1) * d / 2 : (r() - 0.5) * d; if (Math.abs(x - dx) < 1 && zz > 0) continue; b.add(P.snow, new THREE.SphereGeometry(1, 18, 12), [x, 0, zz], [0, a, 0], [0.7 + r() * 0.6, 0.35 + r() * 0.3, 0.6 + r() * 0.4]); }
-  return b.done();
+  const r = rng(11);
+ // drifts piled against the walls
+  for (let i = 0; i < 26; i++) { const a = r() * TAU, side = i % 4, x = side < 2 ? (r() - 0.5) * w : (side === 2 ? -1 : 1) * w / 2, zz = side < 2 ? (side ? 1 : -1) * d / 2 : (r() - 0.5) * d; if (x < 0 && side === 2 && Math.abs(zz - CABIN.door[2]) < 2.6) continue; b.add(P.snow, new THREE.SphereGeometry(1, 18, 12), [x, 0, zz], [0, a, 0], [0.7 + r() * 0.6, 0.35 + r() * 0.3, 0.6 + r() * 0.4]); }
+  const g = b.done(), p = porch(); p.position.set(-w / 2 - R, 0, CABIN.door[2]); p.rotation.y = -Math.PI / 2; g.add(p);
+  return g;
 };
 
 /** Chunky three-tier pines with snow on each tier. */

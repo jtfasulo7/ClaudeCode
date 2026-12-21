@@ -11,7 +11,7 @@ registerRoot(() => (
   <>
     <Composition id="Mold" component={Mold} {...size} durationInFrames={frames(words, 1.3)} />
     <Composition id="Water" component={Water} {...size} durationInFrames={frames(water, 1.3)} defaultProps={{blur: 1, layer: 'all' as const}} />
-    <Composition id="Door" component={Door} {...size} durationInFrames={FPS * 8} defaultProps={{blur: 1}} />
+    <Composition id="Door" component={Door} {...size} durationInFrames={Math.ceil(52.05 * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Captions" component={Captions} {...size} durationInFrames={1} calculateMetadata={loadWords} defaultProps={{reel: 'chernobyl', accent: '#ffb020', words: []}} />
   </>
 ));
