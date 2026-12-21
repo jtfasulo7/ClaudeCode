@@ -9,7 +9,7 @@ export const IN: V3 = [0, 0, -400];
 export const H = {doorZ: 0.9, hallX: 2.6, bedDoorZ: -5.2, officeDoorZ: -8.4, couch: [-0.3, 1.25] as [number, number], tv: [-0.3, -2.5] as [number, number]};
 const T = 0.12, HT = 2.6;
 
-const M = {
+export const M = {
   plank: paint('#6b4630'), plank2: paint('#5a3a28'), floor: paint('#4a3122'), rug: paint('#7d2f2a'), ceil: paint('#3b2a20'),
   couch: paint('#4f5e4a'), cushion: paint('#5d6d56'), wood: paint('#7a5236'), dark: paint('#151515', 0.5), steel: paint('#2a2a2c', 0.35),
   door: paint('#5a2f22'), knob: paint('#d9b25a', 0.35), frame: paint('#3e281c'), bed: paint('#3b2b22'), sheet: paint('#c9cfd8'), quilt: paint('#5b6f93'),
@@ -62,18 +62,20 @@ const cap = (r: number, len: number, m: THREE.Material, y: number, s: V3 = [1, 1
 const ball = (r: number, m: THREE.Material, at: V3, s: V3 = [1, 1, 1]) => { const k = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), m); k.position.set(...at); k.scale.set(...s); k.castShadow = true; k.receiveShadow = true; return k; };
 const grp = (at: V3 = [0, 0, 0], ...kids: THREE.Object3D[]) => { const g = new THREE.Group(); g.position.set(...at); g.add(...kids); return g; };
 
-export const man = () => {
+export const man = (o: {shirt?: THREE.Material; hair?: THREE.Material; woman?: boolean} = {}) => {
+  const shirt = o.shirt ?? M.shirt, hair = o.hair ?? M.hair;
   const root = new THREE.Group(), pelvis = grp([0, 0.92, 0]), torso = grp();
-  torso.add(cap(0.21, 0.36, M.shirt, 0.36, [1.15, 1, 0.82]), ball(0.2, M.jeans, [0, 0.05, 0], [1.1, 0.6, 0.85]));
-  for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.5, 0.012), M.black); s.position.set(-0.17 + i * 0.11, 0.36, 0.17); torso.add(s); } // flannel stripes
+  torso.add(cap(0.21, 0.36, shirt, 0.36, o.woman ? [1.0, 1, 0.8] : [1.15, 1, 0.82]), ball(0.2, M.jeans, [0, 0.05, 0], [1.1, 0.6, 0.85]));
+  if (!o.woman) for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.5, 0.012), M.black); s.position.set(-0.17 + i * 0.11, 0.36, 0.17); torso.add(s); } // flannel stripes
   const head = grp([0, 0.66, 0]), face = grp([0, 0.17, 0]);
-  face.add(ball(0.19, M.skin, [0, 0, 0], [1, 1.08, 1]), ball(0.198, M.hair, [0, 0.06, -0.03], [1.02, 0.92, 1]), ball(0.035, M.skin, [0, -0.03, 0.19]));
-  for (const s of [-1, 1]) { face.add(ball(0.04, M.skin, [s * 0.19, -0.01, 0])); face.add(ball(0.046, M.white, [s * 0.072, 0.02, 0.158])); face.add(ball(0.026, M.black, [s * 0.072, 0.02, 0.195])); const brow = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.016, 0.02), M.hair); brow.position.set(s * 0.072, 0.085, 0.175); brow.rotation.z = s * -0.18; face.add(brow); }
-  face.add(ball(0.13, M.hair, [0, -0.1, 0.07], [1.05, 0.65, 0.9])); // beard
+  face.add(ball(0.19, M.skin, [0, 0, 0], [1, 1.08, 1]), ball(0.198, hair, [0, 0.06, -0.03], [1.02, 0.92, 1]), ball(0.035, M.skin, [0, -0.03, 0.19]));
+  for (const s of [-1, 1]) { face.add(ball(0.04, M.skin, [s * 0.19, -0.01, 0])); face.add(ball(0.046, M.white, [s * 0.072, 0.02, 0.158])); face.add(ball(0.026, M.black, [s * 0.072, 0.02, 0.195])); const brow = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.016, 0.02), hair); brow.position.set(s * 0.072, 0.085, 0.175); brow.rotation.z = s * -0.18; face.add(brow); }
+  if (o.woman) face.add(ball(0.2, hair, [0, -0.1, -0.07], [1.08, 1.35, 0.85])); // long hair
+  else face.add(ball(0.13, hair, [0, -0.1, 0.07], [1.05, 0.65, 0.9])); // beard
   head.add(cap(0.07, 0.08, M.skin, 0.0), face); torso.add(head);
   const arm = (s: number) => {
     const sh = grp([s * 0.29, 0.55, 0]), el = grp([0, -0.3, 0]), hand = grp([0, -0.29, 0]);
-    hand.add(ball(0.065, M.skin, [0, 0, 0], [0.9, 1.1, 0.9])); el.add(cap(0.058, 0.2, M.shirt, -0.13), hand); sh.add(cap(0.068, 0.2, M.shirt, -0.14), el); torso.add(sh);
+    hand.add(ball(0.065, M.skin, [0, 0, 0], [0.9, 1.1, 0.9])); el.add(cap(0.058, 0.2, shirt, -0.13), hand); sh.add(cap(0.068, 0.2, shirt, -0.14), el); torso.add(sh);
     return {sh, el, hand};
   };
   const leg = (s: number) => {
@@ -91,7 +93,7 @@ export const man = () => {
     head.rotation.y = p.head[0]; head.rotation.x = p.head[1];
   };
   /** Right hand (screen-left when facing us), where the gun goes. */
-  return {root, set, rightHand: A[1].hand, head};
+  return {root, set, rightHand: A[1].hand, leftHand: A[0].hand, head};
 };
 
 /** Revolver, barrel along +z, grip down. `finger` 0 = along the frame, 1 = on the trigger. */
@@ -200,5 +202,5 @@ export const house = () => {
     tvLight.intensity = 3 * k; fire.intensity = 2 * (0.8 + 0.2 * Math.sin(t * 11) * Math.sin(t * 5.7));
     quilt.scale.y = 0.24 + 0.01 * Math.sin(t * 1.4); // she is breathing
   };
-  return {g, front, bedDoor, flicker, sliver, under};
+  return {g, front, bedDoor, flicker, sliver, under, wife, lamp, lampHead, tvLight, screen, fire, moonBed};
 };

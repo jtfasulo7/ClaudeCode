@@ -11,32 +11,32 @@ import {H, house, IN, man, revolver, STAND, type Pose} from './door/house';
  * Rules from research/STORY-BIBLE.md: the front door is always screen-left; nothing outside is ever shown; cuts pair his face with what he sees. */
 export const END = 48.0, TOTAL = 52.05;
 
-const deg = 180 / Math.PI, PI = Math.PI;
+export const deg = 180 / Math.PI, PI = Math.PI;
 /** Camera at `from` looking at `to`, as the Stage wants it. `inside` adds the interior's offset. */
-const look = (from: V3, to: V3, fov: number, inside = true, extra: Partial<Shot> = {}): Shot => {
+export const look = (from: V3, to: V3, fov: number, inside = true, extra: Partial<Shot> = {}): Shot => {
   const o = inside ? IN : [0, 0, 0], d = [from[0] - to[0], from[1] - to[1], from[2] - to[2]], D = Math.hypot(...d);
   return {at: [to[0] + o[0], to[1] + o[1], to[2] + o[2]], dist: D, az: Math.atan2(d[0], d[2]) * deg, el: Math.asin(d[1] / D) * deg, fov, ...extra};
 };
-const blend = (a: Pose, b: Pose, k: number): Pose => ({
+export const blend = (a: Pose, b: Pose, k: number): Pose => ({
   x: mix(a.x, b.x, k), z: mix(a.z, b.z, k), yaw: mix(a.yaw, b.yaw, k), hip: mix(a.hip, b.hip, k), lean: mix(a.lean, b.lean, k),
   legs: [0, 1].map((i) => [mix(a.legs[i][0], b.legs[i][0], k), mix(a.legs[i][1], b.legs[i][1], k)]) as Pose['legs'],
   arms: [0, 1].map((i) => [0, 1, 2].map((j) => mix(a.arms[i][j], b.arms[i][j], k))) as Pose['arms'],
   head: [mix(a.head[0], b.head[0], k), mix(a.head[1], b.head[1], k)],
 });
 /** Walking on top of a pose: ph counts steps, amp is the thigh swing. */
-const walk = (p: Pose, ph: number, amp: number): Pose => {
+export const walk = (p: Pose, ph: number, amp: number): Pose => {
   const s = Math.sin(ph * PI);
   return {...p, hip: p.hip - Math.abs(s) * 0.045 * amp, legs: [[p.legs[0][0] - s * amp, p.legs[0][1] + Math.max(0, s) * amp * 1.4], [p.legs[1][0] + s * amp, p.legs[1][1] + Math.max(0, -s) * amp * 1.4]],
     arms: [[p.arms[0][0] + s * amp * 0.6, p.arms[0][1], p.arms[0][2]], p.arms[1]]};
 };
-const at = (p: Pose, x: number, z: number, yaw: number): Pose => ({...p, x, z, yaw});
-const FACE_DOOR = 1.5 * PI, FACE_BACK = PI, FACE_BED = 0.5 * PI, FACE_US = 0;
+export const at = (p: Pose, x: number, z: number, yaw: number): Pose => ({...p, x, z, yaw});
+export const FACE_DOOR = 1.5 * PI, FACE_BACK = PI, FACE_BED = 0.5 * PI, FACE_US = 0;
 
-const SIT: Pose = {...STAND, x: 0.0, z: 1.3, yaw: PI, hip: 0.55, lean: -0.12, legs: [[-1.5, 1.45], [-1.5, 1.45]], arms: [[-0.55, 0.12, -0.7], [-0.55, -0.12, -0.7]]};
-const CREEP: Pose = {...STAND, hip: 0.86, lean: 0.22, legs: [[-0.12, 0.25], [-0.12, 0.25]], arms: [[-0.35, 0.15, -0.6], [-0.35, -0.15, -0.6]], head: [0, -0.1]};
-const LOW_GUN: Pose = {...CREEP, arms: [[-0.35, 0.15, -0.6], [-0.25, -0.1, -0.35]]};
-const AIM: Pose = {...STAND, hip: 0.88, lean: 0.12, legs: [[-0.25, 0.3], [0.15, 0.15]], arms: [[-1.2, -0.45, -0.5], [-1.45, 0.08, -0.08]], head: [0, 0.05]};
-const DOOR_SPOT: [number, number] = [-2.25, H.doorZ];
+export const SIT: Pose = {...STAND, x: 0.0, z: 1.3, yaw: PI, hip: 0.55, lean: -0.12, legs: [[-1.5, 1.45], [-1.5, 1.45]], arms: [[-0.55, 0.12, -0.7], [-0.55, -0.12, -0.7]]};
+export const CREEP: Pose = {...STAND, hip: 0.86, lean: 0.22, legs: [[-0.12, 0.25], [-0.12, 0.25]], arms: [[-0.35, 0.15, -0.6], [-0.35, -0.15, -0.6]], head: [0, -0.1]};
+export const LOW_GUN: Pose = {...CREEP, arms: [[-0.35, 0.15, -0.6], [-0.25, -0.1, -0.35]]};
+export const AIM: Pose = {...STAND, hip: 0.88, lean: 0.12, legs: [[-0.25, 0.3], [0.15, 0.15]], arms: [[-1.2, -0.45, -0.5], [-1.45, 0.08, -0.08]], head: [0, 0.05]};
+export const DOOR_SPOT: [number, number] = [-2.25, H.doorZ];
 
 /** Where he is and what he is doing at time t: one continuous performance, cut into shots. */
 const block = (t: number): Pose => {
