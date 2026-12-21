@@ -7,6 +7,7 @@ import {GTAOPass} from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import {clone as cloneRig} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {clamp, fbm, mix, rng, smooth, TAU} from '../engine/surfaces';
 import {crown, finish, flame, load, scanned, type Assets} from './look';
 
@@ -169,6 +170,14 @@ const officer = (A: Assets, pose: keyof Assets['people'], at: [number, number], 
   g.position.set(at[0], height(at[0], at[1]), at[1]); g.rotation.y = face; return g;
 };
 
+/** A man playing recorded motion: returns the group and a tick that poses him for time t (seconds, looping). */
+const mover = (A: Assets, move: keyof Assets['moves'], at: [number, number], face: number, color = '#3a4150') => {
+  const o = cloneRig(A.moves[move].scene) as THREE.Group, mix = new THREE.AnimationMixer(o), act = mix.clipAction(A.moves[move].clip); act.play();
+  o.traverse((c: any) => { if (c.isMesh) { c.material = c.material.clone(); c.material.color = new THREE.Color(color); c.material.roughness = 0.85; c.material.metalness = 0; c.castShadow = c.receiveShadow = true; c.frustumCulled = false; } });
+  o.position.set(at[0], height(at[0], at[1]), at[1]); o.rotation.y = face;
+  return {o, tick: (t: number) => mix.setTime(t % A.moves[move].clip.duration)};
+};
+
 const world = (A: Assets, shot: ShotId): Built => {
   const scene = new THREE.Scene(); scene.environment = A.sky; scene.add(sky()); scene.environmentIntensity = 0.35; scene.environmentRotation.set(0, 2.2, 0);
   const moon = new THREE.DirectionalLight('#9db4ff', shot === 'aerial' ? 1.3 : 0.55); moon.position.set(-600, 900, 400); scene.add(moon, moon.target);
@@ -214,7 +223,8 @@ const world = (A: Assets, shot: ShotId): Built => {
   litter(A.fern, 1400, 1.0, 2.2, clear); litter(A.stump, 14, 0.8, 1.4, clear); litter(A.log, 16, 2.4, 3.2, clear);
   scene.add(forest(A, [E[0] - 30, E[0] + 60, E[1] - 40, E[1] + 40], 4.5, () => true, 31, 0.4, (x, z) => clear(x, z) && Math.hypot(x - E[0] - 2, z - E[1] - 1) > 9, 0.12)); // young spruce under the old ones litter(A.boulder, 18, 0.25, 0.8, clear);
   const camP = new THREE.Vector3(E[0] - 6.5, height(E[0] - 6.5, E[1] + 1) + 1.32, E[1] + 1), cam = new THREE.PerspectiveCamera(78, 9 / 16, 0.1, 2000); cam.position.copy(camP); cam.lookAt(E[0] + 8, camP.y - 0.15, E[1] - 0.5); cam.rotateZ(0.035);
-  return {scene, cam, tick: F.tick, look: {barrel: 0.24, split: 0.0022, sat: 0.62, vig: 0.75, grain: 0.07, lift: new THREE.Vector3(0.03, 0.033, 0.036), tint: new THREE.Vector3(0.95, 1, 1.05)}, bloom: [0.45, 0.5, 0.9], exposure: 0.9};
+  const W = mover(A, 'walk', [E[0] + 3.5, E[1] - 1.5], -Math.PI / 2); scene.add(W.o); scene.userData.walker = W.o; // test: a walking officer
+  return {scene, cam, tick: (t) => { F.tick(t); W.tick(t); }, look: {barrel: 0.24, split: 0.0022, sat: 0.62, vig: 0.75, grain: 0.07, lift: new THREE.Vector3(0.03, 0.033, 0.036), tint: new THREE.Vector3(0.95, 1, 1.05)}, bloom: [0.45, 0.5, 0.9], exposure: 0.9};
 };
 
 /** Contact shadows that skip see-through things (smoke, flames, beams), or they come out as black boxes. */
@@ -237,7 +247,7 @@ const sky = () => new THREE.Mesh(new THREE.SphereGeometry(30000, 64, 32), new TH
 const boot = (A: Assets, shot: ShotId, w: number, h: number, debug = false) => {
   const r = new THREE.WebGLRenderer({antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
   r.setPixelRatio(1); r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping;
-  const B = world(A, shot); if (debug) { B.scene.environmentIntensity = 4; B.scene.add(new THREE.AmbientLight('#fff', 2)); console.log('fires', B.scene.userData.fires); } B.cam.aspect = w / h; B.cam.updateProjectionMatrix(); r.toneMappingExposure = B.exposure;
+  const B = world(A, shot); if (debug) { B.scene.environmentIntensity = 4; B.scene.add(new THREE.AmbientLight('#fff', 2)); const w = B.scene.userData.walker as THREE.Object3D | undefined; if (w) { B.tick(2); w.updateMatrixWorld(true); let n = 0, sk = 0; w.traverse((c: any) => { if (c.isMesh) n++; if (c.isSkinnedMesh) sk++; }); console.log("WALKER", n, sk, (() => { const b = new THREE.Box3().setFromObject(w, true); return [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map((v) => v.toFixed(1)).join(" "); })(), w.position.toArray().map((v) => v.toFixed(1)).join(" ")); B.cam.fov = 45; const c0 = new THREE.Box3().setFromObject(w, true).getCenter(new THREE.Vector3()); B.cam.position.copy(c0).add(new THREE.Vector3(-0.5, 1.2, 5)); B.cam.lookAt(c0); } } B.cam.aspect = w / h; B.cam.updateProjectionMatrix(); r.toneMappingExposure = B.exposure;
   const fx = new EffectComposer(r, new THREE.WebGLRenderTarget(w, h, {type: THREE.HalfFloatType, samples: 4}));
   const ao = new AO(B.scene, B.cam, w, h); ao.updateGtaoMaterial({radius: shot === 'aerial' ? 18 : 1.2, distanceExponent: 1.5, thickness: shot === 'aerial' ? 20 : 1.5, scale: 1.2, samples: 16});
   const fin = new ShaderPass(finish); Object.entries(B.look).forEach(([k, v]) => (fin.uniforms[k].value = v)); fin.uniforms.aspect.value = w / h;

@@ -6,7 +6,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {rng} from '../engine/surfaces';
 
 /** Everything the sheriff film loads from public/sheriff/assets (Poly Haven, CC0, and the posed men exported from Blender). */
-export type Assets = {sky: THREE.DataTexture; ground: Set; burnt: Set; bark: Set; twig: THREE.Texture; twigN: THREE.Texture; stump: THREE.Group; boulder: THREE.Group; log: THREE.Group; fern: THREE.Group; people: Record<'torch' | 'turned' | 'hips', THREE.Group>};
+export type Assets = {sky: THREE.DataTexture; ground: Set; burnt: Set; bark: Set; twig: THREE.Texture; twigN: THREE.Texture; stump: THREE.Group; boulder: THREE.Group; log: THREE.Group; fern: THREE.Group; people: Record<'torch' | 'turned' | 'hips', THREE.Group>; moves: Record<'walk', {scene: THREE.Group; clip: THREE.AnimationClip}>};
 type Set = {map: THREE.Texture; normal: THREE.Texture; arm: THREE.Texture};
 
 const url = (p: string) => staticFile(`sheriff/assets/${p}`);
@@ -17,14 +17,15 @@ const glb = (p: string) => new GLTFLoader().loadAsync(url(p)).then((g) => g.scen
 
 let cache: Promise<Assets> | null = null;
 export const load = () => (cache ??= (async () => {
-  const [sky, ground, burnt, bark, twig, twigN, stump, boulder, log, fern, torch, turned, hips] = await Promise.all([
+  const [sky, ground, burnt, bark, twig, twigN, stump, boulder, log, fern, torch, turned, hips, walk] = await Promise.all([
     new RGBELoader().loadAsync(url('sky/night_2k.hdr')), set('forest_ground_05'), set('burned_ground_01'), set('pine_bark'),
     tex('fir_tree_01/textures/twig_rgba.png', true), tex('fir_tree_01/textures/fir_tree_01_twig_nor_gl_1k.jpg'),
     glb('tree_stump_01/tree_stump_01.gltf'), glb('boulder_01/boulder_01.gltf'), glb('dead_tree_trunk/dead_tree_trunk.gltf'), glb('fern_02/fern_02.gltf'),
     glb('people/torch.glb'), glb('people/turned.glb'), glb('people/hips.glb'),
+    new GLTFLoader().loadAsync(url('moves/walk.glb')).then((g) => ({scene: g.scene, clip: g.animations.find((a) => /Rig$/.test(a.name)) ?? g.animations[0]})), // rigged man with recorded motion (blender/export_moves.py)
   ]);
   sky.mapping = THREE.EquirectangularReflectionMapping;
-  return {sky, ground, burnt, bark, twig, twigN, stump, boulder, log, fern, people: {torch, turned, hips}};
+  return {sky, ground, burnt, bark, twig, twigN, stump, boulder, log, fern, people: {torch, turned, hips}, moves: {walk}};
 })());
 
 /** A PBR material from a scanned set, tiled every `size` metres of world (the geometry's uv must be in metres). */
