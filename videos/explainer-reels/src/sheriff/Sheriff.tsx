@@ -18,17 +18,25 @@ const R = 95, DEPTH = 26; // crater radius and depth
 const trailX = (z: number) => 38 * Math.sin(z / 900) + 12 * Math.sin(z / 260);
 /** How far (x, z) is from the trail's middle line; Infinity before it starts at the crater. */
 const offTrail = (x: number, z: number) => (z > -R * 0.7 ? Infinity : Math.abs(x - trailX(z)));
+/** Half-width of the swath it tore: wanders along its length and is ragged at the edges, as if shouldered through, not cut. */
+const trailW = (x: number, z: number) => 32 + 30 * smooth(-R * 4, -R, z) + 14 * (fbm(z / 6000 + 0.3, 0.5, 20, 3) - 0.5) * 2 + 34 * Math.max(0, fbm(x / 1000 + 0.5, z / 1000 + 0.5, 16, 3) - 0.45) * 2 + 9 * (fbm(x / 1000 + 0.1, z / 1000 + 0.9, 110, 2) - 0.5) * 2; // bites torn out of the edge, widest where it burst from the crater
+/** Metres outside the torn edge (negative = inside the swath); Infinity before it starts at the crater. */
+const torn = (x: number, z: number) => { const d = offTrail(x, z); return d === Infinity ? d : d - trailW(x, z); };
 const height = (x: number, z: number) => {
   let y = 70 * (fbm(x / 30000 + 0.5, z / 30000 + 0.5, 6, 5) - 0.5) * 2 + 14 * (fbm(x / 6000 + 0.3, z / 6000 + 0.7, 6, 4) - 0.5) * 2;
   const r = Math.hypot(x, z);
   y += 7 * Math.exp(-(((r - R) / 22) ** 2)); // thrown-up rim
   if (r < R) y -= DEPTH * (1 - (r / R) ** 2) ** 1.2;
   const d = offTrail(x, z);
-  if (d < 40) y -= 5.5 * smooth(36, 12, d) * smooth(-R * 0.7, -R * 1.4, z); // the trench it ploughed
+  if (d < 80) {
+    const t = torn(x, z), start = smooth(-R * 0.7, -R * 1.4, z);
+    y -= smooth(5, -8, t) * (3.5 + 4 * smooth(0.45, 0.8, fbm(x / 1500 + 0.1, z / 1500 + 0.4, 30, 3))) * start; // the gouged swath, deeper where it dug in
+    y += 3.4 * Math.exp(-(((t - 3) / 5) ** 2)) * (0.4 + fbm(x / 1000 + 0.7, z / 1000 + 0.2, 25, 3)) * start; // earth shoved up along both sides
+  }
   return y;
 };
 /** 0..1: how scorched the ground is. */
-const burn = (x: number, z: number) => Math.max(smooth(R * 1.5, R * 0.8, Math.hypot(x, z)), smooth(34, 14, offTrail(x, z)) * 0.95);
+const burn = (x: number, z: number) => Math.max(smooth(R * 1.5, R * 0.8, Math.hypot(x, z)), smooth(8, -4, torn(x, z)) * 0.95);
 
 type Built = {scene: THREE.Scene; cam: THREE.PerspectiveCamera; tick: (t: number) => void; look: Partial<Record<keyof typeof finish.uniforms, any>>; bloom: [number, number, number]; exposure: number};
 
@@ -38,7 +46,7 @@ const terrain = (A: Assets, half: number, cx: number, cz: number, n: number) => 
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i) + cx, z = p.getZ(i) + cz; p.setXYZ(i, x, height(x, z), z); uv.setXY(i, x, z);
     b[i] = burn(x, z); const r = Math.hypot(x, z);
-    heat[i] = smooth(R * 0.55, 0, r) * 1.0 + smooth(R * 0.75, R * 0.5, r) * 0.25 * fbm(x / 400 + 0.5, z / 400 + 0.5, 8, 3) + smooth(R * 2.3, R * 1.1, r) * 0.32 * smooth(0.55, 0.75, fbm(x / 900 + 0.2, z / 900 + 0.6, 12, 4)) + (offTrail(x, z) < 10 ? 0.12 * smooth(-R * 6, -R, z) * fbm(x / 300, z / 300 + 0.5, 9, 3) : 0);
+    heat[i] = smooth(R * 0.55, 0, r) * 1.0 + smooth(R * 0.75, R * 0.5, r) * 0.25 * fbm(x / 400 + 0.5, z / 400 + 0.5, 8, 3) + smooth(R * 2.3, R * 1.1, r) * 0.32 * smooth(0.55, 0.75, fbm(x / 900 + 0.2, z / 900 + 0.6, 12, 4)) + (torn(x, z) < 2 ? 0.34 * smooth(-R * 40, -R, z) * smooth(0.42, 0.62, fbm(x / 1000 + 0.3, z / 1000 + 0.5, 60, 3)) : 0); // smouldering patches down the swath
   }
   g.computeVertexNormals(); g.setAttribute('burn', new THREE.BufferAttribute(b, 1)); g.setAttribute('heat', new THREE.BufferAttribute(heat, 1)); g.setAttribute('uv1', g.attributes.uv);
   const m = scanned(A.ground, 3.2), bm = scanned(A.burnt, 4.5);
@@ -47,7 +55,7 @@ const terrain = (A: Assets, half: number, cx: number, cz: number, n: number) => 
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float burn;attribute float heat;varying float vB;varying float vH;varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=burn;vH=heat;vW=(modelMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D map2;uniform sampler2D n2;varying float vB;varying float vH;varying vec3 vW;')
       .replace('#include <map_fragment>', `float far=smoothstep(60.,500.,distance(vW,cameraPosition));vec2 tu=vMapUv*mix(1.,.09,far);vec4 g1=texture2D(map,tu);vec4 g2=texture2D(map2,tu*.71);float macro=.75+.5*texture2D(map,vW.xz*.0021).g;diffuseColor*=mix(g1*macro,g2*vec4(.55,.5,.48,1.),vB);`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nfloat cr=clamp(vH,0.,1.);vec2 w2=vW.xz;float n1=texture2D(map2,w2*.013).r,n2=texture2D(map2,w2*.031+.3).g;float crack=smoothstep(.06,0.,abs(n1-.5))*.8+smoothstep(.04,0.,abs(n2-.5))*.5;diffuseColor.rgb*=1.-.6*cr;totalEmissiveRadiance+=vec3(.35,.7,1.)*(crack*cr*4.+pow(cr,14.)*4.)+vec3(1.,.35,.08)*crack*smoothstep(.0,.4,cr)*(1.-cr)*1.2;`);
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nfloat cr=clamp(vH,0.,1.);vec2 w2=vW.xz;float n1=texture2D(map2,w2*.013).r,n2=texture2D(map2,w2*.031+.3).g;float crack=smoothstep(.06,0.,abs(n1-.5))*.8+smoothstep(.04,0.,abs(n2-.5))*.5;diffuseColor.rgb*=1.-.6*cr;totalEmissiveRadiance+=vec3(.35,.7,1.)*(crack*cr*4.+pow(cr,14.)*4.)+vec3(1.,.35,.08)*crack*smoothstep(.0,.4,cr)*(1.-cr)*1.2+vec3(1.,.3,.05)*smoothstep(.12,.3,cr)*(1.-smoothstep(.45,.6,cr))*smoothstep(.07,.2,n2)*2.5*smoothstep(95.,125.,length(vW.xz));`);
   };
   const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; return mesh;
 };
@@ -57,7 +65,7 @@ const forest = (A: Assets, box: [number, number, number, number], step: number, 
   const r = rng(seed), spots: [number, number, number, number, number][] = [];
   for (let x = box[0]; x < box[1]; x += step) for (let z = box[2]; z < box[3]; z += step) {
     const px = x + (r() - 0.5) * step * 0.9, pz = z + (r() - 0.5) * step * 0.9;
-    if (Math.hypot(px, pz) < R * 1.25 + r() * 25 || offTrail(px, pz) < 30 + r() * 10 || !keep(px, pz)) continue;
+    if (Math.hypot(px, pz) < R * 1.25 + r() * 25 || (torn(px, pz) < -1 + r() * 4 && !(torn(px, pz) > -16 && r() < 0.3)) || !keep(px, pz)) continue; // a few survive inside the swath, flattened
     spots.push([px, pz, (18 + r() * 16) * size, r() * TAU, r()]);
   }
   const g = new THREE.Group(), nearS = spots.filter((s) => near(s[0], s[1])), farS = spots.filter((s) => !near(s[0], s[1])); g.userData.spots = spots;
@@ -65,11 +73,18 @@ const forest = (A: Assets, box: [number, number, number, number], step: number, 
   const barkM = scanned(A.bark, 1.6, {color: '#a08f80'});
   const crowns = [crown(1, detail, detail * 2), crown(2, detail, detail * 2), crown(3, detail, detail * 2)], coreM = (() => { const t = A.twig.clone(); t.repeat.set(7, 14); t.needsUpdate = true; return new THREE.MeshStandardMaterial({map: t, alphaTest: 0.4, side: THREE.DoubleSide, color: '#5d6b58', roughness: 0.9}); })() /* the crown shell is itself twigs, so it reads as needles */, trunk = new THREE.CylinderGeometry(0.004, 0.014, 1, 9, 1).translate(0, 0.5, 0);
   trunk.attributes.uv.array.forEach((_, i, a) => { (a as Float32Array)[i] *= i % 2 ? 4 : 0.35; }); // bark tiles up the trunk
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), qt = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
+  /** Trees at the torn edge are shoved outward: hard over at the edge, some flat, upright again ~16 m back. */
+  const lean = (x: number, z: number, a: number, w: number) => {
+    q.setFromEuler(e.set((w - 0.5) * 0.04, a, (w - 0.5) * 0.04)); const t = torn(x, z); if (t > 16) return q;
+    if (t < 0) return q.premultiply(qt.setFromAxisAngle(X, -1.5)).premultiply(qt.setFromAxisAngle(Y, (w - 0.5) * 0.9)); // run down flat, tops pointing the way it went
+    const k = (1 - smooth(-1, 16, t)) ** 1.4, tilt = t < 3 && w > 0.55 ? 1.5 : k * (0.35 + w * 1.0);
+    return q.premultiply(qt.setFromAxisAngle(Z, -Math.sign(x - trailX(z)) * tilt));
+  };
   crowns.forEach((cg, k) => {
     const mine = nearS.filter((_, i) => i % 3 === k); if (!mine.length) return;
     const cm = new THREE.InstancedMesh(cg.cards, twigM, mine.length), tm = new THREE.InstancedMesh(trunk, barkM, mine.length), km = new THREE.InstancedMesh(cg.core, coreM, mine.length);
-    mine.forEach(([x, z, h, a, w], i) => { const y = height(x, z) - 0.3, k = h / 26, wd = k * (0.85 + w * 0.3); q.setFromEuler(e.set((w - 0.5) * 0.04, a, (w - 0.5) * 0.04)); m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(wd, k, wd)); cm.setMatrixAt(i, m4); km.setMatrixAt(i, m4); m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(h * 0.9, h, h * 0.9)); tm.setMatrixAt(i, m4); });
+    mine.forEach(([x, z, h, a, w], i) => { const y = height(x, z) - 0.3, k = h / 26, wd = k * (0.85 + w * 0.3); lean(x, z, a, w); m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(wd, k, wd)); cm.setMatrixAt(i, m4); km.setMatrixAt(i, m4); m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(h * 0.9, h, h * 0.9)); tm.setMatrixAt(i, m4); });
     cm.castShadow = tm.castShadow = km.castShadow = cm.receiveShadow = tm.receiveShadow = km.receiveShadow = true; g.add(cm, tm, km);
   });
   if (farS.length) {
@@ -77,10 +92,32 @@ const forest = (A: Assets, box: [number, number, number, number], step: number, 
     for (let i = 0; i < pc.count; i++) { const y = pc.getY(i); pc.setX(i, pc.getX(i) * (1 + 0.25 * Math.sin(y * 40))); pc.setZ(i, pc.getZ(i) * (1 + 0.25 * Math.sin(y * 40))); }
     cone.computeVertexNormals();
     const fm = new THREE.InstancedMesh(cone, new THREE.MeshStandardMaterial({color: '#2c3a2c', roughness: 0.95}), farS.length);
-    farS.forEach(([x, z, h, a], i) => { m4.compose(new THREE.Vector3(x, height(x, z) - 0.5, z), q.setFromEuler(e.set(0, a, 0)), new THREE.Vector3(h * 1.05, h, h * 1.05)); fm.setMatrixAt(i, m4); });
+    farS.forEach(([x, z, h, a, w], i) => { m4.compose(new THREE.Vector3(x, height(x, z) - 0.5, z), lean(x, z, a, w), new THREE.Vector3(h * 1.05, h, h * 1.05)); fm.setMatrixAt(i, m4); });
     g.add(fm);
   }
   return g;
+};
+
+/** What it left in the swath: snapped trunks lying every which way and clods of earth thrown up and out. */
+const wreck = (A: Assets, logs: number, clods: number, seed: number) => {
+  const r = rng(seed), g = new THREE.Group(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  const at = (spread: number, z0: number, z1: number) => { const z = z0 + r() * (z1 - z0), c = trailX(z); return [c + (r() - 0.5) * 2 * (trailW(c, z) + spread), z] as const; };
+  const log = new THREE.CylinderGeometry(1, 1.15, 1, 9, 1), lm = new THREE.InstancedMesh(log, scanned(A.bark, 1.6, {color: '#c8b49c'}), logs);
+  log.attributes.uv.array.forEach((_, i, a) => { (a as Float32Array)[i] *= i % 2 ? 6 : 1; });
+  for (let i = 0; i < logs; i++) {
+    const [x, z] = at(6, -R * 0.9, -R * 0.9 - (r() < 0.7 ? 1600 : 4500)), rad = 0.45 + r() * 0.5, len = 12 + r() * 20;
+    q.setFromEuler(e.set(Math.PI / 2 + (r() - 0.5) * 0.5, r() * TAU, (r() - 0.5) * 0.3, 'YXZ'));
+    m4.compose(new THREE.Vector3(x, height(x, z) + rad * 0.6, z), q, new THREE.Vector3(rad, len, rad)); lm.setMatrixAt(i, m4);
+  }
+  const clod = new THREE.IcosahedronGeometry(1, 1), p = clod.attributes.position;
+  for (let i = 0; i < p.count; i++) { const k = 0.7 + 0.6 * Math.abs(Math.sin(p.getX(i) * 7.1 + p.getY(i) * 3.3 + p.getZ(i) * 5.7)); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); }
+  clod.computeVertexNormals();
+  const cm = new THREE.InstancedMesh(clod, scanned(A.burnt, 3, {color: '#b09a84'}), clods);
+  for (let i = 0; i < clods; i++) {
+    const [x, z] = at(14, -R * 0.8, -R * 0.8 - (r() < 0.7 ? 1600 : 4500)), s = 0.6 + r() ** 2 * 3.5;
+    m4.compose(new THREE.Vector3(x, height(x, z) + s * 0.2, z), q.setFromEuler(e.set(r() * TAU, r() * TAU, 0)), new THREE.Vector3(s, s * (0.45 + r() * 0.4), s * (0.8 + r() * 0.5))); cm.setMatrixAt(i, m4);
+  }
+  lm.castShadow = cm.castShadow = lm.receiveShadow = cm.receiveShadow = true; g.add(lm, cm); return g;
 };
 
 /** Curved pieces of the black shell. Outside matte volcanic glass; the inside, bent outward, still glowing blue. */
@@ -134,13 +171,14 @@ const officer = (A: Assets, pose: keyof Assets['people'], at: [number, number], 
 
 const world = (A: Assets, shot: ShotId): Built => {
   const scene = new THREE.Scene(); scene.environment = A.sky; scene.add(sky()); scene.environmentIntensity = 0.35; scene.environmentRotation.set(0, 2.2, 0);
-  const moon = new THREE.DirectionalLight('#9db4ff', 0.55); moon.position.set(-600, 900, 400); scene.add(moon, moon.target);
+  const moon = new THREE.DirectionalLight('#9db4ff', shot === 'aerial' ? 1.3 : 0.55); moon.position.set(-600, 900, 400); scene.add(moon, moon.target);
   const r = rng(7);
   // the sphere's heart: a hot core at the bottom of the crater lighting everything blue
   const core = new THREE.PointLight('#5fb0ff', 0, 0, 2); core.position.set(0, height(0, 0) + 6, 0); scene.add(core);
   if (shot === 'aerial') {
     scene.fog = new THREE.FogExp2('#141a26', 0.00016);
     scene.add(terrain(A, 6000, 0, -5000, 1100));
+    scene.add(wreck(A, 2400, 5000, 23));
     const crater = terrain(A, 330, 0, -60, 520); crater.position.y = 0.4; (crater.material as THREE.Material).polygonOffset = true; (crater.material as THREE.Material).polygonOffsetFactor = -2; scene.add(crater); // fine mesh over the crater so its bowl and cracks hold up
     const camAt = new THREE.Vector3(30, 560, 860);
     scene.add(forest(A, [-2600, 2600, -9000, 900], 9.5, (x, z) => Math.hypot(x - camAt.x, z - camAt.z) < 1100, 3, 1.6));
@@ -148,7 +186,7 @@ const world = (A: Assets, shot: ShotId): Built => {
     // trees burning around the rim and down the trail
     const spots: [number, number, number][] = [];
     for (let c = 0; c < 6; c++) { const a0 = r() * TAU, d0 = R * (1.3 + r() * 0.9), n = 2 + Math.floor(r() * 4); for (let i = 0; i < n; i++) { const a = a0 + (r() - 0.5) * 0.25, d = d0 + (r() - 0.5) * 30; spots.push([Math.cos(a) * d, Math.sin(a) * d, 22 + r() * 10]); } } // burning in patches where shell pieces landed, not a ring
-    for (let i = 0; i < 14; i++) { const z = -R * 1.3 - r() * 1400, side = r() < 0.5 ? -1 : 1; spots.push([trailX(z) + side * (32 + r() * 12), z, 20 + r() * 10]); }
+    for (let i = 0; i < 14; i++) { const z = -R * 1.3 - r() * 1400, side = r() < 0.5 ? -1 : 1; spots.push([trailX(z) + side * (trailW(trailX(z), z) + 3 + r() * 10), z, 20 + r() * 10]); }
     const F = fires(spots, 5, 1.8); scene.add(F.g);
     for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, l = new THREE.PointLight('#ff7a2a', 9000, 900, 2); l.position.set(Math.cos(a) * R * 1.4, height(Math.cos(a) * R * 1.4, Math.sin(a) * R * 1.4) + 30, Math.sin(a) * R * 1.4); scene.add(l); }
     core.intensity = 2.5e4; core.decay = 2;
