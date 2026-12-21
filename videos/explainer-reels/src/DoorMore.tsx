@@ -166,7 +166,7 @@ const build = (part: 2 | 3) => (): World => {
     if (t < 33.0) { const k = smooth(28.6, 33, t); return look([mix(0.55, 0.8, k), 1.15, 0.7], [2.4, 1.05, 0.65], 40, true, room(0.02, 0.15, true)); }
     if (t < 36.4) return look([3.25, 1.95, 2.45], [-1.6, 0.95, -0.6], 70, true, room(0.04, 0.2, true));
     if (t < 41.4) return look([2.6, 1.9, -1.9], [-2.0, 1.0, 1.4], 62, true, room(0.04, 0.2, true));
-    if (t < 42.8) return face(him, [-0.55, 0, -0.5], 34, room(0.04, 0.2, true));
+    if (t < 42.8) { const k = smooth(41.4, 42.8, t); return look([mix(-1.3, -1.6, k), 1.7, mix(1.1, 1.3, k)], [-3.6, 1.35, 2.4], 46, true, room(0.04, 0.2, true)); }
     if (t < 45.2) { snow.move(t, [-6.5, 2, 2], [10, 6, 10], 3); const k = smooth(42.8, 45.2, t); return look([mix(-9.6, -9.2, k), 2.0, 6.8], [-5.2, 0.7, 1.2], 44, false, night); }
     if (t < 47.0) { snow.move(t, [-8, 3, 3], [16, 8, 16], 3); const k = smooth(45.2, 47, t); return look([-3.6, mix(7.2, 7.8, k), -1.8], [-9.6, 0.0, 4.2], 46, false, night); }
     return face(him, [-0.62, 0, 0.32], 32, room(0.04, 0.2, true));
