@@ -21,3 +21,6 @@ Fictional. About 4 minutes, as Part 1 and Part 2. Planned 2026-12-20 with JT.
 
 ## Forest (JT)
 Thick, tightly packed trees with heavy interlocking canopy, so a car can plausibly be caught in the branches and it is hard to see what is going on. Suggested: a dense old-growth spruce-fir stand (big trunks, strong low limbs), not open ponderosa pine.
+
+## Style (JT chose 2026-12-20): hybrid
+Part 1 at home and on the drive is shot like a film: warm, normal, TV glow. From the arrival at the crash site it becomes found footage: the cruiser dashcam, his chest bodycam, and a doorbell camera for the flash. Grain, low light, lens warp, timestamp overlays. The style lock is still to be written after a test still.
