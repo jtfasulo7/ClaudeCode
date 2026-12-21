@@ -200,15 +200,58 @@ def flee(S):
     J.lens((-1.25, -3.0, 1.35), (-.05, -.6, 1.15), 26, 3.2, 3.2); C.draw(S, 1.2)
 
 
+def roots_ahead(h, at, fwd, mine):
+    """Highest root (above the ground) in a strip around `at`: rays straight down, his own body hidden."""
+    for o in mine: o.hide_viewport = True
+    dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene; side = Vector((fwd.y, -fwd.x, 0)); top = 0
+    for a in (-.35, -.18, 0, .18, .35):
+        for b in (-.22, 0, .22):
+            q = at + fwd * a + side * b; hit, loc, n, i, ob, m = sc.ray_cast(dg, Vector((q.x, q.y, 4)), Vector((0, 0, -1)))
+            if hit and ob.name.startswith('trunk'): top = max(top, loc.z - h(q.x, q.y))
+    for o in mine: o.hide_viewport = False
+    return top
+
+
+def hops(n, h, run, mine, low=.06, lead=3):
+    """Where a root crosses his line he jumps it: a smooth arc that clears its top by a quarter metre, knees tucked. Returns {frame: (lift, tuck)} and his heading."""
+    d = run(30).root - run(1).root; d.z = 0; fwd = d.normalized()
+    top = {f: roots_ahead(h, Vector((run(f).root.x, run(f).root.y, 0)), fwd, mine) for f in range(1, n + 1)}
+    out, f = {}, 1
+    while f <= n:
+        if top[f] <= low: f += 1; continue
+        a = f
+        while f <= n and top[f] > low: f += 1
+        b = f - 1; peak = max(top[k] for k in range(a, b + 1)); a, b = a - lead, b + lead
+        for k in range(a, b + 1):
+            u = math.sin(math.pi * (k - a) / (b - a)); out[k] = max(out.get(k, (0, 0)), (u * (peak + .25), u * .22))
+    return out, fwd
+
+
 def sprint(S):
     """Black trees, rain, lightning. He comes at us through the trunks and past. Behind him, roars, further each time."""
     U = C.begin(61); clear = lambda x, y: abs(x - .15 * math.sin(y * .4)) < 1.0
-    K, h, U = C.thicket(S, 61, clear, [(-1.7, 1.5, .8, 30), (1.9, 3.2, .9, 210), (-2.2, 6.5, 1.0, 120), (2.3, 8.8, .85, 15), (-1.9, 11.5, .95, 80), (2.0, 14, 1.0, 300), (-2.5, 17, .9, 190), (2.6, 19.5, .9, 40)], ferns=110, gap=1.6)
+    K, h, U = C.thicket(S, 61, clear, [(-2.7, 1.5, .8, 30), (3.3, 3.2, .9, 210), (-2.2, 6.5, 1.0, 120), (3.7, 8.8, .85, 15), (-3.0, 11.5, .95, 80), (3.5, 14, 1.0, 300), (-2.5, 17, .9, 190), (2.6, 19.5, .9, 40)], ferns=110, gap=1.6)
     C.storm(S, [(4, .9), (S.n // 2, 1.0), (S.n - 18, .7)], at=(.2, 1, .5), key=(-6, 14, 12), to=(.5, 8, 2), power_=7000, low=.7, front=380)
     J.rain(S.n, (10, 20, 9), (0, 8, 3.5), 5000, .26, (.06, .03), .36, .0015); J.dome((.14, .18, .26), (.02, .03, .05), .6, .75)
     for a, t, e in (((-4, 4, 7), (0, 9, 0), 1400), ((4, 14, 7), (0, 6, 0), 1100), ((-2.5, -3.5, 3), (0, 3, .9), 260)): lamp('SPOT', a, (.80, .88, 1), e, .12, to=t, spot_size=1.0)  # moonlight down the path
-    M = C.Man(); start = (.1, 17.5); fn = lambda f: running(M, h, f + 6, start, 182, 1.2); M.act(S, fn); C.hold_bottle(M, fn(1) if hasattr(fn(1), 'palm') else C.backing(M, h, 200, -90, -11))
+    before = set(bpy.data.objects); M = C.Man(); start = (.1, 17.5); run = lambda f: running(M, h, f + 6, start, 182, 1.2); mine = [o for o in bpy.data.objects if o not in before]
+    hop, fwd = hops(S.n, h, run, mine); S.hops = hop
+    def fn(f):
+        p = run(f); lift, tuck = hop.get(f, (0, 0))
+        if lift <= 0: return p
+        c = p.copy(); c.root.z += lift; H = c.heads()
+        for side in 'LR': t = H['Foot' + side] + Z * tuck; c.reach('Thigh' + side, 'Shin' + side, 'Foot' + side, t, t + fwd * 2 + Z * .5)  # knees tucked up over the root
+        return c
+    M.act(S, fn); C.hold_bottle(M, fn(1) if hasattr(fn(1), 'palm') else C.backing(M, h, 200, -90, -11))
     c = J.lens((-1.15, -2.6, .95), (.1, 10, 1.3), 30, 2.8, 12); c.rotation_mode = 'QUATERNION'
+    if S.job.get('probe_'):  # what lies under his feet along the run: rays straight down
+        import json as js; dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene; rows = []
+        for f in range(1, S.n + 1):
+            H = fn(f).heads()
+            for side in 'LR':
+                v = H['Foot' + side]; hit, loc, nrm, i, ob, m = sc.ray_cast(dg, Vector((v.x, v.y, 4)), Vector((0, 0, -1)))
+                rows.append([f, side, round(v.x, 3), round(v.y, 3), round(v.z - h(v.x, v.y), 3), ob.name if hit else None, round(loc.z - h(v.x, v.y), 3) if hit else None, S.hops.get(f, (0, 0))[0]])
+        js.dump(rows, open(S.job['probe_'], 'w'))
     for f in range(1, S.n + 1, 2):
         H = fn(f).heads()['Chest']; to = H + Vector((0, -.6, -.05)); c.rotation_quaternion = (to - c.location).to_track_quat('-Z', 'Y'); c.data.dof.focus_distance = max(.6, (H - c.location).length)
         c.keyframe_insert('rotation_quaternion', frame=f); c.data.keyframe_insert('dof.focus_distance', frame=f)
@@ -222,20 +265,52 @@ def cyl(name, r, tall, m, seg=24):
 
 
 HUT = Vector((.12, 1.35, 0))
+IN = (-.18, 1.05)            # where he sits, inside under the roof (the roof is 1.4 m high there)
+STOVE = (.38, 1.0)           # the little ring of stones he made, in front of him, under the roof
+FACE = 90                    # sitting side-on to the doorway, facing the fire
+
+
+def stove(h, lit=None, n=0, ash=False, power=35):
+    """A ring of river stones round a teepee of sticks. lit: picture it catches (grows over 3/4 s, then flickers). ash: the morning after, burnt out."""
+    R = random.Random(9); c = Vector((STOVE[0], STOVE[1], h(*STOVE))); grey = mat('stone', (.30, .29, .27), .8); wood = mat('char' if ash else 'stick', (.03, .028, .026) if ash else (.24, .16, .09), .9)
+    for i in range(9):
+        a = i / 9 * math.tau + R.uniform(-.15, .15); b = ball('ring', R.uniform(.035, .05), grey, sub=2, squash=(1, R.uniform(.7, 1), .7)); b.location = c + Vector((math.cos(a) * .15, math.sin(a) * .15, .02))
+    for i in range(5):
+        a = i / 5 * math.tau + .3; st = cyl('stick', .011, .22, wood, seg=8); st.location = c + Vector((math.cos(a) * .05, math.sin(a) * .05, .08)); st.rotation_euler = (math.cos(a + math.pi / 2) * .5, math.sin(a + math.pi / 2) * -.5, 0); st.rotation_mode = 'XYZ'
+        st.rotation_euler = Vector((0, .45, a)).to_tuple(); st.rotation_mode = 'ZYX'
+    if ash: d = cyl('ash', .10, .012, mat('ash', (.33, .32, .30), .95), seg=24); d.location = c + Z * .006; return c
+    if lit is None: return c
+    fl = light_mat('flame', (1, .52, .14), 45); flames = []
+    for i, (r, t, dx) in enumerate(((.05, .20, 0), (.035, .15, .03), (.03, .13, -.03))):
+        o = lathe('flame', [(0, 0), (r, t * .25), (r * .6, t * .6), (0, t)], fl, seg=16); o.location = c + Vector((dx, dx * .5, .03)); flames.append((o, i))
+    L = lamp('POINT', c + Z * .22, (1, .58, .28), power, .06, name='fire'); fr = list(range(1, n + 1, 2))
+    for f in fr:
+        g = smooth(lit, lit + 18, f); w = 1 + .16 * math.sin(f * 1.7) + .08 * math.sin(f * 3.3 + 1)
+        for o, i in flames: k = g * (1 + .2 * math.sin(f * 2.1 + i * 2)); o.scale = (max(k, .001),) * 2 + (max(k * w, .001),); o.keyframe_insert('scale', frame=f)
+        L.data.energy = power * g * w + .001; L.data.keyframe_insert('energy', frame=f)
+    for o, i in flames: J.step(o)
+    J.step(L.data); return c
 
 
 def hutset(S, night_=True, seed=44):
     """Part 1's clearing and hut. By night in the rain, or a grey morning after."""
     K, h, U = C.thicket(S, seed, lambda x, y: math.hypot(x, y - .6) < 1.9, [(-3.0, 3.6, .9, 40), (3.3, 4.4, 1.0, 200), (-1.4, 8.5, 1.0, 100), (5.6, 8, 1.0, 10)], ferns=60, near=[(-2.1, .2), (2.2, .4), (-1.7, 2.6), (2.0, 2.5)])
-    J.prop('hut', (HUT.x, HUT.y, h(HUT.x, HUT.y) - .03), -8, 1.12, dark=.75)
+    o = J.prop('hut', (HUT.x, HUT.y, h(HUT.x, HUT.y) - .03), -8, 1.12, dark=.75)
+    if S.job.get('probe_'):  # the hut's shape: height of the roof above each floor spot
+        import json as js; bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene; rows = []
+        for i in range(-12, 13):
+            for j in range(-14, 12):
+                x, y = HUT.x + i * .1, HUT.y + j * .1; hit, loc, n, k, ob, m = sc.ray_cast(dg, Vector((x, y, .02 + h(x, y))), Vector((0, 0, 1)))
+                rows.append([round(x, 2), round(y, 2), round(loc.z - h(x, y), 2) if hit and ob == o else None])
+        js.dump(rows, open(S.job['probe_'], 'w'))
     if night_: lv = C.storm(S, [(3, .8), (S.n // 2, 1.0), (S.n - 10, .7)], at=(.1, 1, .5), key=(-5, -2, 9), to=(.1, 1.2, .5), power_=4500, low=.85, front=420); J.rain(S.n, (8, 8, 8), (0, 1, 3), 2600, .26, (.06, .03), .36, .0015)
     else: C.daylight(low=(.24, .26, .28), high=(.12, .13, .14), strength=.8, key=260); lamp('SPOT', (1.5, -2.5, 2.2), (.9, .93, 1), 120, .3, to=(HUT.x, HUT.y - 1, .2), spot_size=1.0)
     return K, h
 
 
-def seated(M, h, f, pant=1.0):
-    """Sitting in the doorway, knees up, forearms on knees, chest heaving."""
-    b = math.sin(f / 24 * 2 * math.pi * 1.6) * pant; p = M.crouch((.10, -.10), 12, h, .33, (16 + 4 * b, 12 + 3 * b, 6, 2, 18 + 4 * b), (.16, .10), .17)
+def seated(M, h, f, pant=1.0, at=IN, turn=FACE):
+    """Sitting inside the hut, knees up, forearms on knees, chest heaving."""
+    b = math.sin(f / 24 * 2 * math.pi * 1.6) * pant; p = M.crouch(at, turn, h, .33, (16 + 4 * b, 12 + 3 * b, 6, 2, 18 + 4 * b), (.16, .10), .17)
     M.hand(p, 'L', p.heads()['ShinL'] + Z * .09 - p.left * .03, p.fwd * .8 - Z * .5, -Z, 24, 10); M.hand(p, 'R', p.heads()['ShinR'] + Z * .09 + p.left * .03, p.fwd * .8 - Z * .5, -Z, 24, 10); return p
 
 
@@ -270,35 +345,59 @@ def lying(M, h, at, turn, f, shiver=1.0, head=None):
 
 
 def hut(S):
-    """He makes it. He drops down in the doorway, chest heaving, the bottle beside him."""
-    K, h = hutset(S); M = C.Man(); fn = lambda f: seated(M, h, f, 1.0 - .5 * smooth(0, S.n, f)); M.act(S, fn); p = fn(1)
-    chambered(p.heads()['FootL'] + p.left * .16 + p.fwd * .18 + Z * (.125 - .02))
-    J.lens((.55, -2.9, .85), (.15, .1, .55), 30, 2.8, 2.6); C.draw(S, 1.2)
+    """He stumbles in out of the rain, ducks under the roof and sits. Lighter: a spark, a flame; he lowers it to the sticks and the fire catches."""
+    K, h = hutset(S); M = C.Man(); start, go = (-1.25, -1.55), -36; sit, reach, flick, catch, back = 30, 56, 66, 74, 92
+    DOOR = Vector((.30, .30, 0)); d = running(M, h, 24, (0, 0), go, .75).root - running(M, h, 4, (0, 0), go, .75).root; start = (DOOR.x - d.x, DOOR.y - d.y)  # at the doorway on picture 20
+    run = lambda f: running(M, h, f + 4, start, go, .75)
+    def fn(f):
+        pant = 1.0 - .5 * smooth(catch, S.n, f); q = seated(M, h, f, pant)
+        if f < sit: r = run(min(f, 20)); sq = q; q = r.blend(q, smooth(16, sit, f)); q.left, q.fwd, q.O, q.g = sq.left, sq.fwd, sq.O, sq.g  # ducks as he comes under the roof, then drops to sitting
+        k = smooth(reach, flick - 2, f) * (1 - smooth(catch + 4, back, f)); kn = q.heads()['ShinR'] + Z * .09 - q.left * .03; tip = Vector(STOVE) .to_3d() + Z * (h(*STOVE) + .16) - q.fwd * .06
+        q.palm = M.hand(q, 'R', kn.lerp(tip, k), q.fwd * .8 - Z * .5, -Z if k < .5 else -q.left, 24, 10); return q
+    M.act(S, fn); stove(h, catch, S.n); lamp('SPOT', (.35, -1.2, 1.3), (.6, .7, 1), 90, .4, to=(-.1, 1.0, .4), spot_size=.6)  # faint night through the doorway
+    lt = cyl('lighter', .008, .045, mat('lighter', (.55, .08, .06), .35), seg=10); fl = lathe('lflame', [(0, 0), (.007, .008), (.004, .02), (0, .032)], light_mat('lflame', (1, .7, .3), 60), seg=10); fl.parent = lt; fl.location = (0, 0, .026)
+    L = lamp('POINT', (0, 0, 0), (1, .65, .3), 0, .02, name='lighterlight'); L.parent = lt; L.location = (0, 0, .04)
+    for f in range(1, S.n + 1, 2):
+        pm = fn(f).palm; show = reach - 6 <= f <= back; lt.location = pm + Z * .03; lt.scale = (1,) * 3 if show else (.001,) * 3; on = 1 if flick <= f <= catch + 6 else 0
+        fl.scale = (on + .001,) * 3; L.data.energy = 22 * on; lt.keyframe_insert('location', frame=f); lt.keyframe_insert('scale', frame=f); fl.keyframe_insert('scale', frame=f); L.data.keyframe_insert('energy', frame=f)
+    for o in (lt, fl, L.data): J.step(o)
+    p = fn(S.n); chambered(p.heads()['FootL'] + p.left * .26 - p.fwd * .02 + Z * (.125 - .02))
+    c = J.lens((.75, -2.6, .95), (.1, .4, .6), 30, 2.8, 3.0); c.rotation_mode = 'QUATERNION'; cut = 28
+    for f, loc, to in ((1, (.75, -2.6, .95), (.0, .2, .7)), (cut - 1, (.65, -2.3, .9), (.1, .4, .6)),  # outside: he makes the doorway and ducks in
+                       (cut, (.58, 1.72, .78), (-.05, .95, .42)), (S.n, (.55, 1.66, .74), (-.02, .98, .42))):  # inside, by the door: him, the lighter, the fire
+        loc, to = Vector(loc), Vector(to); c.location = loc; c.rotation_quaternion = (to - loc).to_track_quat('-Z', 'Y'); c.data.dof.focus_distance = (to - loc).length; c.data.lens = 30 if f < cut else 17
+        for k in ('location', 'rotation_quaternion'): c.keyframe_insert(k, frame=f)
+        c.data.keyframe_insert('dof.focus_distance', frame=f); c.data.keyframe_insert('lens', frame=f)
+    J.step(c)
+    C.draw(S, 1.2)
 
 
 def flask(S):
     """The bottle in the lightning: the gravel at the top, a little chamber of clean water under it, a cap on the bottom."""
-    K, h = hutset(S); M = C.Man(); fn = lambda f: seated(M, h, f, .4); M.act(S, fn); p = fn(1); at = p.heads()['FootL'] + p.left * .16 + p.fwd * .18 + Z * (.125 - .02); chambered(at)
-    c = J.lens(at + Vector((.05, -.42, .09)), at + Vector((0, 0, .06)), 50, 6.0, .42); c.rotation_mode = 'QUATERNION'; a, b = S.f('underneath'), S.f('capped')
+    K, h = hutset(S); M = C.Man(); fn = lambda f: seated(M, h, f, .4); M.act(S, fn); p = fn(1); at = p.heads()['FootL'] + p.left * .26 - p.fwd * .02 + Z * (.125 - .02); chambered(at)
+    c = J.lens(at + Vector((.05, .42, .09)), at + Vector((0, 0, .06)), 50, 6.0, .42); c.rotation_mode = 'QUATERNION'; a, b = S.f('underneath'), S.f('capped')
     for f in range(1, S.n + 1, 2):
-        z = mix(.07, -.035, smooth(a - 6, a + 14, f)); z = mix(z, -.12, smooth(b - 4, b + 12, f)); loc = at + Vector((.04, -mix(.42, .30, smooth(0, S.n, f)), z + .02)); to = at + Vector((0, 0, z))
+        z = mix(.07, -.035, smooth(a - 6, a + 14, f)); z = mix(z, -.12, smooth(b - 4, b + 12, f)); loc = at + Vector((.04, mix(.42, .30, smooth(0, S.n, f)), z + .02)); to = at + Vector((0, 0, z))
         c.location = loc; c.rotation_quaternion = (to - loc).to_track_quat('-Z', 'Y'); c.data.dof.focus_distance = (to - loc).length; c.keyframe_insert('location', frame=f); c.keyframe_insert('rotation_quaternion', frame=f); c.data.keyframe_insert('dof.focus_distance', frame=f)
-    J.step(c); lamp('SPOT', at + Vector((-.6, -.5, .5)), (.8, .9, 1), 25, .03, to=at, spot_size=.6); C.draw(S, 1.2)
+    lamp('SPOT', at + (Vector(STOVE).to_3d() + Z * .25 - at).normalized() * .45, (1, .62, .3), 9, .05, to=at, spot_size=.7)  # the fire's light on the bottle
+    J.step(c); stove(h, -30, S.n, power=14); C.draw(S, 1.2)
 
 
 def drink(S):
     """I drank every drop: the bottle on its side by his boot, cap off, the little chamber empty."""
-    K, h = hutset(S); M = C.Man(); fn = lambda f: seated(M, h, f, .3); M.act(S, fn); p = fn(1); at = p.heads()['FootL'] + p.left * .16 + p.fwd * .18 + Z * (.125 - .02); chambered(at, empty=True)
-    J.lens(at + Vector((.10, -.48, .16)), at + Vector((0, 0, -.08)), 45, 5.6, .5); lamp('SPOT', at + Vector((-.6, -.5, .5)), (.8, .9, 1), 25, .03, to=at, spot_size=.6); C.draw(S, 1.2)
+    K, h = hutset(S); M = C.Man(); fn = lambda f: seated(M, h, f, .3); M.act(S, fn); p = fn(1); at = p.heads()['FootL'] + p.left * .26 - p.fwd * .02 + Z * (.125 - .02); chambered(at, empty=True)
+    J.lens(at + Vector((.10, .48, .16)), at + Vector((0, 0, -.08)), 45, 5.6, .5); at = Vector(at); lamp('SPOT', at + (Vector(STOVE).to_3d() + Z * .25 - at).normalized() * .45, (1, .62, .3), 9, .05, to=at, spot_size=.7); stove(h, -30, S.n, power=14); C.draw(S, 1.2)  # the fire's light on the bottle
 
 
 def fever(S, push=False):
     """Grey morning. He lies curled up inside the hut, shaking."""
-    K, h = hutset(S, False); M = C.Man(False); at = (HUT.x, HUT.y); hd = (HUT.x - .55, HUT.y - 1.35); M.act(S, lambda f: lying(M, h, at, 0, f, head=hd)); H = lying(M, h, at, 0, 1, head=hd).heads()['Head']  # he fell asleep where he sat, in the doorway
+    K, h = hutset(S, False); M = C.Man(False); at = (HUT.x, HUT.y); hd = (-.38, .95); M.act(S, lambda f: lying(M, h, at, 0, f, head=hd)); H = lying(M, h, at, 0, 1, head=hd).heads()['Head']  # where he sat by the fire, inside
+    stove(h, ash=True); chambered(Vector((STOVE[0] - .05, STOVE[1] - .32, h(STOVE[0], STOVE[1] - .32) + .125)), empty=True)
+    lamp('SPOT', (H.x + .6, H.y - 2.4, 1.4), (.9, .93, 1), 90, .3, to=H, spot_size=.7)  # grey morning through the doorway
     if push:
-        c = J.lens(H + Vector((.3, -1.6, .4)), H, 40, 2.4, 1.6); c.rotation_mode = 'QUATERNION'
-        for f in (1, S.n): k = smooth(1, S.n, f); loc = H + Vector((mix(.3, .10, k), -mix(1.6, .55, k), mix(.4, .14, k))); c.location = loc; c.rotation_quaternion = (H - loc).to_track_quat('-Z', 'Y'); c.data.dof.focus_distance = (H - loc).length; c.keyframe_insert('location', frame=f); c.keyframe_insert('rotation_quaternion', frame=f); c.data.keyframe_insert('dof.focus_distance', frame=f)
-    else: J.lens(H + Vector((.75, -2.5, .75)), H + Vector((.6, 0, -.05)), 30, 3.0, 2.6)
+        c = J.lens(H + Vector((.14, -.48, .3)), H, 24, 2.4, .55); c.rotation_mode = 'QUATERNION'
+        for f in (1, S.n): k = smooth(1, S.n, f); loc = H + Vector((mix(.14, .05, k), -mix(.48, .3, k), mix(.3, .12, k))); c.location = loc; c.rotation_quaternion = (H - loc).to_track_quat('-Z', 'Y'); c.data.dof.focus_distance = (H - loc).length; c.keyframe_insert('location', frame=f); c.keyframe_insert('rotation_quaternion', frame=f); c.data.keyframe_insert('dof.focus_distance', frame=f)
+    else: J.lens(H + Vector((.12, -.5, .32)), H + Vector((.08, 0, -.1)), 20, 3.0, .55)
     if S.job.get('wide'): J.lens((0, -.5, 14) if S.job['wide'] == 2 else (2.6, -4.6, 2.8), (0, 0, 0) if S.job['wide'] == 2 else (HUT.x, HUT.y - .8, .3), 28)
     C.draw(S, 1.1)
 
