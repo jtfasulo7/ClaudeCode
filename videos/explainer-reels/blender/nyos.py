@@ -174,11 +174,11 @@ def shot(S, k, t0):
         def at(a): return Vector((CX + math.sin(a) * 95, -(CZ + math.cos(a) * 95), YL + 45))
         keys, L = [(1, at(.5), Vector((CX, -CZ, YL))), (e // 2, at(.32), Vector((CX, -CZ, YL))), (e, at(.15), Vector((CX, -CZ, YL)))], 40
     elif k == 'fountain':
-        c = Vector((CX + 8, -(CZ + 38), YL + 4)); keys, L = [(f, c, Vector((CX, -CZ, YL + 1 + 5 * smooth(36.5, 38.6, T(f))))) for f in range(1, e + 1, 6)] + [(e, c, Vector((CX, -CZ, YL + 6)))], 46
+        c = Vector((CX + 8, -(CZ + 38), YL + 4)); keys, L = [(f, c, Vector((CX, -CZ, YL + 1 + 5 * smooth(36.5, 38.6, T(f))))) for f in range(1, e, 6)] + [(e, c, Vector((CX, -CZ, YL + 6)))], 46
     elif k == 'spill': keys, L = [(1, P(-40, -80, 30), Vector((CX, -(CZ + 50), YL + 2))), (e, P(-40, -80, 30), Vector((CX, -(CZ + 50), YL + 2)))], 46
     elif k == 'flood':
         def at(f): t = T(f); z = min(front(t), 120); return f, P(32, z + 26, 16 - 10 * smooth(47, 49.5, t)), P(0, z - 6, 2)
-        keys, L = [at(f) for f in range(1, e + 1, 10)] + [at(e)], 46
+        keys, L = [at(f) for f in range(1, e, 10)] + [at(e)], 46
     elif k == 'reach': keys, L = [(1, P(-30, 110, 22), P(0, 72)), (e, P(-28, 108, 21), P(0, 72))], 42
     elif k == 'fire': x, z = HERO_FIRE; keys, L = [(1, P(x - 3.2, z + 3.6, 1.6), P(x, z, .5)), (e, P(x - 3.0, z + 3.4, 1.5), P(x, z, .5))], 34
     elif k == 'lamp2': keys, L = [(1, P(hx + 1.2, hz + 6, 1.3), P(hx, hz + 1.6, .8)), (e, P(hx + 1.2, hz + 5.8, 1.3), P(hx, hz + 1.6, .8))], 34

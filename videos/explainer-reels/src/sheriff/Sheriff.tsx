@@ -10,10 +10,11 @@ import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import {clone as cloneRig} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {clamp, fbm, mix, rng, smooth, TAU} from '../engine/surfaces';
 import {crown, finish, flame, load, scanned, type Assets} from './look';
+import {cruiser, drive, porch, room} from './house';
 
 /** Sheriff film, code engine. Metres, y up. The sphere hit at the origin; its trail runs off toward -z (east, to the city).
  * Shots: 'aerial' (the pull-back reveal, clean film) and 'bodycam' (James walking up to the officers, found footage). */
-export type ShotId = 'aerial' | 'bodycam';
+export type ShotId = 'aerial' | 'bodycam' | 'room' | 'porch' | 'drive' | 'dash' | 'rim';
 
 const R = 95, DEPTH = 26; // crater radius and depth
 const trailX = (z: number) => 38 * Math.sin(z / 900) + 12 * Math.sin(z / 260);
@@ -55,7 +56,7 @@ const terrain = (A: Assets, half: number, cx: number, cz: number, n: number) => 
     s.uniforms.map2 = {value: bm.map}; s.uniforms.n2 = {value: bm.normalMap};
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float burn;attribute float heat;varying float vB;varying float vH;varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB=burn;vH=heat;vW=(modelMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D map2;uniform sampler2D n2;varying float vB;varying float vH;varying vec3 vW;')
-      .replace('#include <map_fragment>', `float far=smoothstep(60.,500.,distance(vW,cameraPosition));vec2 tu=vMapUv*mix(1.,.09,far);vec4 g1=texture2D(map,tu);vec4 g2=texture2D(map2,tu*.71);float macro=.75+.5*texture2D(map,vW.xz*.0021).g;diffuseColor*=mix(g1*macro,g2*vec4(.55,.5,.48,1.),vB);`)
+      .replace('#include <map_fragment>', `float far=smoothstep(25.,300.,distance(vW,cameraPosition));vec2 tu=vMapUv*mix(1.,.09,far);vec4 g1=texture2D(map,tu);vec4 g2=texture2D(map2,tu*.71);float macro=.75+.5*texture2D(map,vW.xz*.0021).g;diffuseColor*=mix(g1*macro,g2*vec4(.55,.5,.48,1.),vB);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nfloat cr=clamp(vH,0.,1.);vec2 w2=vW.xz;float n1=texture2D(map2,w2*.013).r,n2=texture2D(map2,w2*.031+.3).g;float crack=smoothstep(.06,0.,abs(n1-.5))*.8+smoothstep(.04,0.,abs(n2-.5))*.5;diffuseColor.rgb*=1.-.6*cr;totalEmissiveRadiance+=vec3(.35,.7,1.)*(crack*cr*4.+pow(cr,14.)*4.)+vec3(1.,.35,.08)*crack*smoothstep(.0,.4,cr)*(1.-cr)*1.2+vec3(1.,.3,.05)*smoothstep(.12,.3,cr)*(1.-smoothstep(.45,.6,cr))*smoothstep(.07,.2,n2)*2.5*smoothstep(95.,125.,length(vW.xz));`);
   };
   const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; return mesh;
@@ -179,18 +180,23 @@ const mover = (A: Assets, move: keyof Assets['moves'], at: [number, number], fac
 };
 
 const world = (A: Assets, shot: ShotId): Built => {
+  const ground = shot === 'bodycam' || shot === 'dash';
+  if (shot === 'room') return room(A);
+  if (shot === 'porch') return porch(A);
+  if (shot === 'drive') return drive(A);
   const scene = new THREE.Scene(); scene.environment = A.sky; scene.add(sky()); scene.environmentIntensity = 0.35; scene.environmentRotation.set(0, 2.2, 0);
   const moon = new THREE.DirectionalLight('#9db4ff', shot === 'aerial' ? 1.3 : 0.55); moon.position.set(-600, 900, 400); scene.add(moon, moon.target);
   const r = rng(7);
   // the sphere's heart: a hot core at the bottom of the crater lighting everything blue
   const core = new THREE.PointLight('#5fb0ff', 0, 0, 2); core.position.set(0, height(0, 0) + 6, 0); scene.add(core);
-  if (shot === 'aerial') {
+  if (shot === 'aerial' || shot === 'rim') {
     scene.fog = new THREE.FogExp2('#141a26', 0.00016);
     scene.add(terrain(A, 6000, 0, -5000, 1100));
     scene.add(wreck(A, 2400, 5000, 23));
     const crater = terrain(A, 330, 0, -60, 520); crater.position.y = 0.4; (crater.material as THREE.Material).polygonOffset = true; (crater.material as THREE.Material).polygonOffsetFactor = -2; scene.add(crater); // fine mesh over the crater so its bowl and cracks hold up
     const camAt = new THREE.Vector3(30, 560, 860);
-    scene.add(forest(A, [-2600, 2600, -9000, 900], 9.5, (x, z) => Math.hypot(x - camAt.x, z - camAt.z) < 1100, 3, 1.6));
+    const walkClear = (x: number, z: number) => { const ax = 130, az = 185, bx = 60, bz = 85, dx = bx - ax, dz = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - u * dx, z - az - u * dz) > 9; }; // the deputies' track up to the crest
+    scene.add(forest(A, [-2600, 2600, -9000, 900], 9.5, (x, z) => Math.hypot(x - camAt.x, z - camAt.z) < 1100, 3, 1.6, walkClear));
     scene.add(shards(60, (q) => { const a = q() * TAU, d = R * (0.3 + q() * 1.9); return [Math.cos(a) * d, Math.sin(a) * d]; }, 11, 3.5));
     // trees burning around the rim and down the trail
     const spots: [number, number, number][] = [];
@@ -202,29 +208,111 @@ const world = (A: Assets, shot: ShotId): Built => {
     // the city it's heading for: a warm dome of light on the horizon, at the end of the trail
     const glow = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float k=exp(-pow(p.y*2.6,2.))*exp(-pow(p.x*1.6,2.));gl_FragColor=vec4(vec3(1.,.55,.22)*k*.55,1.);}'}));
     glow.position.set(trailX(-10800) + 300, -200, -10800); glow.scale.set(2600, 900, 1200); scene.add(glow);
-    const cam = new THREE.PerspectiveCamera(46, 9 / 16, 1, 40000); cam.position.copy(camAt); cam.lookAt(0, -40, -1300);
-    return {scene, cam, tick: F.tick, look: {barrel: 0, split: 0.0008, sat: 0.85, vig: 0.6, grain: 0.03, tint: new THREE.Vector3(0.96, 1, 1.06)}, bloom: [0.55, 0.7, 0.85], exposure: 1.25};
+    // the officers' flashlights and light bars, specks on the west rim
+    const E0: [number, number] = [-R * 1.72, 18], speck = (c: string, x: number, z: number, k = 1) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.6 * k, 8, 6), new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(30)})); m.position.set(x, height(x, z) + 1.4, z); scene.add(m); return m; };
+    speck('#e8f0ff', E0[0] + 2.5, E0[1] - 1.4); speck('#e8f0ff', E0[0] + 4.8, E0[1] + 3.6); speck('#e8f0ff', -R - 4, -8); const bars = [speck('#ff2030', E0[0] - 9, E0[1] + 9, 1.4), speck('#2050ff', E0[0] - 9.6, E0[1] + 8, 1.4), speck('#ff2030', E0[0] - 14, E0[1] + 2, 1.4), speck('#2050ff', E0[0] - 14.6, E0[1] + 1, 1.4)];
+    const cam = new THREE.PerspectiveCamera(46, 9 / 16, 1, 40000), look = new THREE.Vector3(0, -40, -1300), P0 = new THREE.Vector3(-170, 130, 150), L0 = new THREE.Vector3(-20, -15, -50);
+    const place = (t: number) => { const u = smooth(0, 15.5, t), e = u * u * (3 - 2 * u); cam.position.lerpVectors(P0, camAt, e); cam.position.x += 40 * Math.sin(e * Math.PI); cam.lookAt(new THREE.Vector3().lerpVectors(L0, look, smooth(0, 13, t))); }; place(15.5);
+    if (shot === 'rim') { // at the crater's edge on foot: bodycam, Ruiz just off frame left swings his flashlight from the crater to the dark beyond it
+      cam.fov = 78; cam.near = 0.1; cam.updateProjectionMatrix(); scene.add(cam);
+      const torch = new THREE.SpotLight('#e8f0ff', 40, 60, 0.36, 0.5, 1.6); cam.add(torch, torch.target); torch.position.set(0.18, -0.35, 0); torch.target.position.set(0.1, -0.6, -6);
+      const sp = new THREE.SpotLight('#e8f0ff', 0, 500, 0.16, 0.5, 1.1), from = new THREE.Vector3(55.5, height(55.5, 83) + 1.45, 83); sp.position.copy(from); sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); scene.add(sp, sp.target);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(7, 90, 32, 1, true).translate(0, -45, 0).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying vec3 p;varying vec3 n;varying vec3 v;void main(){p=position;n=normalize(normalMatrix*normal);vec4 w=modelViewMatrix*vec4(position,1.);v=normalize(-w.xyz);gl_Position=projectionMatrix*w;}', fragmentShader: 'varying vec3 p;varying vec3 n;varying vec3 v;void main(){float along=clamp(p.z/90.,0.,1.);float edge=pow(abs(dot(n,v)),1.5);gl_FragColor=vec4(vec3(.55,.62,.75)*(1.-along)*(1.-along)*edge*.12,1.);}'}));
+      cone.position.copy(from); scene.add(cone);
+      type K = [number, number, number, number, number, number]; const keys: K[] = [[0, 118, 168, 64, 91, -5], [6, 64, 91, 0, 0, 0], [9, 57, 81, 0, 0, 0], [11, 57, 81, 0, 0, 0], [14.5, 57, 81, -20, -420, -2], [18, 57, 81, -22, -460, -2]];
+      // the walk up (0-6 s): behind Ruiz along ground the shell already burned out, brush still burning on both sides
+      const WA = new THREE.Vector2(118, 168), WB = new THREE.Vector2(64, 91), wd = WB.clone().sub(WA).normalize(), wn = new THREE.Vector2(-wd.y, wd.x), wr = rng(19), wspots: [number, number, number][] = [];
+      for (let i = 0; i < 16; i++) { const f = wr(), side = i % 2 ? 1 : -1, c = WA.clone().lerp(WB, f).addScaledVector(wn, side * (13 + wr() * 9)); wspots.push([c.x, c.y, 4 + wr() * 4]); }
+      const WF = fires(wspots, 9, 0.8); scene.add(WF.g); WF.g.traverse((o: any) => { if (o.material?.uniforms?.power) o.material.uniforms.power.value *= 0.45; }); // close to the lens: calmer, so they read as flames and not white blobs
+      const ruizAt = (t: number) => { const u = smooth(-0.4, 6.3, t), c = new THREE.Vector2(112, 160).lerp(new THREE.Vector2(55.5, 83), u); return new THREE.Vector3(c.x, height(c.x, c.y) + 1.45, c.y); };
+      const rimTick = (t: number) => {
+        F.tick(t); WF.tick(t); let k = 0; while (k < keys.length - 2 && t > keys[k + 1][0]) k++; const a = keys[k], b = keys[k + 1], u = smooth(a[0], b[0], t), v = a.map((x, i) => mix(x, b[i], u)), mv = b[1] !== a[1] ? Math.sin(u * 30) : 0;
+        cam.position.set(v[1] + 0.02 * Math.sin(t * 1.7), height(v[1], v[2]) + 1.55 + 0.025 * Math.abs(mv), v[2]); cam.lookAt(v[3], height(v[3], v[4]) + 1.55 - v[5], v[4]); cam.rotateZ(0.03 + 0.01 * mv + 0.008 * Math.sin(t * 0.8));
+        const w = smooth(9.6, 14.0, t), rp = ruizAt(t), ahead = rp.clone().add(new THREE.Vector3(wd.x, 0, wd.y).multiplyScalar(25)), tgt = t < 6.3 ? ahead : new THREE.Vector3(mix(5, -25, w), 0, mix(-5, -330, w)); if (t >= 6.3) tgt.lerp(ahead, 1 - smooth(6.3, 7.3, t)); tgt.y = height(tgt.x, tgt.z); sp.position.copy(rp); cone.position.copy(rp); sp.target.position.copy(tgt); cone.lookAt(tgt); sp.intensity = 4000; cone.visible = true;
+        const ph = Math.floor(t * 5) % 2; bars.forEach((b2, i) => (b2.visible = (i % 2) === ph));
+      };
+      return {scene, cam, tick: rimTick, look: {barrel: 0.24, split: 0.0022, sat: 0.62, vig: 0.75, grain: 0.07, lift: new THREE.Vector3(0.03, 0.033, 0.036), tint: new THREE.Vector3(0.95, 1, 1.05)}, bloom: [0.45, 0.5, 0.9], exposure: 0.95};
+    }
+    return {scene, cam, tick: (t) => { F.tick(t); place(t); const ph = Math.floor(t * 5) % 2; bars.forEach((b, i) => (b.visible = (i % 2) === ph)); }, look: {barrel: 0, split: 0.0008, sat: 0.85, vig: 0.6, grain: 0.03, tint: new THREE.Vector3(0.96, 1, 1.06)}, bloom: [0.55, 0.7, 0.85], exposure: 1.25};
   }
-  // bodycam: on the crater's west rim, walking east toward three officers among burning trees
-  scene.fog = new THREE.FogExp2('#141016', 0.012);
+  // the ground shots, all in one place: 'dash' (driving in), 'bodycam' (walking up to the officers), 'rim' (at the crater's edge)
   const E: [number, number] = [-R * 1.72, 18]; // where the officers stand: in the trees, the crater's glow beyond them
-  scene.add(terrain(A, 260, E[0], E[1], 360));
-  const woods = forest(A, [E[0] - 220, E[0] + 140, E[1] - 200, E[1] + 200], 5.2, () => true, 9, 0.42, (x, z) => Math.hypot(x - E[0] - 1, z - E[1]) > 11 && !(x < E[0] && Math.abs(z - E[1] - 1) < 6 && x > E[0] - 40)); scene.add(woods);
+  const XS = E[0] - 16, ZS = E[1] + 3; // where James parks
+  const roadZ = (x: number) => ZS + 18 * Math.sin((XS - x) / 120) * smooth(XS - 30, XS - 140, x); // the county road curves in, then a dirt track to the trees
+  const onRoad = (x: number, z: number) => x < XS + 3 && x > XS - 520 && Math.abs(z - roadZ(x)) < 7;
+  scene.fog = new THREE.FogExp2('#141016', shot === 'dash' ? 0.006 : (shot as ShotId) === 'rim' ? 0.0045 : 0.012);
+  if (shot === 'dash') scene.add(terrain(A, 330, XS - 160, ZS, 520)); else scene.add(terrain(A, 260, E[0], E[1], 360));
+  const box: [number, number, number, number] = shot === 'dash' ? [XS - 470, E[0] + 70, ZS - 120, ZS + 120] : [E[0] - 220, 97, E[1] - 240, E[1] + 200];
+  const nearTest = shot === 'dash' ? (x: number, z: number) => Math.abs(z - roadZ(Math.min(x, XS))) < 55 || Math.hypot(x - E[0], z - E[1]) < 70 : () => true;
+  const woods = forest(A, box, shot === 'dash' ? 6 : 5.2, nearTest, 9, 0.42, (x, z) => Math.hypot(x - E[0] - 1, z - E[1]) > 11 && !onRoad(x, z) && !(x < E[0] && Math.abs(z - E[1] - 1) < 6 && x > E[0] - 40)); scene.add(woods);
+  scene.add(wreck(A, 2400, 5000, 23)); // the same torn swath the aerial shows
   scene.add(shards(18, (q) => [E[0] + 4.5 + q() * 22, E[1] - 9 + q() * 18], 4, 0.9));
-  const spots: [number, number, number][] = (woods.userData.spots as number[][]).filter(([x, z]) => { const d = Math.hypot(x - E[0], z - E[1]); return d > 10 && d < 55 && x > E[0] + 4 && Math.abs(z - E[1]) < (x - E[0] + 6) * 0.55; }).filter((_, i) => i % 3 === 0).slice(0, 9).map(([x, z, h]) => [x, z, h]);
-  const F = fires(spots, 2); scene.add(F.g); scene.userData.fires = JSON.stringify(spots.slice(0, 4).map((s) => s.map(Math.round))) + " E " + E;
-  for (const [x, z] of spots) { const l = new THREE.PointLight('#ff7a30', 260, 45, 2); l.position.set(x, height(x, z) + 5, z); scene.add(l); }
-  core.intensity = 2.5e4; core.position.set(E[0] + 120, height(E[0] + 110, E[1]) + 8, E[1]);
-  const lb = [new THREE.PointLight('#ff2030', 70, 40, 2), new THREE.PointLight('#2050ff', 70, 40, 2)]; lb[0].position.set(E[0] - 9, height(E[0] - 9, E[1] + 9) + 1.8, E[1] + 9); lb[1].position.set(E[0] - 9.6, height(E[0] - 9.6, E[1] + 8) + 1.8, E[1] + 8); scene.add(...lb); // a cruiser's light bar, just off frame
+  scene.add(shards(1, () => [E[0] - 6.3, E[1] - 0.4], 41, 0.55)); // the piece by the path ("It's hollow")
+  scene.add(shards(26, (q) => { const a = q() * TAU, d = R * (0.2 + q() * 0.75); return [Math.cos(a) * d, Math.sin(a) * d]; }, 12, 2.2)); // pieces in and around the crater
+  const all = woods.userData.spots as number[][];
+  const spots: [number, number, number][] = all.filter(([x, z]) => { const d = Math.hypot(x - E[0], z - E[1]); return d > 10 && d < 55 && x > E[0] + 4 && Math.abs(z - E[1]) < (x - E[0] + 6) * 0.55; }).filter((_, i) => i % 3 === 0).slice(0, 9).map(([x, z, h]) => [x, z, h]);
+  if (shot !== 'bodycam') spots.push(...all.filter(([x, z]) => { const r = Math.hypot(x, z); return r > 125 && r < 175 && z < 40; }).filter((_, i) => i % 9 === 0).slice(0, 10).map(([x, z, h]) => [x, z, h] as [number, number, number]));
+  const F = fires(spots, 2); scene.add(F.g);
+  for (const [x, z] of spots.slice(0, 9)) { const l = new THREE.PointLight('#ff7a30', shot === 'dash' ? 130 : 260, 45, 2); l.position.set(x, height(x, z) + 5, z); scene.add(l); }
+  core.intensity = (shot as ShotId) === 'rim' ? 6e4 : 2.5e4; if ((shot as ShotId) !== 'rim') core.position.set(E[0] + 120, height(E[0] + 110, E[1]) + 8, E[1]);
+  // Ruiz's cruiser, light bar going, parked where the trees open up
+  const RC = cruiser(); RC.g.position.set(E[0] - 10, height(E[0] - 10, E[1] + 10), E[1] + 10); RC.g.rotation.y = Math.PI / 2 + 0.5; scene.add(RC.g); RC.hlM.emissiveIntensity = 20;
+  const lb = [new THREE.PointLight('#ff2030', 70, 40, 2), new THREE.PointLight('#2050ff', 70, 40, 2)]; lb.forEach((l, i) => { l.position.set(E[0] - 10, RC.g.position.y + 2, E[1] + 10 + (i ? -0.4 : 0.4)); scene.add(l); });
   scene.add(officer(A, 'torch', [E[0] + 2.5, E[1] - 1.4], Math.PI / 2 + 0.25, true), officer(A, 'turned', [E[0] + 0.4, E[1] + 2.2], -Math.PI / 2 - 0.4, false), officer(A, 'hips', [E[0] + 4.8, E[1] + 3.6], Math.PI / 2 - 0.2, true));
-    // forest floor: ferns, fallen trunks, stumps and rocks, kept off the path he walks and the spot the officers stand
-  const rr = rng(21), litter = (src: THREE.Object3D, n: number, s0: number, s1: number, ok: (x: number, z: number) => boolean) => { for (let i = 0; i < n; i++) { const x = E[0] - 14 + rr() * 50, z = E[1] - 22 + rr() * 44; if (!ok(x, z)) continue; const o = src.clone(true); o.traverse((c: any) => { if (c.isMesh) c.castShadow = c.receiveShadow = true; }); o.scale.setScalar(s0 + rr() * (s1 - s0)); o.position.set(x, height(x, z) - 0.05, z); o.rotation.y = rr() * TAU; scene.add(o); } };
-  const clear = (x: number, z: number) => Math.hypot(x - E[0] - 2.5, z - E[1] - 1) > 4.2 && !(x < E[0] + 2 && Math.abs(z - E[1] - 1) < 0.7);
-  litter(A.fern, 1400, 1.0, 2.2, clear); litter(A.stump, 14, 0.8, 1.4, clear); litter(A.log, 16, 2.4, 3.2, clear);
-  scene.add(forest(A, [E[0] - 30, E[0] + 60, E[1] - 40, E[1] + 40], 4.5, () => true, 31, 0.4, (x, z) => clear(x, z) && Math.hypot(x - E[0] - 2, z - E[1] - 1) > 9, 0.12)); // young spruce under the old ones litter(A.boulder, 18, 0.25, 0.8, clear);
-  const camP = new THREE.Vector3(E[0] - 6.5, height(E[0] - 6.5, E[1] + 1) + 1.32, E[1] + 1), cam = new THREE.PerspectiveCamera(78, 9 / 16, 0.1, 2000); cam.position.copy(camP); cam.lookAt(E[0] + 8, camP.y - 0.15, E[1] - 0.5); cam.rotateZ(0.035);
-  const W = mover(A, 'walk', [E[0] + 3.5, E[1] - 1.5], -Math.PI / 2); scene.add(W.o); scene.userData.walker = W.o; // test: a walking officer
-  return {scene, cam, tick: (t) => { F.tick(t); W.tick(t); }, look: {barrel: 0.24, split: 0.0022, sat: 0.62, vig: 0.75, grain: 0.07, lift: new THREE.Vector3(0.03, 0.033, 0.036), tint: new THREE.Vector3(0.95, 1, 1.05)}, bloom: [0.45, 0.5, 0.9], exposure: 0.9};
+  const W = mover(A, 'search', [E[0] + 7, E[1] - 4], -0.6); scene.add(W.o); // a fourth officer, crouched over the pieces
+  // forest floor: ferns, fallen trunks, stumps and rocks, kept off the path he walks and the spot the officers stand
+  const rr = rng(21), litter = (src: THREE.Object3D, n: number, s0: number, s1: number, ok: (x: number, z: number) => boolean, x0 = E[0] - 14, z0 = E[1] - 22, w = 50, d = 44) => { for (let i = 0; i < n; i++) { const x = x0 + rr() * w, z = z0 + rr() * d; if (!ok(x, z)) continue; const o = src.clone(true); o.traverse((c: any) => { if (c.isMesh) c.castShadow = c.receiveShadow = true; }); o.scale.setScalar(s0 + rr() * (s1 - s0)); o.position.set(x, height(x, z) - 0.05, z); o.rotation.y = rr() * TAU; scene.add(o); } };
+  const path = (x: number, z: number) => x < E[0] - 2 && x > E[0] - 18 && Math.abs(z - (E[1] + 1 + (x - E[0] + 2) * -0.16)) < 1.1;
+  const clear = (x: number, z: number) => Math.hypot(x - E[0] - 2.5, z - E[1] - 1) > 4.2 && !path(x, z) && Math.hypot(x - E[0] + 6.3, z - E[1] + 0.4) > 1.3 && Math.hypot(x - XS, z - ZS) > 4 && Math.hypot(x - E[0] + 10, z - E[1] - 10) > 4 && !onRoad(x, z);
+  if ((shot as ShotId) !== 'rim') { litter(A.fern, 1400, 1.0, 2.2, clear); litter(A.stump, 14, 0.8, 1.4, clear); litter(A.log, 16, 2.4, 3.2, clear); litter(A.boulder, 18, 0.25, 0.8, clear); scene.add(forest(A, [E[0] - 30, E[0] + 60, E[1] - 40, E[1] + 40], 4.5, () => true, 31, 0.4, (x, z) => clear(x, z) && Math.hypot(x - E[0] - 2, z - E[1] - 1) > 9, 0.12)); }
+  else litter(A.boulder, 60, 0.4, 1.4, () => true, 20, 50, 70, 60);
+  const looks = {barrel: 0.24, split: 0.0022, sat: 0.62, vig: 0.75, grain: 0.07, lift: new THREE.Vector3(0.03, 0.033, 0.036), tint: new THREE.Vector3(0.95, 1, 1.05)};
+  const cam = new THREE.PerspectiveCamera(78, 9 / 16, 0.1, 3000);
+  if (shot === 'dash') {
+    // the road: asphalt with a yellow centre line, then a dirt track the last stretch into the trees
+    const N = 600, X0 = XS - 520, pos: number[] = [], uvs: number[] = [], idx: number[] = [];
+    for (let i = 0; i <= N; i++) { const x = X0 + (i / N) * (XS + 2 - X0), z = roadZ(x); for (const s of [-1, 1]) { const zz = z + s * 3.6; pos.push(x, Math.max(height(x, zz), height(x, z)) + 0.07, zz); uvs.push(x, s); } if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); rg.setIndex(idx); rg.computeVertexNormals();
+    const rm = new THREE.ShaderMaterial({lights: false, fog: true, uniforms: {...THREE.UniformsLib.fog, XS: {value: XS}}, vertexShader: '#include <fog_pars_vertex>\nvarying vec2 u;varying vec3 w;void main(){u=uv;w=position;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;\n#include <fog_vertex>\n}',
+      fragmentShader: '#include <fog_pars_fragment>\nuniform float XS;varying vec2 u;varying vec3 w;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){float dirt=smoothstep(XS-70.,XS-40.,u.x);vec3 c=mix(vec3(.05,.05,.055),vec3(.11,.09,.07),dirt)*(.8+.4*h(floor(w.xz*8.)));float line=(1.-dirt)*step(abs(u.y),.03)*step(.5,fract(u.x/9.));c=mix(c,vec3(.55,.42,.08),line);float edge=(1.-dirt)*step(.93,abs(u.y))*step(abs(u.y),.97);c=mix(c,vec3(.5),edge);gl_FragColor=vec4(c,1.);\n#include <fog_fragment>\n}'});
+    scene.add(new THREE.Mesh(rg, rm));
+    // smoke drifting across the road as it gets close
+    const sm = new THREE.Group(); for (let i = 0; i < 40; i++) { const x = XS - 260 + i * 6 + (rr() - 0.5) * 4, z = roadZ(x) + (rr() - 0.5) * 14, sp = new THREE.Sprite(new THREE.SpriteMaterial({map: (F.g.children.find((c) => (c as any).isSprite) as THREE.Sprite)?.material.map, color: '#6a5a52', transparent: true, opacity: 0.12, depthWrite: false})); sp.position.set(x, height(x, z) + 2 + rr() * 4, z); sp.scale.setScalar(9 + rr() * 8); sp.userData.v = rr(); sm.add(sp); } scene.add(sm);
+    const car = cruiser(); car.hlM.emissiveIntensity = 30; scene.add(car.g); car.g.traverse((c: any) => { if (c.isMesh && c.material.clearcoat !== undefined) c.material.envMapIntensity = 0.15; }); // a dark hood, not a mirror car.lights(1, 0);
+    const hl = [-0.6, 0.6].map((x) => { const l = new THREE.SpotLight('#fff1dc', 380, 140, 0.42, 0.45, 1.6); l.position.set(x, 0.8, 2.5); l.target.position.set(x * 3, -0.6, 40); car.g.add(l, l.target); return l; }); hl[0].castShadow = true; hl[0].shadow.mapSize.set(1024, 1024);
+    const bar = [new THREE.PointLight('#ff1020', 0, 18, 2), new THREE.PointLight('#1040ff', 0, 18, 2)]; bar[0].position.set(0.4, 1.9, -0.2); bar[1].position.set(-0.4, 1.9, -0.2); car.g.add(...bar);
+    car.g.add(cam); cam.position.set(0.05, 1.42, 1.05); cam.rotation.set(0.03, Math.PI, 0); // dash camera on the windscreen, looking forward (+z)
+    const L = 22 * 13 + 22 * 4 / 2, S = (t: number) => (t < 13 ? 22 * t : t < 17 ? 22 * 13 + 22 * (t - 13) - 2.75 * (t - 13) ** 2 : L), q = new THREE.Vector3();
+    const tick = (t: number) => {
+      F.tick(t); W.tick(t); const x = XS - L + S(t), z = roadZ(x), y = height(x, z), dz = roadZ(x + 0.5) - z, bump = t < 17 ? 0.012 * Math.sin(t * 13) * Math.sin(t * 3.1) : 0;
+      car.g.position.set(x, y + bump + (S(t) > L - 55 ? 0.03 * Math.sin(t * 21) : 0), z); car.g.rotation.set(0, Math.atan2(1, dz * 2), 0); // nose along the road
+      const ph = Math.floor(t * 5) % 2; bar.forEach((b, i) => (b.intensity = i === ph ? 5 : 0.3)); car.lights(1, t);
+      sm.children.forEach((c) => { const sp = c as THREE.Sprite; sp.material.rotation = t * 0.1 + sp.userData.v * 6; });
+      const ph2 = Math.floor(t * 4.3) % 2; lb[0].intensity = ph2 ? 70 : 4; lb[1].intensity = ph2 ? 4 : 70; RC.lights(1, t * 0.86);
+    };
+    return {scene, cam, tick, look: {...looks, barrel: 0.3, split: 0.003, sat: 0.55, grain: 0.08}, bloom: [0.45, 0.5, 0.92], exposure: 0.8};
+  }
+  // walking: James's own flashlight, a step bob and a little sway
+  const torch = new THREE.SpotLight('#e8f0ff', (shot as ShotId) === 'rim' ? 35 : 220, 60, 0.36, 0.5, 1.6); torch.castShadow = true; torch.shadow.mapSize.set(1024, 1024); torch.shadow.bias = -0.0004; cam.add(torch, torch.target); torch.position.set(0.18, -0.35, 0); torch.target.position.set(0.1, -0.6, -6); scene.add(cam);
+  type K = [number, number, number, number, number, number]; // t, x, z, look x, look z, look drop
+  const keys: K[] = shot === 'bodycam'
+    ? [[0, E[0] - 14, E[1] + 3.6, E[0] - 4, E[1] + 1, 0.2], [3.6, E[0] - 8.4, E[1] + 1.3, E[0] - 6.3, E[1] - 0.4, 1.15], [9.2, E[0] - 8.3, E[1] + 1.2, E[0] - 6.3, E[1] - 0.4, 1.1], [11.5, E[0] - 6.2, E[1] + 1.1, E[0] + 3, E[1] - 0.5, 0.2], [14.5, E[0] - 2.6, E[1] + 1.1, E[0] + 2.5, E[1] - 1.2, 0.1], [20, E[0] - 2.4, E[1] + 1.2, E[0] + 3, E[1] + 1, 0.1]]
+    : [[0, 64, 91, 0, 0, 0], [3, 57, 81, 0, 0, 0], [5, 57, 81, 0, 0, 0], [8, 57, 81, -18, -210, 0.4], [12, 57, 81, -20, -230, 0.3]];
+  const at = (t: number) => { let k = 0; while (k < keys.length - 2 && t > keys[k + 1][0]) k++; const a = keys[k], b = keys[k + 1], u = smooth(a[0], b[0], t); return {k, u, moving: b[1] !== a[1] || b[2] !== a[2], v: a.map((x, i) => mix(x, b[i], u))}; };
+  const beam = (shot as ShotId) === 'rim' ? (() => { // Ruiz, just off frame left, swings his flashlight from the crater to the dark beyond it
+    const sp = new THREE.SpotLight('#e8f0ff', 2500, 400, 0.2, 0.5, 1.2); const from = new THREE.Vector3(55.5, height(55.5, 83) + 1.45, 83); sp.position.copy(from); scene.add(sp, sp.target);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(6, 80, 32, 1, true).translate(0, -40, 0).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying vec3 p;varying vec3 n;varying vec3 v;void main(){p=position;n=normalize(normalMatrix*normal);vec4 w=modelViewMatrix*vec4(position,1.);v=normalize(-w.xyz);gl_Position=projectionMatrix*w;}', fragmentShader: 'varying vec3 p;varying vec3 n;varying vec3 v;void main(){float along=clamp(p.z/80.,0.,1.);float edge=pow(abs(dot(n,v)),1.5);gl_FragColor=vec4(vec3(.55,.62,.75)*(1.-along)*(1.-along)*edge*.12,1.);}'}));
+    cone.position.copy(from); scene.add(cone);
+    return (t: number) => { const u = smooth(3.6, 7.6, t), tgt = new THREE.Vector3(mix(5, -22, u), 0, mix(-5, -200, u)); tgt.y = height(tgt.x, tgt.z); sp.target.position.copy(tgt); cone.lookAt(tgt); sp.intensity = 2500 * smooth(3.0, 3.4, t); cone.visible = t > 3.0; };
+  })() : () => {};
+  const tick = (t: number) => {
+    F.tick(t); W.tick(t); beam(t);
+    const ph2 = Math.floor(t * 4.3) % 2; lb[0].intensity = ph2 ? 70 : 4; lb[1].intensity = ph2 ? 4 : 70; RC.lights(1, t * 0.86);
+    const {v, moving, u} = at(t), step = moving ? Math.sin(u * 40) : 0, x = v[1], z = v[2], y = height(x, z) + 1.55 + 0.025 * Math.abs(step);
+    cam.position.set(x + 0.02 * Math.sin(t * 1.7), y + 0.01 * Math.sin(t * 2.3), z + 0.02 * Math.cos(t * 1.3));
+    cam.lookAt(v[3], height(v[3], v[4]) + 1.55 - v[5] + 0.015 * Math.sin(t * 0.9), v[4]); cam.rotateZ(0.03 + 0.012 * step + 0.008 * Math.sin(t * 0.8));
+  };
+  return {scene, cam, tick, look: looks, bloom: [0.45, 0.5, 0.9], exposure: (shot as ShotId) === 'rim' ? 1.0 : 0.9};
 };
 
 /** Contact shadows that skip see-through things (smoke, flames, beams), or they come out as black boxes. */
@@ -247,22 +335,22 @@ const sky = () => new THREE.Mesh(new THREE.SphereGeometry(30000, 64, 32), new TH
 const boot = (A: Assets, shot: ShotId, w: number, h: number, debug = false) => {
   const r = new THREE.WebGLRenderer({antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
   r.setPixelRatio(1); r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping;
-  const B = world(A, shot); if (debug) { B.scene.environmentIntensity = 4; B.scene.add(new THREE.AmbientLight('#fff', 2)); const w = B.scene.userData.walker as THREE.Object3D | undefined; if (w) { B.tick(2); w.updateMatrixWorld(true); let n = 0, sk = 0; w.traverse((c: any) => { if (c.isMesh) n++; if (c.isSkinnedMesh) sk++; }); console.log("WALKER", n, sk, (() => { const b = new THREE.Box3().setFromObject(w, true); return [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map((v) => v.toFixed(1)).join(" "); })(), w.position.toArray().map((v) => v.toFixed(1)).join(" ")); B.cam.fov = 45; const c0 = new THREE.Box3().setFromObject(w, true).getCenter(new THREE.Vector3()); B.cam.position.copy(c0).add(new THREE.Vector3(-0.5, 1.2, 5)); B.cam.lookAt(c0); } } B.cam.aspect = w / h; B.cam.updateProjectionMatrix(); r.toneMappingExposure = B.exposure;
+  const B = world(A, shot); if (debug) { B.scene.environmentIntensity = 4; B.scene.add(new THREE.AmbientLight('#fff', 2)); } B.cam.aspect = w / h; B.cam.updateProjectionMatrix(); r.toneMappingExposure = B.exposure;
   const fx = new EffectComposer(r, new THREE.WebGLRenderTarget(w, h, {type: THREE.HalfFloatType, samples: 4}));
-  const ao = new AO(B.scene, B.cam, w, h); ao.updateGtaoMaterial({radius: shot === 'aerial' ? 18 : 1.2, distanceExponent: 1.5, thickness: shot === 'aerial' ? 20 : 1.5, scale: 1.2, samples: 16});
+  const ao = new AO(B.scene, B.cam, w, h); ao.updateGtaoMaterial({radius: shot === 'aerial' ? 18 : shot === 'room' || shot === 'porch' || shot === 'drive' ? 0.4 : shot === 'rim' ? 1.5 : 1.2, distanceExponent: 1.5, thickness: shot === 'aerial' ? 20 : 1.5, scale: 1.2, samples: 16});
   const fin = new ShaderPass(finish); Object.entries(B.look).forEach(([k, v]) => (fin.uniforms[k].value = v)); fin.uniforms.aspect.value = w / h;
   fx.addPass(new RenderPass(B.scene, B.cam)); fx.addPass(ao); fx.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), ...B.bloom)); fx.addPass(new OutputPass()); fx.addPass(fin);
   return {canvas: r.domElement, draw: (t: number) => { B.tick(t); fin.uniforms.time.value = t; fx.render(); }};
 };
 
-export const SheriffTest: React.FC<{shot: ShotId; debug?: boolean}> = ({shot, debug}) => {
+export const SheriffTest: React.FC<{shot: ShotId; debug?: boolean; t0?: number}> = ({shot, debug, t0}) => {
   const frame = useCurrentFrame(), {fps, width, height: h} = useVideoConfig(), ref = useRef<HTMLCanvasElement>(null), gl = useRef<ReturnType<typeof boot> | null>(null);
   const [A, setA] = useState<Assets | null>(null), [handle] = useState(() => delayRender('sheriff assets', {timeoutInMilliseconds: 200000}));
   useLayoutEffect(() => { load().then((a) => { setA(a); }).catch((e) => { console.error(e); throw e; }); }, []);
   useLayoutEffect(() => {
     if (!A) return;
     gl.current ??= boot(A, shot, width, h, debug);
-    gl.current.draw(frame / fps + 2); ref.current!.getContext('2d')!.drawImage(gl.current.canvas, 0, 0);
+    gl.current.draw(frame / fps + (t0 ?? 0)); ref.current!.getContext('2d')!.drawImage(gl.current.canvas, 0, 0);
     continueRender(handle);
   }, [A, frame]);
   return <canvas ref={ref} width={width} height={h} style={{width, height: h, display: 'block'}} />;
