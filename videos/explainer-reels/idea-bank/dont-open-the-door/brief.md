@@ -20,7 +20,7 @@ The voice every time: pleading and scared, soft and intimate. It must sound like
 No NFL logos (made-up game, orange and navy, "Denver" in the commentary if wanted). No gore. Check the clip in motion before sending it to JT.
 
 ## Narration (JT, 2026-12-20)
-Told in the SECOND PERSON: the viewer is the man. Examples from JT: "You hear a knock at the door. It's your wife's voice, but you thought she was asleep." "You crack open the door to see that your wife is asleep, exactly as you thought she was." "You go to your office to grab your gun." Narrator: Harrison (default). The wife's lines are a separate voice.
+Told in the SECOND PERSON: the viewer is the man. The wife's voice is inside the fourth wall: heard in the scene, through the door, speaking to the man (only the narrator speaks to the viewer). Examples from JT: "You hear a knock at the door. It's your wife's voice, but you thought she was asleep." "You crack open the door to see that your wife is asleep, exactly as you thought she was." "You go to your office to grab your gun." Narrator: Harrison (default). The wife's lines are a separate voice.
 
 ## Look (JT, 2026-12-20)
 Simple 3D cartoon (rounded, low-detail, soft-lit, claymation-like), made in the code engine (src/door/).
@@ -39,3 +39,6 @@ You raise the gun at the door.
 WIFE: "Honey... please."
 Your finger finds the trigger.
 [cut to black: Follow for part 2]
+
+## Build notes
+- 2026-12-20 first cabin still (src/door/cabin.ts, src/Door.tsx): cozy and readable, but the snow is too light to read as a blizzard: needs far more flakes, wind streaks, gusts of blown snow, snow on the camera, and the trees less like grey cones. Parked to finish Cretaceous part 2 first (JT).
