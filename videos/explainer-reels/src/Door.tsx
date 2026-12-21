@@ -75,7 +75,7 @@ const build = (): World => {
     out.visible = outdoors; inn.g.visible = !outdoors; pane.visible = false; snow.pts.visible = outdoors;
     inn.g.updateMatrixWorld(true);
 
-    if (t < 3.3) { const k = smooth(0, 3.3, t); snow.move(t, [-2, 3, 6], [30, 14, 30], 7); return {at: [-1.2, 1.5, 0], dist: 22 - 5 * k, az: -32 + 4 * k, el: 12 - 3 * k, fov: 32, fog: '#141c33', haze: 1.4, key: 0.06, env: 0.25}; }
+    if (t < 3.3) { const k = smooth(0, 3.3, t); snow.move(t, [-2, 3, 6], [30, 14, 30], 7); return {at: [-1.2, 1.5, 0], dist: 22 - 2.5 * k, az: -32 + 2 * k, el: 12 - 3 * k, fov: 32, fog: '#141c33', haze: 1.4, key: 0.06, env: 0.25}; }
     if (t < 4.6) { const k = smooth(3.3, 4.6, t); snow.move(t, [-0.9 + IN[0], 1.4, 3.05 + IN[2]], [3, 3, 0.5], 4); return look([-0.9, 1.5, mix(4.2, 3.95, k)], [-0.2, 1.0, -1], 34, true, room(0.05, 0.3)); }
     if (t < 6.4) { const k = smooth(4.6, 6.4, t), ph: V3 = [H.couch[0] - 1.1, 0.74, H.couch[1] - 0.05]; return look([ph[0] + 0.18, ph[1] + mix(0.42, 0.34, k), ph[2] + 0.22], ph, 30, true, room(0.08, 0.3)); }
     if (t < 7.2) return look([3.25, 1.95, 2.45], [-2.6, 0.95, -0.5], 74, true, room(0.12, 0.35));
@@ -84,14 +84,14 @@ const build = (): World => {
     if (t < 17.3) { const h = local(him.head); return look([h[0] + 1.6, 1.65, h[2] - 0.55], [-3.5, 1.1, H.doorZ + 0.1], 52, true, room(0.08, 0.35)); }
     if (t < 22.6) { const k = smooth(17.3, 22.4, t), h = local(him.head, 0.17); return look([h[0] - mix(0.95, 0.72, k), h[1] - 0.04, h[2] + mix(0.3, 0.18, k)], h, 36, true, room(0.06, 0.3)); }
     if (t < 24.8) return look([2.6, 1.55, -1.7], [2.6, 1.0, -6.4], 44, true, room(0.03, 0.25, true));
-    if (t < 25.6) return look([2.3, 1.25, -4.75], [3.12, 0.98, -5.5], 40, true, room(0.03, 0.25, true));
+    if (t < 25.6) return look([2.15, 1.45, -6.0], [3.1, 1.0, -5.3], 46, true, room(0.03, 0.25, true));
     if (t < 29.4) { const k = smooth(25.6, 29.4, t); return look([mix(2.85, 2.98, k), 1.55, -5.56], [5.7, 0.62, -6.05], 40, true, room(0.02, 0.2, true)); }
     if (t < 32.6) {
       const h = local(him.head, 0.17), k = smooth(29.4, 32.6, t);
       inn.sliver.intensity = 30; inn.sliver.position.set(h[0] + 1.6 + IN[0], h[1] + IN[1], h[2] - 0.25 + IN[2]); inn.sliver.target.position.set(h[0] + IN[0], h[1] + IN[1], h[2] + IN[2]); inn.sliver.target.updateMatrixWorld();
       return look([h[0] + mix(0.85, 0.7, k), h[1] - 0.02, h[2] - mix(0.75, 0.6, k)], h, 34, true, room(0.015, 0.15, true));
     }
-    if (t < 37.4) { const k = smooth(32.6, 37.4, t); snow.move(t, [-6, 2, 1], [8, 6, 8], 5); return look([-6.8, 1.75, mix(3.8, 3.5, k)], [-4.1, 0.6, 0.7], 50, false, {fog: '#141c33', haze: 0.4, key: 0.04, env: 0.25}); }
+    if (t < 37.4) { const k = smooth(32.6, 37.4, t); snow.move(t, [-4.6, 2, -1], [4.5, 6, 5], 5); return look([-6.8, 1.75, mix(3.8, 3.5, k)], [-4.1, 0.6, 0.7], 50, false, {fog: '#141c33', haze: 0.4, key: 0.04, env: 0.25}); }
     if (t < 39.4) return look([-1.25, 2.35, -7.25], [0.7, 0.7, -9.0], 58, true, room(0.03, 0.2, true));
     if (t < 40.6) return look([0.45, 0.45, -8.65], [-0.1, 0.6, -9.22], 42, true, {...room(0.05, 0.25, true), lamp: 4});
     if (t < 42.4) return look([2.6, 1.55, -1.7], [2.6, 1.0, -6.0], 44, true, room(0.03, 0.25, true));

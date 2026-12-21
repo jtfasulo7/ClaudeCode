@@ -109,7 +109,7 @@ export const outside = () => {
   const tree = pine(), r = rng(23);
   tree.children.forEach((c) => {
     const m = c as THREE.Mesh, t = copies(m.geometry, m.material as THREE.Material, 90), q = rng(23);
-    for (let i = 0; i < 90; i++) { let x = 0, z = 0; do { x = (q() - 0.5) * 70; z = (q() - 0.5) * 70 - 8; } while (Math.hypot(x, z + 2) < 9 || (z > 2 && Math.abs(x) < 7 && z < 30)); const s = 0.9 + q() * 1.1; put(t, i, x, 0, z, s, 0, q() * TAU); }
+    for (let i = 0; i < 90; i++) { let x = 0, z = 0; do { x = (q() - 0.5) * 70; z = (q() - 0.5) * 70 - 8; } while (Math.hypot(x, z + 2) < 9 || (z > 2 && x > -18 && x < 7 && z < 30)); const s = 0.9 + q() * 1.1; put(t, i, x, 0, z, s, 0, q() * TAU); }
     group.add(t);
   });
   void r;
