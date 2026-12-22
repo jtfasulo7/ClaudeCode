@@ -1,0 +1,15 @@
+[OPENING]
+
+Take *212*, 555, 0134. The first three digits are a *region.* The next three pointed to one building in town, full of switches. The last four were your *wire.*
+
+In 1947 America had just *86* area codes. Phones had dials, and low numbers spun back faster. So New York got 212. Fast to dial, for the busiest city.
+
+Then we started keeping our numbers when we switched carriers. So now, when you call, the network checks a *database* first, to see where that number really lives.
+
+An *800* number isn't tied to a place at all. It's looked up, then sent on to an ordinary phone line. And the business you're calling pays for the *call.*
+
+New numbers are handed to phone companies in blocks of a *thousand.* One area code holds almost *eight million.* When it runs low, the state adds a new code on top of the old one. That's why your neighbor's can be *different.*
+
+And when you give a number up, it rests for at least *45 days.* Then it goes to a stranger.
+
+So if you keep getting calls for someone named Dave, you have Dave's old *number.*
