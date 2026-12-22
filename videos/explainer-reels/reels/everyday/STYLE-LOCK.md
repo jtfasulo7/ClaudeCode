@@ -2,6 +2,13 @@
 
 Locked by JT on 2026-12-21 after the voice reel: "this is a repeatable format". Every reel in this series uses it. Change it only on JT's word.
 
+## Daylight test (JT, 2026-12-22, being tried on the phone-number reel; overrides "Look" below for that reel)
+- Daylight engine mode (`World.day`), not the near-black background.
+- **The black mannequin stays the central figure whenever a human is needed.**
+- **Few main objects, each built from lots of real parts.** This is the point JT cares about most: put the work into the objects, not into more sets.
+- **The setting changes from reel to reel.** Not the same room and bench every time; pick the place that fits the subject.
+- Sound, captions, text layout and pace below are unchanged.
+
 ## Look
 - Code engine (`src/engine/Stage.tsx`, `look: true`): near-black background, faint grid, vignette.
 - **The person is the black mannequin:** a dark silhouette (`rimmed({color:'#15181d'}, '#3f6fa8', 2.2)`), blue rim light, no face detail beyond the profile (brow, nose, lips, chin). Same head geometry as `src/Voice.tsx` / `src/Mint.tsx`. Arms are plain capsules with a shoulder and an elbow; hands are a rounded fist.

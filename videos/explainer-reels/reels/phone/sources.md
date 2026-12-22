@@ -10,4 +10,5 @@
 - 212-555-0134 is in the 555-0100 to 0199 range kept for fiction. General knowledge, not looked up.
 - "Dave" is made up.
 
-- To check: the map shows 646 as Manhattan's neighbour code; that 646 overlays 212 is general knowledge, not looked up.
+- 646 was added on top of 212 for Manhattan on 1999-07-01 (332 followed in 2017): https://en.wikipedia.org/wiki/Area_codes_212,_646,_and_332
+- 800-555-0199, 312-555-0142 and Carrier B are made up. The 86 pins are 77 US and 9 Canada; their exact places on the map are illustrative.

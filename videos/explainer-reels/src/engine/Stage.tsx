@@ -23,9 +23,9 @@ export type Shot = {at: V3; dist: number; az: number; el: number; fov?: number; 
 /** A small diagram label: a dot on a 3D point, a leader line, caps text. `screen` pins it to the frame instead (0-1). `big` is a number readout. */
 export type Label = {text: string; at?: V3; screen?: [number, number]; dx?: number; dy?: number; k?: number; big?: boolean; color?: string};
 /** `look: true` adds the diagram finish: a faint grid on the dark background and a vignette. `labels` are drawn on top, after the 3D. */
-export type World = {scene: THREE.Scene; update: (t: number) => Shot; labels?: (t: number) => Label[]; look?: boolean; dof?: boolean; day?: Day};
+export type World = {scene: THREE.Scene; update: (t: number) => Shot; labels?: (t: number) => Label[]; look?: boolean; dof?: boolean; day?: Day | ((t: number) => Day)};
 /** Daylight: one fixed `sun` (direction to it) over a set `span` wide around `centre`. The lit set itself, seen from `probe`, becomes the bounce light and reflections. `steps`: moments per frame, each with its own point on the sun, the lens and the pixel, which gives soft shadows, true lens blur (`Shot.focus`) and smooth edges. Render at scale 1. */
-export type Day = {sun: V3; centre: V3; span: number; probe: V3; hide?: THREE.Object3D; steps?: number; softness?: number; colour?: string};
+export type Day = {key?: string; sky?: string; sun: V3; centre: V3; span: number; probe: V3; hide?: THREE.Object3D; steps?: number; softness?: number; colour?: string};
 
 const FINISH = {uniforms: {tDiffuse: {value: null}, aspect: {value: 9 / 16}, grid: {value: 1}, grade: {value: 1}}, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `uniform sampler2D tDiffuse;uniform float aspect,grid,grade;varying vec2 q;void main(){vec4 c=texture2D(tDiffuse,q);vec2 p=vec2(q.x,q.y/aspect)*24.;vec2 g=abs(fract(p-.5)-.5)/fwidth(p);float l=1.-min(min(g.x,g.y),1.);
@@ -70,23 +70,26 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
   const r = new THREE.WebGLRenderer({antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
   r.setPixelRatio(dpr); r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1;
   const world = build(), {scene} = world, cam = new THREE.PerspectiveCamera(30, w / h, 0.1, 200);
-  scene.environment = environment(r);
+  const base = (scene.environment = environment(r));
   const key = new THREE.DirectionalLight('#ffe9cf'), rim = new THREE.DirectionalLight('#8fbcff'), lamp = new THREE.PointLight('#dff1ff', 0, 0, 1.6);
   key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0006; key.shadow.radius = 3;
   scene.add(key, key.target, rim, rim.target, lamp);
-  const day = world.day, sunAt = new THREE.Vector3(), jit = {on: false, a: 0, r: 0, x: 0, y: 0};
+  const dayOf = (at: number) => (typeof world.day === 'function' ? world.day(at) : world.day), rooms = new Map<string, THREE.Texture>(), sunAt = new THREE.Vector3(), jit = {on: false, a: 0, r: 0, x: 0, y: 0}; let day = dayOf(0);
   const placeSun = () => { // the light's position on the sun's disc for this moment
     const d = day!, L = d.span * 2.2, u = new THREE.Vector3(...d.sun).normalize(), a = new THREE.Vector3(0, 1, 0).cross(u).normalize(), b = u.clone().cross(a), R = jit.on ? L * (d.softness ?? 0.03) * jit.r : 0;
     sunAt.set(...d.centre); key.target.position.copy(sunAt); key.position.copy(sunAt).addScaledVector(u, L).addScaledVector(a, Math.cos(jit.a) * R).addScaledVector(b, Math.sin(jit.a) * R);
     const c = key.shadow.camera; c.left = c.bottom = -d.span / 2; c.right = c.top = d.span / 2; c.near = L * 0.2; c.far = L * 2; c.updateProjectionMatrix(); key.shadow.normalBias = d.span / 1600; key.shadow.bias = -0.0002;
   };
-  if (day) {
-    r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; key.color.set(day.colour ?? '#ffe3bd'); key.intensity = 4.2; rim.visible = lamp.visible = false; world.update(0); placeSun();
-    const gen = new THREE.PMREMGenerator(r), was = day.hide?.visible; if (day.hide) day.hide.visible = false;
-    scene.background = new THREE.Color('#cfdcea');
-    for (let i = 0; i < 2; i++) { scene.position.set(-day.probe[0], -day.probe[1], -day.probe[2]); scene.updateMatrixWorld(true); const map = gen.fromScene(scene, 0.02, 0.05, 200).texture; scene.position.set(0, 0, 0); scene.updateMatrixWorld(true); scene.environment = map; } // twice, so light bounces twice
-    if (day.hide) day.hide.visible = was!;
-  }
+  if (day) { r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; rim.visible = lamp.visible = false; }
+  const light = (d: Day) => { // sun, then the room's own bounce light the first time a room is seen (a function of `t` for `day` lets each set have its own)
+    day = d; placeSun(); key.color.set(d.colour ?? '#ffe3bd'); const id = d.key ?? '', sky = new THREE.Color(d.sky ?? '#cfdcea');
+    if (!rooms.has(id)) {
+      const gen = new THREE.PMREMGenerator(r), was = d.hide?.visible, clear = r.autoClear; if (d.hide) d.hide.visible = false; r.autoClear = true; key.intensity = 4.2; scene.environmentIntensity = 1; scene.environment = base; scene.background = sky; scene.fog = null;
+      for (let i = 0; i < 2; i++) { scene.position.set(-d.probe[0], -d.probe[1], -d.probe[2]); scene.updateMatrixWorld(true); const map = gen.fromScene(scene, 0.02, 0.05, 200).texture; scene.position.set(0, 0, 0); scene.updateMatrixWorld(true); scene.environment = map; rooms.set(id, map); } // twice, so light bounces twice
+      if (d.hide) d.hide.visible = was!; gen.dispose(); r.autoClear = clear;
+    }
+    scene.environment = rooms.get(id)!; scene.background = sky;
+  };
   const fx = new EffectComposer(r, new THREE.WebGLRenderTarget(w * dpr, h * dpr, {type: THREE.HalfFloatType, samples: dpr > 1 ? 2 : 4}));
   fx.setPixelRatio(dpr); fx.setSize(w, h);
   const ao = new AO(scene, cam, w, h);
@@ -112,7 +115,9 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
       x.font = L.big ? '600 54px "JetBrains Mono", Consolas, monospace' : '600 30px "Segoe UI", Arial, sans-serif'; x.textAlign = dx < 0 ? 'right' : dx > 0 ? 'left' : 'center';
       (x as any).letterSpacing = L.big ? '0px' : '3px';
       const tw = x.measureText(L.text).width, lo = LABEL_ZONE.x[0] * w, hi = LABEL_ZONE.x[1] * w, left = dx < 0 ? tx - tw : dx > 0 ? tx : tx - tw / 2; // keep the whole word inside the zone
-      tx += Math.max(0, lo - left) - Math.max(0, left + tw - hi); x.fillText(L.text, tx, ey);
+      tx += Math.max(0, lo - left) - Math.max(0, left + tw - hi);
+      if (day) { const hh = L.big ? 40 : 25, l0 = (dx < 0 ? tx - tw : dx > 0 ? tx : tx - tw / 2) - 16; x.shadowBlur = 0; x.globalAlpha = 0.86 * k; x.fillStyle = '#14171c'; x.beginPath(); x.roundRect(l0, ey - hh, tw + 32, hh * 2, 10); x.fill(); x.globalAlpha = k; x.fillStyle = c; }
+      x.fillText(L.text, tx, ey);
     }
     x.restore();
   };
@@ -135,7 +140,7 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
       cam.fov = (s.fov ?? 30) * (s.punch !== undefined && s.punch < 0.25 ? 1 - 0.07 * (1 - s.punch / 0.25) ** 2 : 1); cam.near = D * 0.03; cam.far = Math.max(D * 60, 6); cam.lookAt(at); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       if (day) {
         if (jit.on) { const R = (s.focus ?? 0) * D * 0.012 * jit.r, e1 = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), e2 = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), th = jit.a * 1.7; cam.position.addScaledVector(e1, Math.cos(th) * R).addScaledVector(e2, Math.sin(th) * R); cam.lookAt(at); cam.setViewOffset(w, h, jit.x, jit.y, w, h); cam.updateMatrixWorld(); }
-        placeSun(); key.intensity = 4.2 * (s.key ?? 1); scene.environmentIntensity = s.env ?? 1; scene.fog = null; scene.background = new THREE.Color(s.fog ?? '#cfdcea');
+        light(dayOf(t)!); key.intensity = 4.2 * (s.key ?? 1); scene.environmentIntensity = s.env ?? 1; scene.fog = null;
         ao.updateGtaoMaterial({radius: day.span * 0.02, distanceExponent: 1.2, thickness: day.span * 0.03, scale: 0.85, samples: 16, screenSpaceRadius: false});
         fx.render(); return;
       }

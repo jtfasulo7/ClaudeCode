@@ -1,0 +1,15 @@
+Bluetooth is named after a Viking king with a *dead tooth.* And the name was only supposed to be temporary.
+
+In 1989, the phone maker Ericsson wanted to get rid of one thing: the headset *wire.* Two engineers, Jaap Haartsen and Sven Mattisson, replaced it with a tiny *radio.*
+
+Press play, and your phone chops the song into pieces and throws them across the room as radio waves. Your earbuds catch them and put the song back together.
+
+But your Wi-Fi uses the same airwaves. So do your neighbor's earbuds. So Bluetooth never sits still. It splits those airwaves into 79 channels, and jumps between them up to *1,600* times a second.
+
+The jumps look random. But your phone and your earbuds follow the same *pattern,* in step. And if a channel is crowded, they skip it.
+
+In 1996, Intel, Ericsson and Nokia met to make it work on everything. They needed a code name. Someone suggested Harald *Bluetooth,* the king who united Denmark and Norway, because they were trying to unite phones and computers.
+
+Marketing was meant to find a better name. They ran out of *time.*
+
+And the logo? That's the king's *initials.*
