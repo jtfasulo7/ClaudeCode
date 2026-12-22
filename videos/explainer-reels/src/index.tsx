@@ -10,6 +10,7 @@ import {Voice, VOICE} from './Voice';
 import {Mint, MINT} from './Mint';
 import {Prune, PRUNE} from './Prune';
 import {Veto, VETO} from './Veto';
+import {Octane, OCTANE} from './Octane';
 import {Avatar} from './Avatar';
 import {words as water} from './water/times';
 import {SheriffTest} from './sheriff/Sheriff';
@@ -28,6 +29,7 @@ registerRoot(() => (
     <Composition id="Mint" component={Mint} {...size} durationInFrames={Math.ceil(MINT.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Prune" component={Prune} {...size} durationInFrames={Math.ceil(PRUNE.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Veto" component={Veto} {...size} durationInFrames={Math.ceil(VETO.total * FPS)} defaultProps={{blur: 1}} />
+    <Composition id="Octane" component={Octane} {...size} durationInFrames={Math.ceil(OCTANE.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="SheriffAerial" component={SheriffTest} {...size} durationInFrames={510} defaultProps={{shot: 'aerial' as const}} />
     <Composition id="SheriffBodycam" component={SheriffTest} {...size} durationInFrames={600} defaultProps={{shot: 'bodycam' as const}} />
     <Composition id="SheriffRoom" component={SheriffTest} {...size} durationInFrames={270} defaultProps={{shot: 'room' as const}} />
