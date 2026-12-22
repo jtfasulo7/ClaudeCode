@@ -11,3 +11,7 @@ When an idea becomes a film, move its folder to `reels/<name>/` and give it a ro
 | `everyday/` | "Things you touch every day" explainers: ranked list, two script drafts (phone charging, noise-cancelling) | Explainers, code engine | Voice, toothpaste, pruney fingers, octane, fridge and phone number are made |
 | `bluetooth.md` | What Bluetooth is and who invented it | Explainer, code engine | Opening and script approved, voice and scenes drafted |
 | `backlog.md` | Shorter real-event ideas: Vajont Dam, Mount Pelée, Kursk, Halifax, Lake Peigneur, Gimli Glider, Soyuz 11 | Real events | One-line pitches |
+
+## Build order (JT, 2026-12-22)
+
+1. Bluetooth (`bluetooth.md`), 2. how a wireless phone charger works (`wireless-charging.md`), 3. car door shocks (`everyday/ranking.md` rank 3).

@@ -31,3 +31,7 @@ public/nyosb/fx/*
 public/sheriff/assets/
 public/sheriff/fx/*
 public/cretaceous4/fx/
+# Cover art drawn by scripts/covers.sh
+public/brand/plate-*.png
+public/brand/mask.png
+public/brand/rim.png

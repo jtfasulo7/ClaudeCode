@@ -13,7 +13,9 @@ import {Veto, VETO} from './Veto';
 import {Octane, OCTANE} from './Octane';
 import {Fridge, FRIDGE} from './Fridge';
 import {Phone, PHONE} from './Phone';
+import {Bluetooth, BLUETOOTH} from './Bluetooth';
 import {Avatar} from './Avatar';
+import {Cover, CoverPlate} from './Cover';
 import {words as water} from './water/times';
 import {SheriffTest} from './sheriff/Sheriff';
 
@@ -28,12 +30,15 @@ registerRoot(() => (
     <Composition id="Nyos" component={Nyos} {...size} durationInFrames={Math.ceil(NYOS.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Voice" component={Voice} {...size} durationInFrames={Math.ceil(VOICE.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Avatar" component={Avatar} width={1080} height={1080} fps={30} durationInFrames={4} />
+    <Composition id="CoverPlate" component={CoverPlate} {...size} durationInFrames={6} />
+    <Composition id="Cover" component={Cover} {...size} durationInFrames={12} />
     <Composition id="Mint" component={Mint} {...size} durationInFrames={Math.ceil(MINT.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Prune" component={Prune} {...size} durationInFrames={Math.ceil(PRUNE.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Veto" component={Veto} {...size} durationInFrames={Math.ceil(VETO.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Octane" component={Octane} {...size} durationInFrames={Math.ceil(OCTANE.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Fridge" component={Fridge} {...size} durationInFrames={Math.ceil(FRIDGE.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Phone" component={Phone} {...size} durationInFrames={Math.ceil(PHONE.total * FPS)} defaultProps={{blur: 1}} />
+    <Composition id="Bluetooth" component={Bluetooth} {...size} durationInFrames={Math.ceil(BLUETOOTH.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="SheriffAerial" component={SheriffTest} {...size} durationInFrames={510} defaultProps={{shot: 'aerial' as const}} />
     <Composition id="SheriffBodycam" component={SheriffTest} {...size} durationInFrames={600} defaultProps={{shot: 'bodycam' as const}} />
     <Composition id="SheriffRoom" component={SheriffTest} {...size} durationInFrames={270} defaultProps={{shot: 'room' as const}} />
