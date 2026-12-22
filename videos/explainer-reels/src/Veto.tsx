@@ -142,10 +142,11 @@ const build = (): World => {
     const D3 = (p: V3) => add(DESK, p), C3 = (p: V3) => add(CAP, p), H3 = (p: V3) => add(HOUSE, p), S3 = (p: V3) => add(SEN, p), J3 = (p: V3) => add(DOJ, p), K3 = (p: V3) => add(COURT, p);
 
     // the bill: where it is, which marks it carries
-    const vetoOn = (t > T.vetoed && t < T.next - 0.1) || (t > T.vetoed2 && t < T.signature), lawOn = t > T.signature + 0.2 || (t > T.anyway - 0.4 && t < T.heres + 0.6);
+    const FLASH = 1.0, HIT = 0.12; // startling cold open: the veto stamp slams on frame 7, then the story starts at the clock
+    const vetoOn = (t > HIT && t < FLASH) || (t > T.vetoed && t < T.next - 0.1) || (t > T.vetoed2 && t < T.signature), lawOn = t > T.signature + 0.2 || (t > T.anyway - 0.4 && t < T.heres + 0.6);
     const ghostLaw = t > T.nothing && t < T.right - 0.1; // "or he can do nothing": the what-if
     vetoMark.visible = vetoOn; lawMark.visible = lawOn || ghostLaw; (lawMark.material as THREE.MeshBasicMaterial).opacity = ghostLaw ? 0.55 * k(T.nothing + 0.3, T.own) : 1;
-    vetoMark.scale.setScalar(t > T.vetoed2 ? 1 + 0.4 * (1 - k(T.vetoed2, T.vetoed2 + 0.15)) : 1 + 0.4 * (1 - k(T.vetoed, T.vetoed + 0.15)));
+    vetoMark.scale.setScalar(t < FLASH ? 1 + 0.4 * (1 - k(HIT, HIT + 0.15)) : t > T.vetoed2 ? 1 + 0.4 * (1 - k(T.vetoed2, T.vetoed2 + 0.15)) : 1 + 0.4 * (1 - k(T.vetoed, T.vetoed + 0.15)));
     (halo.material as THREE.MeshBasicMaterial).opacity = (lawOn ? 0.35 : 0) + (ghostLaw ? 0.15 : 0);
     bill.visible = set !== 'doj' && set !== 'house' && set !== 'sen'; bill.rotation.set(0, 0, 0); bill.scale.setScalar(1);
     if (set === 'desk') { const drop = t > T.then ? 1 - k(T.then - 0.1, T.then + 0.8) : 0; bill.position.set(...D3([0.2, 3.2 + drop * 9, 0.5])); bill.rotation.set(-Math.PI / 2 + drop * 1.2, 0, 0.08); }
@@ -160,7 +161,7 @@ const build = (): World => {
     tiles.forEach(({m, day}, i) => { const lit = t > T.ten && i / DAYS.length < days + 0.02; m.emissiveIntensity = SUN.has(day) ? 0 : lit ? (i === DAYS.length - 1 ? 0.7 : 0.35) : 0.05; });
     const penUp = Math.sin(clamp((t - T.sign + 0.2) / 0.9) * Math.PI); pen.position.set(1.9 - penUp * 1.4, 3.25 + penUp * 1.2, 0.9 - penUp * 0.4); pen.rotation.set(0, 0.4 * penUp, -0.9 * penUp);
     const slam = (a: number) => (t < a - 0.6 ? 1 : t < a ? 1 - smooth(a - 0.6, a, t) * 0.2 : t < a + 0.12 ? smooth(a, a + 0.12, t) * 0 : smooth(a + 0.12, a + 0.8, t));
-    const sY = t < T.then ? slam(T.vetoed) : t > T.right ? slam(T.vetoed2) : t > T.veto - 0.2 && t < T.nothing ? 0.45 + 0.05 * Math.sin(t * 9) : 1;
+    const sY = t < FLASH ? slam(HIT) : t < T.then ? slam(T.vetoed) : t > T.right ? slam(T.vetoed2) : t > T.veto - 0.2 && t < T.nothing ? 0.45 + 0.05 * Math.sin(t * 9) : 1;
     stamp.position.set(0.25, 3.32 + sY * 5, 0.5); stamp.visible = sY < 0.99;
 
     // chambers: the first passage, then the override; meters fill to the share that voted yes
@@ -176,10 +177,11 @@ const build = (): World => {
     // ---------- camera and labels ----------
     const cuts = (times: number[], shots: (() => Shot)[]) => { const b = beat(t, times); return {...shots[b.i](), punch: b.since}; };
     if (set === 'desk' && t < T.next) {
-      lab('11:40 PM', D3([0, 9, -5.9]), -110, 60, 0.3, T.bill, {color: GOLD});
+      lab('11:40 PM', D3([0, 9, -5.9]), -110, 60, FLASH + 0.1, T.bill, {color: GOLD});
       lab('DEADLINE: MIDNIGHT', D3([1.5, 11.8, -5.9]), 120, -40, T.midnight, T.bill);
       lab('UNSIGNED', D3([0.2, 3.3, 0.5]), 120, -60, T.law, T.vetoed - 0.1);
-      return cuts([0, T.bill - 0.1, T.signing - 0.2, T.vetoed - 0.3], [
+      return cuts([0, FLASH, T.bill - 0.1, T.signing - 0.2, T.vetoed - 0.3], [
+        () => look(D3([1.2, 8.8 - 1.6 * k(0, FLASH), 6.2]), D3([0.2, 3.3, 0.5]), 26, {focus: 0.4}),
         () => look(D3([0.6, 10.2, 6 + 1.5 * k(0, T.bill)]), D3([0, 10.4, -5.9]), 26), () => look(D3([2.4, 12, 6.5]), D3([0.2, 3.2, 0.4]), 26, {focus: 0.4}),
         () => look(D3([-7, 9, 12]), D3([0, 3.6, -0.5]), 26), () => look(D3([2.2, 8.5, 5.8]), D3([0.2, 3.3, 0.5]), 26),
       ]);
