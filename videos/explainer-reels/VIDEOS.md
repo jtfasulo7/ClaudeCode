@@ -17,7 +17,7 @@ Check this list before starting a new video so no topic is made twice. Add a row
 | 11 | Don't Open the Door, part 1: knocking at a snowed-in cabin, a voice that sounds like his wife | Code engine (simple 3D cartoon), story | Finished (end card trimmed to 1.5 s) | Instagram 2026-12-21 9 AM ET, no AI label | `out/door/` |
 | 12 | Don't Open the Door, part 2: the knocks move to her window, the dog-name password, two voices | Code engine, story | Finished 2026-12-21 (end card 1.5 s) | – | `out/door2/` |
 | 13 | Don't Open the Door, part 3: the laugh, the plow, footprints that start mid-yard (cliffhanger) | Code engine, story | Finished 2026-12-21 (end card 1.5 s) | – | `out/door3/` |
-| 14 | Time Travel Gone Wrong, part 3: the carcass (drag marks, old tracks, the birds lift, the rex is back) | Blender film, story | Finished 2026-12-21; Part 4 ends the series | Scheduled 2026-12-22 2:00 PM ET on Instagram, TikTok, YouTube (Buffer), no AI label | `out/cretaceous3/` |
+| 14 | Time Travel Gone Wrong, part 3: the carcass (drag marks, old tracks, the birds lift, the rex is back) | Blender film, story | Finished 2026-12-21; Part 4 ends the series | Scheduled 2026-12-22 2:00 PM ET on Instagram and TikTok; YouTube 2026-12-23 2:00 PM ET (one YouTube post a day in Buffer), no AI label | `out/cretaceous3/` |
 
 ## Other videos in this repo (not topic reels)
 
@@ -31,4 +31,4 @@ See `idea-bank/` (briefs for the sheriff film and Lake Nyos, and `backlog.md` fo
 | 15 | Everyday series #1: why your voice sounds wrong on a recording | Code engine, diagram style (labels, glow lines) | Finished 2026-12-21 | YouTube, TikTok, Instagram 2026-12-21 9:24 PM ET, no AI label | `out/voice/` |
 | 16 | Everyday series #2: why water feels freezing after toothpaste | Code engine, diagram style | Finished 2026-12-21 (v2: brush-and-sip opening, flicker fixed, captions clear of text); not posted | – | `out/mint/` |
 | 17 | Everyday series #3: why your fingers prune in the bath | Code engine, diagram style, story-time opening | Finished 2026-12-22; not posted | – | `out/prune/` |
-| 18 | How a vetoed bill became law anyway (Epstein Files Transparency Act II override, Dec 2026) | Code engine, diagram style, neutral | Rendering 2026-12-22 | – | `out/veto/` |
+| 18 | How a vetoed bill became law anyway (Epstein Files Transparency Act II override, Dec 2026) | Code engine, diagram style, neutral | Finished 2026-12-22 | Scheduled 2026-12-22 9:00 AM ET on Instagram, TikTok, YouTube (Buffer), no AI label | `out/veto/` |
