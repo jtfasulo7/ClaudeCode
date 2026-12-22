@@ -1,0 +1,35 @@
+# Everyday series #3: why your fingers prune in the bath (draft 1, 2026-12-21)
+
+Style: reels/everyday/STYLE-LOCK.md (black mannequin, drone music, new picture on every phrase, contrast finish).
+
+## Facts and sources
+| Claim | Source |
+|---|---|
+| Wrinkles don't form if the finger's nerve is cut (known since the 1930s); used as a nerve test | Scientific American, "Water-Logged 'Prune' Fingers Grip Better"; nerveinjury.co.uk wrinkle test notes |
+| It's an active nerve response: sympathetic nerves tighten fingertip blood vessels, volume under the skin drops, the skin above folds | Guy German, Binghamton University (lab research, The Conversation 2023); nerveinjury.co.uk |
+| Water gets in through the sweat pores and starts it | German / The Conversation (check the exact wording before the voice) |
+| Wrinkly fingers moved submerged objects faster (rain-tread idea) | Kareklas, Nettle & Smulders, Biology Letters 2013 |
+| A later study couldn't repeat the grip result | Haseleu et al., PLoS ONE 2014 (check before the voice) |
+| The same finger wrinkles in the same pattern each time (soaked 30 min, repeated 24 h+ later) | Laytin & German, J. Mech. Behav. Biomed. Mater. 2025, 165:106935 (ScienceDaily, 12 May 2025) |
+| A student with median nerve damage got no wrinkles | same Binghamton release |
+| "About five minutes" in warm water | common figure; marked as approximate |
+
+Topic is already covered by other Instagram reels (at least 4 found). Our angles: the cut-nerve test as proof, and the 2025 "same pattern every time" finding as the ending.
+
+## Openings (JT picks one)
+A. "If the nerve to one finger is cut, that finger never wrinkles in the bath. So what's actually doing it?"
+B. "Your bath wrinkles come back in the exact same pattern, every single time."
+C. "Pruney fingers aren't water soaking in. Your nerves are doing it on purpose."
+D. "Only your fingers and toes prune. Not your arms. Not your face. Why?"
+E. "Soak your hands for five minutes and your body quietly changes your fingerprints."
+
+## Body (about 200 words, ~60 s with an opening)
+It's not water soaking in. Doctors noticed it in the 1930s: when the nerve to a finger is cut, that finger stays smooth. So your nervous system is doing this.
+
+Here's how. Water slips into your skin through your sweat pores. Your nerves notice, and they tell the tiny blood vessels under your fingertips to tighten. Less blood means less volume under the skin. But the outer layer is still the same size, and it's tied down underneath. So it has nowhere to go but into folds.
+
+Why bother? One idea is rain treads. The grooves work like a tire's, pushing water out of the way so you can grip. In one experiment, people with wrinkly fingers moved wet marbles faster. Another team couldn't repeat it, so the jury's still out.
+
+And here's the strange part. Those blood vessels barely move. So in 2025, researchers soaked the same fingers twice, a day apart. The wrinkles came back in exactly the same pattern.
+
+Your bath wrinkles are a second fingerprint.
