@@ -18,8 +18,10 @@ const lines = (words: Word[]) => {
 export const Caption: React.FC<{words: Word[]; t: number; accent: string; top?: number}> = ({words, t, accent, top = 265}) => {
   const all = lines(words);
   const line = [...all].reverse().find((l) => t >= l[0].s - 0.04);
-  if (!line || t > line[line.length - 1].e + 0.9) return null;
-  return (
+  // a steady dark band behind the caption, so white words stay readable over bright close-ups (always on, so it never pops)
+  const band = <div style={{position: 'absolute', left: 0, right: 0, top: top - 150, height: 390, background: 'linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.5) 38%, rgba(0,0,0,.5) 62%, rgba(0,0,0,0))'}} />;
+  if (!line || t > line[line.length - 1].e + 0.9) return band;
+  return (<>{band}
     <div style={{position: 'absolute', top, left: 110, right: 110, display: 'flex', justifyContent: 'center', gap: 20, whiteSpace: 'nowrap', fontFamily, fontSize: 84, letterSpacing: -2, color: '#fff', textShadow: '0 4px 30px rgba(0,0,0,.75)'}}>
       {line.filter((w) => t >= w.s - 0.04).map((w, i) => {
         const p = go(t, w.s - 0.04, 0.16, ease.out);
@@ -32,6 +34,6 @@ export const Caption: React.FC<{words: Word[]; t: number; accent: string; top?: 
           </span>
         );
       })}
-    </div>
+    </div></>
   );
 };

@@ -29,4 +29,4 @@ Check this list before starting a new video so no topic is made twice. Add a row
 
 See `idea-bank/` (briefs for the sheriff film and Lake Nyos, and `backlog.md` for Vajont Dam, Mount Pelée, Kursk, Halifax, Lake Peigneur, Gimli Glider and Soyuz 11).
 | 15 | Everyday series #1: why your voice sounds wrong on a recording | Code engine, diagram style (labels, glow lines) | Finished 2026-12-21 | YouTube, TikTok, Instagram 2026-12-21 9:24 PM ET, no AI label | `out/voice/` |
-| 16 | Everyday series #2: why water feels freezing after toothpaste | Code engine, diagram style | Rendering 2026-12-21 | – | `out/mint/` |
+| 16 | Everyday series #2: why water feels freezing after toothpaste | Code engine, diagram style | Finished 2026-12-21 (v2: brush-and-sip opening, flicker fixed, captions clear of text); not posted | – | `out/mint/` |
