@@ -1,12 +1,4 @@
-OPENINGS (pick one):
-1. Every time you open the fridge, the cold pours out onto your feet.
-2. A full fridge doesn't use less power. But in a blackout it buys you a whole extra day.
-3. Your fridge doesn't make cold. It pumps heat out the back.
-4. Stocking your fridge won't make it any colder. So why does a full one stay cold?
-5. The cold in your fridge isn't in the air. It's in the milk.
-
-BODY (after the opening):
-So why does everyone say a full fridge stays colder?
+Every time you open the fridge, the cold pours out onto your *feet.* So how does a full fridge stay cold?
 
 First, your fridge doesn't make *cold.* A liquid in the back wall boils below freezing and soaks up heat. A pump pushes that heat out through coils at the back. That's why the back feels *warm.*
 
