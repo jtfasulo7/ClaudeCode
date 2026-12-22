@@ -147,6 +147,7 @@ const build = (): World => {
   const lerp = (a: V3, b: V3, k: number): V3 => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
 
   const update = (t: number): Shot => {
+    if (t < 1.0) t = T.freezing + 0.35 + t * 0.4; // startling cold open: the first second plays the freezing moment (frost bursting from the lips), then the story starts at the brush
     const k = (a: number, b: number) => smooth(a, b, t), L: Label[] = []; labels = L;
     const lab = (text: string, p: V3, dx: number, dy: number, a: number, b = 1e9, extra: Partial<Label> = {}) => { const o = k(a, a + 0.35) * (1 - k(b - 0.2, b)); if (o > 0) L.push({text, at: p, dx, dy, k: o, ...extra}); };
     const note = () => L.push({text: 'MAGNIFIED ILLUSTRATION', screen: [0.08, 0.62], dx: 1, k: 0.45});

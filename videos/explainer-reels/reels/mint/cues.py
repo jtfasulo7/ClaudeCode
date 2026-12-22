@@ -3,6 +3,9 @@
 END = 64.4
 bed("room", 0, END, .2, .05, 1.0)
 music("drone", 0, END, .09, 1.0, 1.2)
+hit("tick", 0.03, .55)   # cold open: frost bursts from the lips
+hit("wind", 0.0, .3, cut=1.0)
+hit("whoosh", 1.0, .25)
 hit("pour", 1.1, .35, cut=2.2)
 for when in (5.9, 13.3, 54.8): hit("whoosh", when, .28)
 hit("tick", 18.3, .4)

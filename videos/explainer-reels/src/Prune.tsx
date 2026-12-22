@@ -141,7 +141,8 @@ const build = (): World => {
     U.t.value = t;
     const k = (a: number, b: number) => smooth(a, b, t), L: Label[] = []; labels = L;
     const lab = (text: string, p: V3, dx: number, dy: number, a: number, b = 1e9, extra: Partial<Label> = {}) => { const o = k(a, a + 0.3) * (1 - k(b - 0.2, b)); if (o > 0) L.push({text, at: p, dx, dy, k: o, ...extra}); };
-    const set = t < T.guess - 0.2 ? 'bath' : t < T.back - 0.2 ? 'tip' : t < T.heres - 0.2 ? 'nerve' : t < T.why2 - 0.2 ? 'skin' : t < T.but3 - 0.2 ? 'tread' : 'print';
+    const FLASH = 1.0; // startling cold open: a pruned fingertip, water running off it, before the story starts in the bath
+    const set = t < FLASH ? 'tip' : t < T.guess - 0.2 ? 'bath' : t < T.back - 0.2 ? 'tip' : t < T.heres - 0.2 ? 'nerve' : t < T.why2 - 0.2 ? 'skin' : t < T.but3 - 0.2 ? 'tread' : 'print';
     bath.visible = set === 'bath'; tip.visible = set === 'tip'; nerve.visible = set === 'nerve'; skin.visible = set === 'skin'; tread.visible = set === 'tread'; print.visible = set === 'print';
     const b3 = (p: V3) => add(BATH, p), t3 = (p: V3) => add(TIP, p), n3 = (p: V3) => add(NERVE, p), s3 = (p: V3) => add(SKIN, p), r3 = (p: V3) => add(TREAD, p), p3 = (p: V3) => add(PRINT, p);
 
@@ -156,7 +157,7 @@ const build = (): World => {
 
     // tip: the fingertip wrinkles in the bath; on "guess" drops sit on it and run off; the gold wrinkle lines stay hidden until the end
     const wr = set === 'bath' ? k(T.fingertips - 0.2, T.prunes + 0.3) : 1; big.set(set === 'tip' ? 1 : wr); big.lines.forEach((l) => l.show(0, 0));
-    dropP.forEach(([x, y, z, s], i) => { const slide = k(T.didnt, T.didnt + 1.2) * (0.5 + (i % 3) * 0.4); put(drops, i, x, y - slide * 3, z, s * (1 - k(T.didnt + 0.4, T.didnt + 1.4) * 0.6)); });
+    dropP.forEach(([x, y, z, s], i) => { const slide = (t < FLASH ? k(0.05, FLASH) : k(T.didnt, T.didnt + 1.2)) * (0.5 + (i % 3) * 0.4); put(drops, i, x, y - slide * 3, z, s * (1 - k(T.didnt + 0.4, T.didnt + 1.4) * 0.6)); });
 
     // nerve: both fingers start smooth; the whole-nerve finger wrinkles on "cut", the cut one never does; pulses run up the whole nerve on "so your nerves"
     left.set(k(T.cut, T.smooth + 0.4)); right.set(0); left.lines.forEach((l) => l.show(0, 0)); right.lines.forEach((l) => l.show(0, 0));
@@ -192,7 +193,7 @@ const build = (): World => {
       if (t > T.look) lab('20 MINUTES', b3([-4, 12, -8]), -90, 40, T.twenty + 0.2, T.look + 0.3, {color: ICE});
       if (t > T.fingertips - 0.1 && t < T.happened) lab('FINGERTIPS', b3([HB[0] + 0.2, HB[1] + 3.2, HB[2] + 0.5]), 120, -40, T.fingertips, T.happened);
       return cuts([0, T.run - 0.1, T.stay - 0.1, T.twenty - 0.1, T.look - 0.1, T.fingertips - 0.1, T.happened - 0.1], [
-        () => look(b3([4, 22, 34 - 2 * k(0, T.run)]), b3([-1, 5, 0]), 24),
+        () => look(b3([14, 12.5, 6]), b3([9.5, 7.5, -4.5]), 22), // the cold open cuts straight to the tap
         () => look(b3([14, 12.5, 6]), b3([9.5, 7.5, -4.5]), 22),
         () => look(b3([-2, 16, 20]), b3([-7, 9.5, 0]), 22),
         () => look(b3([-3, 15.5, 6]), b3([-4, 15, -8]), 22),
@@ -202,6 +203,7 @@ const build = (): World => {
       ]);
     }
     if (set === 'tip') {
+      if (t < FLASH) return {...look(t3([3.2 - 1.2 * k(0, FLASH), 4 - 1.2 * k(0, FLASH), 10.5 - 2.5 * k(0, FLASH)]), t3([0, 0.4, 0]), 26, {focus: 0.5}), punch: t};
       lab('WATER SOAKING IN?', t3([1.2, -1, 2.4]), 140, 40, T.guess, T.didnt);
       lab('NOT SWELLING', t3([0, 2.5, 2.2]), -150, -30, T.didnt + 0.1, 1e9, {color: ICE});
       return cuts([T.guess - 0.2, T.didnt - 0.1], [() => look(t3([6, 6, 13.0]), t3([0, 0.3, 0]), 26, {focus: 0.5}), () => look(t3([1, 8, 11.0]), t3([0, 0.6, 0]), 26, {focus: 0.5})]);
