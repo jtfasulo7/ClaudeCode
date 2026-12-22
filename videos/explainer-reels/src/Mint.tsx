@@ -14,7 +14,7 @@ import {at, type Word} from './timing';
 const words: Word[] = data;
 const w = (s: string, n = 0) => at(words, s, n);
 const T = {
-  freezing: w('freezing'), water2: w('water', 1), did: w('did'), your2: w('your', 1), endings: w('endings'), sensors: w('sensors'), trpm8: w('trpm8'), think: w('think'), locks: w('locks'),
+  drink: w('drink'), freezing: w('freezing'), water2: w('water', 1), did: w('did'), your2: w('your', 1), endings: w('endings'), sensors: w('sensors'), trpm8: w('trpm8'), think: w('think'), locks: w('locks'),
   cold: w('cold'), key: w('key'), when: w('when'), open: w('open'), calcium: w('calcium'), nerve: w('nerve', 1), brain: w('brain'), cold3: w('cold', 2), but: w('but'), key2: w('key', 1),
   toothpaste: w('toothpaste'), menthol: w('menthol'), menthol2: w('menthol', 1), lock2: w('lock'), opens: w('opens'), all: w('all'), tingle: w('tingle'), now: w('now'), sip: w('sip'), primed: w('primed'),
   so: w('so'), once: w('once'), louder: w('louder'), breathe: w('breathe'), frozen: w('frozen'), chili: w('chili'), heat: w('heat'), opens2: w('opens', 1), fire: w('fire'),
@@ -36,21 +36,44 @@ const build = (): World => {
   sink.position.set(...SINK); tongue.position.set(...TONGUE); cell.position.set(...CELL); air.position.set(...AIR); scene.add(sink, tongue, cell, air);
   const r = rng(7);
 
-  // ---------- SINK: a glass of water on the counter, the toothbrush beside it ----------
-  const stone = new Build(2); stone.box(new THREE.MeshPhysicalMaterial({color: '#cfd3d6', roughness: 0.35, clearcoat: 0.5}), 40, 1, 22, [0, -0.5, 0], [0, 0, 0], 0.15); sink.add(stone.done());
-  const glassM = rimmed({color: '#cfe6f2', roughness: 0.05, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false} as any, '#e8f6ff', 1.6);
-  const glass = new THREE.Mesh(new THREE.LatheGeometry([[2.0, 0], [2.2, 0.08], [2.25, 0.5], [2.6, 8], [2.68, 8], [2.32, 0.5], [2.2, 0.35], [0, 0.35]].map(([x, y]) => new THREE.Vector2(x, y)), 64), glassM); sink.add(glass);
-  const water = new THREE.Mesh(new THREE.CylinderGeometry(2.48, 2.25, 5.6, 64), new THREE.MeshPhysicalMaterial({color: '#7fc4ea', roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.55, emissive: '#0d3550', emissiveIntensity: 0.6})); water.position.y = 3.2; sink.add(water);
-  const brushM = new THREE.MeshPhysicalMaterial({color: '#e8eef2', roughness: 0.3, clearcoat: 0.6}), bristleM = new THREE.MeshStandardMaterial({color: '#f6f8fa', roughness: 0.5});
-  const brush = new Build(2); brush.box(brushM, 11, 0.5, 0.9, [8.6, 0.5, 3.2], [0, 0, 0], 0.24); brush.box(new THREE.MeshPhysicalMaterial({color: '#4fb39a', roughness: 0.6}), 4, 0.56, 0.95, [11.5, 0.52, 3.2], [0, 0, 0], 0.26); sink.add(brush.done());
-  const BN = 160, bristles = copies(new THREE.CylinderGeometry(0.035, 0.035, 0.7, 5).translate(0, 0.35, 0), bristleM, BN, false); sink.add(bristles);
-  for (let i = 0; i < BN; i++) put(bristles, i, 3.3 + ((i % 20) / 19) * 2.0, 0.72, 2.95 + (Math.floor(i / 20) / 7) * 0.5, [1, 1 + 0.2 * r(), 1]);
-  const paste = new THREE.Mesh(sweep(spline([[3.3, 1.6, 3.2], [3.9, 1.75, 3.35], [4.5, 1.62, 3.05], [5.2, 1.7, 3.25]], 30), circle(0.28, 16), 0.7), new THREE.MeshPhysicalMaterial({color: '#ffffff', roughness: 0.3, clearcoat: 0.8, emissive: '#5dffb0', emissiveIntensity: 0.08})); sink.add(paste);
-  // frost: branching crystal lines that grow across the glass on "freezing"
-  const frost = Array.from({length: 26}, (_, i) => {
-    const a = -1.2 + (i / 25) * 2.4, y0 = 0.8 + r() * 6.5, pts: V3[] = []; let ang = a, y = y0, len = 0;
-    for (let j = 0; j < 9; j++) { pts.push([Math.sin(ang) * 2.72, y, Math.cos(ang) * 2.72]); ang += (r() - 0.5) * 0.25; y += (r() - 0.3) * 0.5; len++; }
-    const g = glowLine(spline(pts, 30), ICE, 1.6); sink.add(g.line); return {g, d: r() * 0.6};
+  // ---------- SINK: a person in profile at the bathroom counter, facing +x. They brush, then drink from a glass. ----------
+  const HP: V3 = [-4, 15, 0], MOUTH: V3 = [HP[0] + 4.9, HP[1] - 2.0, 0.6], G0: V3 = [5.5, 0, 2]; // head, lips, the glass's place on the counter
+  const stone = new Build(2); stone.box(new THREE.MeshPhysicalMaterial({color: '#cfd3d6', roughness: 0.35, clearcoat: 0.5}), 18, 1, 14, [9, -0.5, 0], [0, 0, 0], 0.15); sink.add(stone.done());
+  const sil = rimmed({color: '#15181d', roughness: 0.6}, '#3f6fa8', 2.2);
+  const headG = new THREE.SphereGeometry(1, 128, 96), hp = headG.attributes.position, q = new THREE.Vector3();
+  for (let i = 0; i < hp.count; i++) { // the same profile as the voice reel: brow, nose, lips, chin
+    q.fromBufferAttribute(hp, i); const low = smooth(0.1, -0.7, q.y), side = q.z * q.z;
+    let x = q.x * 4.3 + low * Math.max(0, q.x) * 0.6 - low * Math.max(0, -q.x) * 1.6; const y = q.y * 5.4 + 0.6, z = q.z * 3.9 * mix(1, 0.8, low);
+    x += 0.95 * Math.exp(-((q.y + 0.12) ** 2) / 0.012 - side / 0.008) * smooth(0.6, 0.95, q.x) + 0.35 * Math.exp(-((q.y - 0.28) ** 2) / 0.01 - side / 0.06) * smooth(0.5, 0.9, q.x) + 0.3 * Math.exp(-((q.y + 0.47) ** 2) / 0.004 - side / 0.03) * smooth(0.6, 0.95, q.x) + 0.35 * Math.exp(-((q.y + 0.78) ** 2) / 0.01 - side / 0.05) * smooth(0.4, 0.9, q.x);
+    hp.setXYZ(i, x, y, z);
+  }
+  headG.computeVertexNormals();
+  const person = new THREE.Group(), body = new Build(2); body.cyl(sil, 1.9, 4.5, [-0.3, -6.4, 0], 'y', 40, 2.3); body.box(sil, 8.5, 9, 14, [-0.8, -12.5, 0], [0, 0, 0.12], 3);
+  person.add(new THREE.Mesh(headG, sil), body.done()); person.position.set(...HP); sink.add(person);
+  // the hand: a fist on a forearm that runs back to the elbow
+  const skinSil = rimmed({color: '#1b1f25', roughness: 0.55}, '#5a86c0', 2.0);
+  const fistB = new Build(2); fistB.box(skinSil, 1.7, 2.1, 1.7, [0, 0, 0], [0, 0, 0], 0.7); fistB.cyl(skinSil, 0.45, 1.3, [-0.2, 1.1, 0.55], 'y', 16); const fist = fistB.done(); sink.add(fist);
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.0, 1, 24), skinSil); sink.add(arm);
+  const SHOULDER: V3 = [HP[0] + 1.2, HP[1] - 9.2, 2.6], upper = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.15, 1, 24), skinSil); sink.add(upper);
+  const bone = (m: THREE.Mesh, a0: V3, b0: V3) => { const a = v3(a0), b = v3(b0), d = b.clone().sub(a); m.position.copy(a.add(b).multiplyScalar(0.5)); m.scale.set(1, d.length(), 1); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); };
+  const reach = (p: V3) => { fist.position.set(...p); const e: V3 = [mix(SHOULDER[0], p[0], 0.55) + 0.8, Math.min(SHOULDER[1], p[1]) - 3.2, 3]; bone(upper, SHOULDER, e); bone(arm, e, p); }; // shoulder, elbow below, fist
+  // the toothbrush, held level: bristle head at the lips, handle out to the fist
+  const brushM = new THREE.MeshPhysicalMaterial({color: '#e8eef2', roughness: 0.3, clearcoat: 0.6}), brush = new THREE.Group(), bb = new Build(2);
+  bb.box(brushM, 5, 0.42, 0.65, [-2.4, 0, 0], [0, 0, 0], 0.2); bb.box(new THREE.MeshPhysicalMaterial({color: '#4fb39a', roughness: 0.6}), 1.8, 0.52, 0.75, [-0.6, 0, 0], [0, 0, 0], 0.24); brush.add(bb.done());
+  const BN = 60, bristles = copies(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 5).translate(0, 0.3, 0), new THREE.MeshStandardMaterial({color: '#f6f8fa', roughness: 0.5}), BN, false); brush.add(bristles);
+  for (let i = 0; i < BN; i++) put(bristles, i, -4.7 + (i % 12) * 0.1, 0.2, -0.25 + Math.floor(i / 12) * 0.12);
+  sink.add(brush);
+  const FN = 34, foam = copies(new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshPhysicalMaterial({color: '#ffffff', roughness: 0.4, emissive: '#5dffb0', emissiveIntensity: 0.15}), FN, false); sink.add(foam);
+  // the glass of tap water
+  const glassM = rimmed({color: '#cfe6f2', roughness: 0.05, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false} as any, '#e8f6ff', 1.6);
+  const cup = new THREE.Group(), glass = new THREE.Mesh(new THREE.LatheGeometry([[2.0, 0], [2.2, 0.08], [2.25, 0.5], [2.6, 8], [2.68, 8], [2.32, 0.5], [2.2, 0.35], [0, 0.35]].map(([x, y]) => new THREE.Vector2(x, y)), 64), glassM);
+  const water = new THREE.Mesh(new THREE.CylinderGeometry(2.48, 2.25, 5.6, 64), new THREE.MeshPhysicalMaterial({color: '#7fc4ea', roughness: 0.05, clearcoat: 1, emissive: '#0d3550', emissiveIntensity: 0.6})); water.position.y = 3.2;
+  glass.renderOrder = 5; cup.add(water, glass); cup.scale.setScalar(0.55); sink.add(cup);
+  // frost: crystal lines bursting out from the lips on "freezing"
+  const frost = Array.from({length: 22}, (_, i) => {
+    let ang = -1.4 + (i / 21) * 2.8, x = MOUTH[0] + 0.6, y = MOUTH[1]; const pts: V3[] = [[x, y, 2.2]];
+    for (let j = 0; j < 8; j++) { const st = 0.16 + j * 0.03; x += Math.cos(ang) * st; y += Math.sin(ang) * st; ang += (r() - 0.5) * 0.5; pts.push([x, y, 2.2]); }
+    const g = glowLine(pts, ICE, 1.8); sink.add(g.line); return {g, d: r() * 0.4};
   });
 
   // ---------- TONGUE: cut open. Papillae on top, nerve fibres climbing up into them ----------
@@ -102,7 +125,7 @@ const build = (): World => {
   const nervePts = [...CH, HOT].map((p) => spline([add(p, [0, -0.7, 0]), add(p, [0, -2.5, 0.4]), [p[0] * 0.6, -5, -2], [p[0] * 0.2, -9, -6]], 60));
   // water rolling over the sensors on the sip, and the breath after it
   const waveFronts = Array.from({length: 8}, (_, i) => { const g = glowLine(Array.from({length: 41}, (_, j) => [0, 0.25 * Math.sin(j * 0.7 + i), mix(-9, 9, j / 40)] as V3), ICE, 2.6); cell.add(g.line); return g; });
-  const sheet = new THREE.Mesh(new THREE.BoxGeometry(14, 1.6, 18), new THREE.MeshPhysicalMaterial({color: '#bfe7ff', roughness: 0.05, transmission: 0.85, thickness: 1, transparent: true, opacity: 0.7})); cell.add(sheet);
+  const sheet = new THREE.Mesh(new THREE.BoxGeometry(14, 1.6, 18), new THREE.MeshPhysicalMaterial({color: '#bfe7ff', roughness: 0.05, transparent: true, opacity: 0.3, depthWrite: false})); cell.add(sheet);
   const breath = Array.from({length: 14}, (_, i) => { const z = mix(-8, 8, i / 13), g = glowLine(Array.from({length: 61}, (_, j) => [mix(-24, 24, j / 60), 1.6 + 0.5 * Math.sin(j * 0.25 + i), z + 0.6 * Math.sin(j * 0.18 + i * 2)] as V3), '#d8f4ff', 1.4); cell.add(g.line); return g; });
   // the brain's signal: a meter of segments beside the patch, lit by how many sensors fire
   const MS = 24, meter = copies(new THREE.BoxGeometry(0.9, 0.32, 0.9), new THREE.MeshStandardMaterial({color: '#111418', emissive: '#ffffff', emissiveIntensity: 1}), MS, false); cell.add(meter);
@@ -126,13 +149,22 @@ const build = (): World => {
   const update = (t: number): Shot => {
     const k = (a: number, b: number) => smooth(a, b, t), L: Label[] = []; labels = L;
     const lab = (text: string, p: V3, dx: number, dy: number, a: number, b = 1e9, extra: Partial<Label> = {}) => { const o = k(a, a + 0.35) * (1 - k(b - 0.2, b)); if (o > 0) L.push({text, at: p, dx, dy, k: o, ...extra}); };
-    const note = () => L.push({text: 'MAGNIFIED ILLUSTRATION', screen: [0.06, 0.95], dx: 1, k: 0.5});
+    const note = () => L.push({text: 'MAGNIFIED ILLUSTRATION', screen: [0.08, 0.62], dx: 1, k: 0.45});
     const set = t < T.did ? 'sink' : t < T.think ? 'tongue' : t < T.cough - 0.2 ? 'cell' : 'air';
     sink.visible = set === 'sink'; tongue.visible = set === 'tongue'; cell.visible = set === 'cell'; air.visible = set === 'air';
     const c3 = (p: V3) => add(CELL, p), t3 = (p: V3) => add(TONGUE, p), a3 = (p: V3) => add(AIR, p);
 
     // sink: frost grows over the glass on "freezing"
-    frost.forEach((f) => f.g.show(0.9 * k(T.freezing - 0.2, T.freezing + 0.4), clamp((t - T.freezing + 0.1 - f.d * 0.5) * 1.6)));
+    // sink: brushing (the fist works the brush back and forth), then the glass comes up to the lips and tips
+    const brushing = t < T.drink - 0.15, lift = k(T.drink - 0.1, T.drink + 0.9), tip = k(T.drink + 0.7, T.freezing - 0.2), down = t > T.water2 - 0.1;
+    brush.visible = brushing; foam.visible = t < T.drink + 0.4;
+    if (brushing) { const sw = 0.45 * Math.sin(t * 15); brush.position.set(MOUTH[0] + 4.3 + sw, MOUTH[1] - 0.1, 1.0); reach([MOUTH[0] + 4.6 + sw, MOUTH[1] - 0.3, 1.4]); }
+    const lip: V3 = [MOUTH[0] + 1.9, MOUTH[1] - 2.2, 1.0], gp = down ? G0 : lerp(G0, lip, lift); // it starts on the counter and goes back there
+    cup.position.set(...gp); cup.rotation.set(0, 0, down ? 0 : 0.95 * tip); if (!brushing) reach(down ? [MOUTH[0] + 6, MOUTH[1] - 12, 3] : [gp[0] + 1.3, gp[1] + 1.1, gp[2] + 1.3]);
+    fist.visible = arm.visible = upper.visible = !down;
+    for (let i = 0; i < FN; i++) put(foam, i, MOUTH[0] + 0.5 + Math.cos(i * 2.1) * 0.5, MOUTH[1] - 0.2 + Math.sin(i * 1.3) * 0.45 + 0.05 * Math.sin(t * 20 + i), 0.9 + Math.sin(i * 3.7) * 0.6, (0.6 + 0.5 * ((i * 0.37) % 1)) * (1 - k(T.drink, T.drink + 0.4)));
+    const shiver = k(T.freezing - 0.1, T.freezing + 0.1) * (1 - k(T.water2 - 0.6, T.water2)); person.position.set(HP[0] + 0.07 * shiver * Math.sin(t * 70), HP[1], HP[2]);
+    frost.forEach((f) => f.g.show(0.95 * k(T.freezing - 0.15, T.freezing + 0.2) * (1 - k(T.water2 - 0.3, T.water2)), clamp((t - T.freezing + 0.1 - f.d) * 2.2)));
     // tongue: the fibres draw on, their endings glow
     fibres.forEach((f, i) => f.g.show(0.85, clamp((t - T.your2 + 0.1) * 0.9 - i * 0.03)));
 
@@ -175,9 +207,10 @@ const build = (): World => {
 
     // ---------- camera and labels, phrase by phrase ----------
     if (set === 'sink') {
-      lab('TOOTHPASTE', [4.2, 1.9, 3.2], 110, -70, 0.5, T.freezing); lab('TAP WATER', [0, 6.8, 2.6], -130, -50, 1.3, T.did);
-      if (t < T.water2) return look([mix(5, 4, k(0, T.water2)), 11, 40], [4, 3.2, 1], 26);
-      return look([0.8, 6.5, 24 - 2 * k(T.water2, T.did)], [0, 4.0, 0], 26);
+      if (t < T.freezing - 0.1) return look([HP[0] + 3.4 + 0.4 * k(0, T.freezing), HP[1] - 2, 60], [HP[0] + 3.6, HP[1] - 3.2, 0], 26);
+      if (t < T.water2) return look([MOUTH[0] - 0.5, MOUTH[1] + 0.5, 36 - 2 * k(T.freezing, T.water2)], [MOUTH[0] - 0.8, MOUTH[1] - 1.5, 0], 24);
+      lab('SAME TAP WATER', [G0[0] - 1.45, G0[1] + 2.4, G0[2]], -70, 0, T.water2 + 0.1, 1e9, {color: ICE}); // drawn under the glass, clear of the captions
+      return look([G0[0] - 0.7, G0[1] + 6, G0[2] + 30 - 1.5 * k(T.water2, T.did)], [G0[0] - 1.0, G0[1] + 3.6, G0[2]], 24); // glass low and right: the white glass stays clear of the white captions, the label has room on the left
     }
     if (set === 'tongue') {
       note(); lab('TONGUE', t3([-9, -0.4, 3.1]), -60, -110, T.your2); lab('NERVE ENDINGS', t3([fibres[8].x, -0.3, 3.1]), 120, -110, T.endings); lab('TRPM8 SENSORS', t3([fibres[8].x + 0.25, -0.25, 3.15]), 150, 60, T.trpm8 - 0.3, 1e9, {color: ICE});

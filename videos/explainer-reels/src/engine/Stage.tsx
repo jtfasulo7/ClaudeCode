@@ -10,6 +10,10 @@ import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import {U} from './fluid';
 import type {V3} from './kit';
 const TAU2 = Math.PI * 2;
+/** The band the captions use (Captions.tsx: top 345, 84 px, up to two lines), as a share of the frame height. Labels are kept out of it. */
+export const CAP_BAND = [0.15, 0.3] as const;
+/** Where small labels may sit: below the captions (y 480) and above the apps' caption and username area (y 1200), clear of the button rail on the right. */
+export const LABEL_ZONE = {x: [0.075, 0.795], y: [0.25, 0.625]} as const;
 
 /** `speed`: pixels a second that things move on their own, on top of the camera, so fast parts get enough blur steps.
  * `dist`, `az`, `el` place the camera around `at`. Working in distance lets one move go from a water tower to a germ. */
@@ -83,12 +87,15 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
       const k = L.k ?? 1; if (k <= 0.01) continue;
       let px: number, py: number;
       if (L.at) { P.set(...L.at).project(cam); if (P.z > 1) continue; px = (P.x * 0.5 + 0.5) * w; py = (0.5 - P.y * 0.5) * h; } else { px = L.screen![0] * w; py = L.screen![1] * h; }
-      const dx = L.dx ?? 0, dy = L.dy ?? 0, c = L.color ?? '#e6e9ee', ex = px + dx, ey = py + dy;
+      const dx = L.dx ?? 0, c = L.color ?? '#e6e9ee', ex = px + dx; let ey = py + (L.dy ?? 0); const dy = ey - py;
+      ey = Math.min(Math.max(ey, LABEL_ZONE.y[0] * h), LABEL_ZONE.y[1] * h); // JT's rule: no text ever overlaps the captions; and the apps' own buttons and text cover the rest (research/caption-layout.md)
       x.globalAlpha = k; x.strokeStyle = c; x.fillStyle = c;
       if (L.at && (dx || dy)) { x.globalAlpha = 0.55 * k; x.lineWidth = 1.6; x.beginPath(); x.moveTo(px, py); x.lineTo(ex, ey); x.lineTo(ex + Math.sign(dx || 1) * 14, ey); x.stroke(); x.globalAlpha = k; x.beginPath(); x.arc(px, py, 3.2, 0, TAU2); x.fill(); }
-      const tx = ex + (dx < 0 ? -20 : dx > 0 ? 20 : 0);
+      let tx = ex + (dx < 0 ? -20 : dx > 0 ? 20 : 0);
       x.font = L.big ? '600 54px "JetBrains Mono", Consolas, monospace' : '600 30px "Segoe UI", Arial, sans-serif'; x.textAlign = dx < 0 ? 'right' : dx > 0 ? 'left' : 'center';
-      (x as any).letterSpacing = L.big ? '0px' : '3px'; x.fillText(L.text, tx, ey);
+      (x as any).letterSpacing = L.big ? '0px' : '3px';
+      const tw = x.measureText(L.text).width, lo = LABEL_ZONE.x[0] * w, hi = LABEL_ZONE.x[1] * w, left = dx < 0 ? tx - tw : dx > 0 ? tx : tx - tw / 2; // keep the whole word inside the zone
+      tx += Math.max(0, lo - left) - Math.max(0, left + tw - hi); x.fillText(L.text, tx, ey);
     }
     x.restore();
   };
@@ -97,7 +104,7 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
     /** One film frame: the shutter is open for `open` seconds around `t`. */
     expose(t: number, open: number, least: number) {
       const px = least > 1 ? travel(world.update(t - open / 2), world.update(t + open / 2), h, open) : 0, cut = px > 1200;
-      const n = cut ? 1 : Math.min(28, Math.max(least, Math.ceil(px / 5))), want = px > 40 && !cut ? 1 : dpr; // a fast frame has no fine detail to keep, so spend the time on more steps
+      const n = cut ? 1 : Math.min(28, Math.max(least, Math.ceil(px / 5))), want = !cut && (px > 60 || (px > 25 && ratio === 1)) ? 1 : dpr; // with a gap between the two switch points, a camera hovering near one speed can't flip the resolution (and the glow) every frame // a fast frame has no fine detail to keep, so spend the time on more steps
       if (want !== ratio) { ratio = want; fx.setPixelRatio(ratio); }
       r.autoClear = true; r.setRenderTarget(sum); r.setClearColor(0, 1); r.clear();
       for (let i = 0; i < n; i++) { r.autoClear = true; this.draw(cut ? t + open / 2 : t + ((i + 0.5) / n - 0.5) * open); r.autoClear = false; pass(add, fx.readBuffer.texture, 1 / n, sum); r.readRenderTargetPixels(sum, 0, 0, 1, 1, probe); } // reading a pixel makes the chip finish each step; a long queue gets it reset by Windows
