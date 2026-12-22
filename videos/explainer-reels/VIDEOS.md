@@ -27,7 +27,7 @@ Check this list before starting a new video so no topic is made twice. Add a row
 
 ## Ideas not made yet
 
-See `idea-bank/` (briefs for the sheriff film and Lake Nyos, and `backlog.md` for Vajont Dam, Mount Pelée, Kursk, Halifax, Lake Peigneur, Gimli Glider and Soyuz 11).
+See `idea-bank/` (asteroid part 2, `everyday/ranking.md` for the everyday topics, `bluetooth.md`, and `backlog.md` for Vajont Dam, Mount Pelée, Kursk, Halifax, Lake Peigneur, Gimli Glider and Soyuz 11).
 | 15 | Everyday series #1: why your voice sounds wrong on a recording | Code engine, diagram style (labels, glow lines) | Finished 2026-12-21 | YouTube, TikTok, Instagram 2026-12-21 9:24 PM ET, no AI label | `out/voice/` |
 | 16 | Everyday series #2: why water feels freezing after toothpaste | Code engine, diagram style | Finished 2026-12-21 (v2: brush-and-sip opening, flicker fixed, captions clear of text; v3 2026-12-22: opens on frost at the lips); not posted | – | `out/mint/` |
 | 17 | Everyday series #3: why your fingers prune in the bath | Code engine, diagram style, story-time opening | Finished 2026-12-22 (re-cut the same day to open on the pruned fingertip); not posted | – | `out/prune/` |

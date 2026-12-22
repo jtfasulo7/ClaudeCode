@@ -19,4 +19,4 @@ Reels: drone `Dg9TKC6PrdH` (1.8M views, 41.5 s), camera drone `DhHlK0kvaXi` (216
 4. Not the cause: the laptop. It draws the new look; it only limits speed (no separate graphics card).
 
 ## What was added
-`World.day` in `src/engine/Stage.tsx`: fixed sun, soft shadows, bounce light taken from the lit set itself, true lens blur, smooth edges. Test scene: `src/DeskTest.tsx` (composition `DeskTest`).
+`World.day` in `src/engine/Stage.tsx`: fixed sun, soft shadows, bounce light taken from the lit set itself, true lens blur, smooth edges. Finished example: the phone-number reel, `src/Phone.tsx` (the first test scene was removed).
