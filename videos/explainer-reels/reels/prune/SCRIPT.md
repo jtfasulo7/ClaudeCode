@@ -7,9 +7,9 @@ Style: reels/everyday/STYLE-LOCK.md (black mannequin, drone music, new picture o
 |---|---|
 | Wrinkles don't form if the finger's nerve is cut (known since the 1930s); used as a nerve test | Scientific American, "Water-Logged 'Prune' Fingers Grip Better"; nerveinjury.co.uk wrinkle test notes |
 | It's an active nerve response: sympathetic nerves tighten fingertip blood vessels, volume under the skin drops, the skin above folds | Guy German, Binghamton University (lab research, The Conversation 2023); nerveinjury.co.uk |
-| Water gets in through the sweat pores and starts it | German / The Conversation (check the exact wording before the voice) |
+| Water gets in through the sweat pores and starts it | Checked: UTMB Medical Discovery News (sweat glands let water in, salt imbalance, nerves constrict vessels); ScienceAlert summary of German's work |
 | Wrinkly fingers moved submerged objects faster (rain-tread idea) | Kareklas, Nettle & Smulders, Biology Letters 2013 |
-| A later study couldn't repeat the grip result | Haseleu et al., PLoS ONE 2014 (check before the voice) |
+| A later study couldn't repeat the grip result | Checked: Haseleu et al., PLoS ONE 2014, n = 40, no dexterity gain. A 2021 PLoS ONE study (doi 10.1371/journal.pone.0253185) found a grip-force gain, so "nobody's sure yet" stands |
 | The same finger wrinkles in the same pattern each time (soaked 30 min, repeated 24 h+ later) | Laytin & German, J. Mech. Behav. Biomed. Mater. 2025, 165:106935 (ScienceDaily, 12 May 2025) |
 | A student with median nerve damage got no wrinkles | same Binghamton release |
 | "About five minutes" in warm water | common figure; marked as approximate |
