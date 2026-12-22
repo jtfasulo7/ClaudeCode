@@ -16,9 +16,13 @@ def bed(name, a, b, gain, up=.5, down=.6, track=fx):
     track.put(swell(y[:need], up, down), a, gain)
 
 
+WHOOSH = .08  # JT, 2026-12-22: the set-change whoosh took over the frame. Capped at this gain, 1 s long, eased in.
+
+
 def hit(name, when, gain, pan=0., cut=None, fade=.3):
     x = load(name); track = fx
-    x = swell(x[: int(cut * SR)] if cut else x, .005, fade if cut else .15)  # every hit fades out, even when its file ends abruptly
+    if name == "whoosh": gain, cut, fade = min(gain, WHOOSH), min(cut or 1.0, 1.0), .4  # a soft brush under the cut, never a blast
+    x = swell(x[: int(cut * SR)] if cut else x, .12 if name == "whoosh" else .005, fade if cut else .15)  # every hit fades out, even when its file ends abruptly
     track.put(x, when, gain, pan)
 
 

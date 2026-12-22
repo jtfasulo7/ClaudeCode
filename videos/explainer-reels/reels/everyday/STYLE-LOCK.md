@@ -12,6 +12,7 @@ Locked by JT on 2026-12-21 after the voice reel: "this is a repeatable format". 
 ## Sound
 - Music: the same drone in every reel (`public/<reel>/fx/drone.mp3`, md5 ad25bc6f…, copied from the voice reel), `music("drone", 0, END, .09-.10, 1.0, 1.2)`.
 - Room tone under everything, a soft whoosh on each set change, one weighty hit on the key word.
+- **Whoosh rule (JT, 2026-12-22):** a set-change whoosh is a soft brush under the cut, never louder than the room around it. `scripts/mix.py` caps every `hit("whoosh", …)` at gain 0.08 (was 0.25-0.28), 1 s long, eased in over 0.12 s. Never raise the cap in a cues.py. At most one whoosh per set change, and none on cuts inside a set.
 - Narrator: Mark via Higgsfield. Master to -14 LUFS.
 
 ## Text layout (research/caption-layout.md)
