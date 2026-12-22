@@ -160,7 +160,7 @@ const build = (): World => {
     }
     (calcium.material as THREE.MeshBasicMaterial).color.set(t > T.chili ? '#ffb08a' : '#fff2b0');
     // nerve pulses
-    nerves.forEach((n, i) => { const s = sensors[i], live = s.open > 0.5 && (i === 0 || s.hot || fireAll > 0.3); n.show(i === 0 || s.hot ? 0.6 + 0.4 * (live ? 1 : 0) : fireAll * 0.9, 1); const P = nervePts[i][Math.floor(((t * 1.4 + i * 0.13) % 1) * 60)]; put(pulseDots, i, P.x, P.y, P.z, live ? (i === 0 ? 1.3 : 1) : 0); });
+    nerves.forEach((n, i) => { const s = sensors[i], live = s.open > 0.5 && (i === 0 || s.hot || fireAll > 0.3); n.show(i === 0 || s.hot ? 0.6 + 0.4 * (live ? 1 : 0) : fireAll * 0.9, 1); const P = nervePts[i][Math.floor((((t * 1.4 + i * 0.13) % 1) + 1) % 1 * 60)]; put(pulseDots, i, P.x, P.y, P.z, live ? (i === 0 ? 1.3 : 1) : 0); });
     // the sip: a sheet of water rolling across; the breath: pale air streams
     const roll = k(T.sip - 0.1, T.once + 0.3); sheet.visible = sip; sheet.position.set(mix(-30, 6, roll), 1.6, 0); waveFronts.forEach((g, i) => { g.line.position.set(sheet.position.x + 7 - i * 0.5, 2.4, 0); g.show(sip ? 0.9 - i * 0.1 : 0); });
     breath.forEach((g, i) => { g.show(breathing ? 0.7 : 0, k(T.breathe + i * 0.03, T.frozen)); g.line.position.x = Math.sin(t * 2 + i) * 0.3; });
