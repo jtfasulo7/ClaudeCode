@@ -192,8 +192,8 @@ const build = (): World => {
       lab('SUNDAYS SKIPPED', D3([-5.85, 7.4, -5.9]), -60, 80, T.sundays - 0.2, T.sign);
       lab('SIGN', D3([1.2, 3.8, 0.8]), 120, -50, T.sign, T.veto - 0.1, {color: GOLD});
       lab('VETO', D3([0.25, 5.8, 0.5]), -120, -40, T.veto, T.nothing - 0.1, {color: RED});
-      lab('DO NOTHING', D3([0.2, 3.3, 0.5]), 120, -60, T.nothing, T.own - 0.2);
-      lab('BECOMES LAW', D3([0.2, 3.3, 0.5]), -120, 60, T.own - 0.4, T.right, {color: GOLD});
+      lab('DO NOTHING', D3([0.2, 3.3, 0.5]), 120, -200, T.nothing, T.own - 0.2);
+      lab('BECOMES LAW', D3([0.2, 3.3, 0.5]), -120, -200, T.own - 0.4, T.right, {color: GOLD});
       lab('DEC 16', D3([7.15, 7.4, -5.9]), 60, -80, T.deadline - 0.3, T.vetoed2, {color: GOLD});
       lab('HIS STATED REASONS', D3([0.2, 3.3, 0.5]), 0, -90, T.said, T.veto2 - 0.1);
       lab("VICTIMS' PRIVACY", D3([-0.6, 3.3, 0.2]), -110, 40, T.expose, T.veto2 - 0.1, {color: ICE});
@@ -201,7 +201,7 @@ const build = (): World => {
       return cuts([T.then - 0.2, T.clock - 0.1, T.ten - 0.1, T.sundays - 0.3, T.sign - 0.2, T.veto - 0.2, T.nothing - 0.2, T.right - 0.1, T.vetoed2 - 0.3, T.said - 0.1], [
         () => look(D3([6, 11, 20]), D3([0, 4.5, -2]), 26), () => look(D3([1, 10.3, 5.5]), D3([0, 10.1, -5.9]), 26), () => look(D3([0, 9.4, 12]), D3([0, 8.6, -5.9]), 26),
         () => look(D3([-4, 8, 4]), D3([-4.5, 7.4, -5.9]), 26), () => look(D3([3.5, 7, 5]), D3([0.8, 3.4, 0.5]), 26, {focus: 0.4}), () => look(D3([-2.5, 8, 6]), D3([0.2, 4.6, 0.4]), 26),
-        () => look(D3([4, 10, 15]), D3([0, 5.6, -1.5]), 26), () => look(D3([5, 8.5, 2]), D3([6.5, 7.6, -5.9]), 26), () => look(D3([2.2, 8.5, 5.8]), D3([0.2, 3.3, 0.5]), 26),
+        () => look(D3([4, 8.2, 15]), D3([0, 3.9, -1.5]), 26), // calendar row above the caption band () => look(D3([5, 8.5, 2]), D3([6.5, 7.6, -5.9]), 26), () => look(D3([2.2, 8.5, 5.8]), D3([0.2, 3.3, 0.5]), 26),
         () => look(D3([0.3, 9.5, 3.2]), D3([0.2, 3.25, -0.4]), 26), // bill sits below the caption band
       ]);
     }
