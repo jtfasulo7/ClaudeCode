@@ -7,6 +7,7 @@ import {Door} from './Door';
 import {DoorMore, PARTS} from './DoorMore';
 import {Nyos, NYOS} from './Nyos';
 import {Voice, VOICE} from './Voice';
+import {Mint, MINT} from './Mint';
 import {words as water} from './water/times';
 import {SheriffTest} from './sheriff/Sheriff';
 
@@ -20,6 +21,7 @@ registerRoot(() => (
     <Composition id="Door3" component={DoorMore} {...size} durationInFrames={Math.ceil(PARTS[3].total * FPS)} defaultProps={{part: 3 as const, blur: 1}} />
     <Composition id="Nyos" component={Nyos} {...size} durationInFrames={Math.ceil(NYOS.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Voice" component={Voice} {...size} durationInFrames={Math.ceil(VOICE.total * FPS)} defaultProps={{blur: 1}} />
+    <Composition id="Mint" component={Mint} {...size} durationInFrames={Math.ceil(MINT.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="SheriffAerial" component={SheriffTest} {...size} durationInFrames={510} defaultProps={{shot: 'aerial' as const}} />
     <Composition id="SheriffBodycam" component={SheriffTest} {...size} durationInFrames={600} defaultProps={{shot: 'bodycam' as const}} />
     <Composition id="SheriffRoom" component={SheriffTest} {...size} durationInFrames={270} defaultProps={{shot: 'room' as const}} />

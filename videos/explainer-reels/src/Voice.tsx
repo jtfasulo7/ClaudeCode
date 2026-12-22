@@ -2,186 +2,215 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
 import data from '../public/voice/words.json';
-import {Stage, type Shot, type World} from './engine/Stage';
-import {clamp, mix, rng, smooth, TAU} from './engine/surfaces';
-import {Build, circle, copies, put, sweep, type V3} from './engine/kit';
+import {Stage, type Label, type Shot, type World} from './engine/Stage';
+import {clamp, mix, rimmed, rng, smooth, TAU} from './engine/surfaces';
+import {Build, circle, copies, glowLine, put, sweep, type V3} from './engine/kit';
 import {at, type Word} from './timing';
 
-/** Why your voice sounds wrong on a recording. A head in profile (facing +x, left ear toward the camera at +z), its
- * ear cut open, a phone on the table in front of it. Blue = sound through the air, amber = sound through the bone.
- * Every moment is read from the narration, so a new voice take re-times the film by itself. Units: about 2 cm. */
+/** Why your voice sounds wrong on a recording. Draft 2, in the diagram style: a still long lens, a magnified cut-away of the
+ * ear drawn like a technical figure, hairline wave lines, small labels on leader lines, a cut on every phrase.
+ * Three sets, far apart, shown one at a time: SEC (the ear cut open, upright: canal at the top, cochlea at the bottom),
+ * HEAD (a dark silhouette in profile) and DESK (the phone recording). Blue = sound through the air, amber = through the bone.
+ * Every moment is read from the narration (public/voice/words.json). */
 const words: Word[] = data;
 const w = (s: string, n = 0) => at(words, s, n);
 const T = {
-  fake: w('fake'), when: w('when'), mouth: w('mouth'), ear: w('ear'), down: w('down'), canal: w('canal'), drum: w('eardrum'), bones: w('bones'), coch: w('cochlea'), hears: w('hears'),
-  but: w('but'), vocal: w('vocal'), skull: w('skull'), coch2: w('cochlea', 1), air: w('air', 1), picky: w('picky'), so: w('so'), now: w('now'), mic: w('microphone'), gone: w('gone'),
-  gone2: w('gone', 1), thinner: w('thinner'), stranger: w('stranger'), tryIt: w('try'), plug: w('plug'), boom: w('boom'), so2: w('so', 1), heard: w('heard'), end: words[words.length - 1].e,
+  head: w('head'), when: w('when'), mouth: w('mouth'), ear: w('ear'), down: w('down'), canal: w('canal'), drum: w('eardrum'), three: w('three'), coch: w('cochlea'),
+  but: w('but'), vocal: w('vocal'), skull: w('skull'), travels: w('travels'), coch2: w('cochlea', 1), no: w('no'), picky: w('picky'), deep: w('deep'), so: w('so'), bass: w('bass'), now: w('now'), mic: w('microphone'),
+  gone: w('gone'), left: w("what's"), tryIt: w('try'), plug: w('plug'), boom: w('boom'), so2: w('so', 1), everyone: w('everyone', 1), heard: w('heard'), end: words[words.length - 1].e,
 };
-export const VOICE = {total: T.end + 1.6};
+export const VOICE = {total: T.end + 1.4};
 
-const EAR: V3 = [-0.6, 0.1, 3.95], DRUM: V3 = [-0.4, 0.2, 2.6], COCH: V3 = [0.15, 0.25, 1.75], LARYNX: V3 = [1.1, -6.6, 0], MOUTH: V3 = [4.5, -2.7, 0.4];
-const PHONE: V3 = [11, -9.3, 1.6], MIC: V3 = [10.8, -10.9, 1.9], SLAB: V3 = [0, 0, -400];
-const v = (p: V3) => new THREE.Vector3(...p);
-const smoothPath = (pts: V3[], n = 160) => new THREE.CatmullRomCurve3(pts.map(v), false, 'centripetal').getSpacedPoints(n);
-
-/** Glowing tube of sound: pulses travel along it. `f` sets how close the pulses are, so bass reads as wide slow swells. */
-const pulse = (color: string, f: number, speed: number) => new THREE.ShaderMaterial({
-  uniforms: {t: {value: 0}, c: {value: new THREE.Color(color)}, f: {value: f}, s: {value: speed}, k: {value: 0}}, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  vertexShader: 'varying vec2 q;varying float r;void main(){q=uv;vec4 p=modelViewMatrix*vec4(position,1.);r=abs(dot(normalize(normalMatrix*normal),normalize(-p.xyz)));gl_Position=projectionMatrix*p;}',
-  fragmentShader: 'uniform float t,f,s,k;uniform vec3 c;varying vec2 q;varying float r;void main(){float p=pow(.5+.5*sin(q.x*f-t*s),3.);gl_FragColor=vec4(c*(.35+2.2*p)*k*(.35+.65*r),1.);}',
-});
-/** A tube along `path` that can be drawn on up to a fraction of its length. */
-const stream = (path: THREE.Vector3[], r: number, m: THREE.ShaderMaterial) => {
-  const ring = circle(r, 12), g = sweep(path, ring, 0), mesh = new THREE.Mesh(g, m), full = (path.length - 1) * ring.length * 6;
-  mesh.frustumCulled = false; mesh.renderOrder = 8;
-  return {mesh, m, show: (k: number, upTo = 1) => { m.uniforms.k.value = k; mesh.visible = k > 0.01 && upTo > 0.005; g.setDrawRange(0, Math.floor((full * clamp(upTo)) / 72) * 72); }};
-};
-
-/** A head shaped from a sphere: cranium, brow, nose, lips, chin and jaw. */
-const headGeo = (scale = 1, cap = 0) => {
-  const g = cap ? new THREE.SphereGeometry(1, 120, 60, 0, TAU, 0, cap).rotateZ(0.55) : new THREE.SphereGeometry(1, 160, 120), p = g.attributes.position, q = new THREE.Vector3();
-  for (let i = 0; i < p.count; i++) {
-    q.fromBufferAttribute(p, i);
-    const front = Math.max(0, q.x), low = smooth(0.1, -0.7, q.y), side = q.z * q.z;
-    let x = q.x * 4.3, y = q.y * 5.4 + 0.6, z = q.z * 3.9 * mix(1, 0.78, low * smooth(-0.2, 0.6, q.x));
-    x += low * front * 0.6 - low * Math.max(0, -q.x) * 1.6; // the face comes forward, the back of the head tucks in over the neck
-    x += 0.95 * Math.exp(-((q.y + 0.12) ** 2) / 0.012 - side / 0.008) * smooth(0.6, 0.95, q.x); // nose
-    x += 0.35 * Math.exp(-((q.y - 0.28) ** 2) / 0.01 - side / 0.06) * smooth(0.5, 0.9, q.x); // brow
-    x += 0.3 * Math.exp(-((q.y + 0.47) ** 2) / 0.004 - side / 0.03) * smooth(0.6, 0.95, q.x); // lips
-    x += 0.35 * Math.exp(-((q.y + 0.78) ** 2) / 0.01 - side / 0.05) * smooth(0.4, 0.9, q.x); // chin
-    p.setXYZ(i, x * scale, y * scale, z * scale);
-  }
-  g.computeVertexNormals();
-  return g;
-};
+const SEC: V3 = [0, 0, 0], HEAD: V3 = [0, 0, -600], DESK: V3 = [600, 0, 0];
+const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const s3 = (p: V3) => add(SEC, p), h3 = (p: V3) => add(HEAD, p), d3 = (p: V3) => add(DESK, p);
+const v3 = (p: V3) => new THREE.Vector3(...p);
+const spline = (pts: V3[], n = 120) => new THREE.CatmullRomCurve3(pts.map(v3), false, 'centripetal').getSpacedPoints(n);
+const BLUE = '#6cc6ff', AMBER = '#ffb347';
+const CANAL_TOP = 11, DRUM_Y = 0.2, CO: V3 = [0.9, -5.6, 0]; // section landmarks (units ~ 1 mm, magnified)
 
 const build = (): World => {
-  const scene = new THREE.Scene();
-  const skinM = new THREE.MeshPhysicalMaterial({color: '#c99476', roughness: 0.55, sheen: 0.4, sheenColor: new THREE.Color('#ffb59a'), transparent: true, side: THREE.FrontSide});
-  const boneM = new THREE.MeshPhysicalMaterial({color: '#efe1c3', roughness: 0.45, transparent: true, opacity: 0, depthWrite: false, emissive: '#ff9a3a', emissiveIntensity: 0});
-  const clothM = new THREE.MeshStandardMaterial({color: '#28323f', roughness: 0.85}), tableM = new THREE.MeshStandardMaterial({color: '#6b4a33', roughness: 0.6});
-  // the person: head, ear, neck, shoulders
-  const head = new THREE.Mesh(headGeo(), skinM); head.castShadow = true; scene.add(head);
-  const earG = new THREE.TorusGeometry(0.75, 0.28, 16, 40).scale(0.75, 1.2, 0.7); const ear = new THREE.Mesh(earG, skinM); ear.position.set(EAR[0] - 0.1, EAR[1] + 0.2, EAR[2] - 0.05); ear.castShadow = true; scene.add(ear);
-  const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 16), skinM); lobe.position.set(EAR[0] - 0.05, EAR[1] - 0.75, EAR[2] - 0.1); scene.add(lobe);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.3, 6, 40), skinM); neck.position.set(-0.2, -7.2, 0); scene.add(neck);
-  const body = new Build(2); body.box(clothM, 6, 6, 10, [-0.6, -12.4, 0], [0, 0, 0], 1.6); const torso = body.done(); scene.add(torso);
-  const hair = new THREE.Mesh(headGeo(1.035, 1.15), new THREE.MeshStandardMaterial({color: '#2a1c14', roughness: 0.8, side: THREE.DoubleSide})); hair.castShadow = true; scene.add(hair);
-  const eye = new THREE.Group(), eb = new Build(2); eb.add(new THREE.MeshPhysicalMaterial({color: '#f4efe8', roughness: 0.15, clearcoat: 1}), new THREE.SphereGeometry(0.42, 24, 18), [0, 0, 0]); eb.add(new THREE.MeshStandardMaterial({color: '#3b2a1c', roughness: 0.3}), new THREE.SphereGeometry(0.2, 20, 14), [0.3, 0, 0.05]); eb.box(new THREE.MeshStandardMaterial({color: '#2a1c14'}), 0.9, 0.14, 0.5, [0.05, 0.62, 0.1], [0, 0, -0.15], 0.06);
-  eye.add(eb.done()); eye.position.set(3.45, 1.15, 1.55); scene.add(eye);
-  const skull = new THREE.Mesh(headGeo(0.9), boneM); skull.renderOrder = 6; scene.add(skull);
-  // the desk and the phone recording
-  const desk = new Build(2); desk.box(tableM, 16, 0.7, 14, [12, -11.35, 1]); scene.add(desk.done());
-  const phone = new THREE.Group(), pb = new Build(2);
-  pb.box(new THREE.MeshPhysicalMaterial({color: '#1d2026', roughness: 0.3, metalness: 0.6}), 1.75, 3.5, 0.2, [0, 0, 0], [0, 0, 0], 0.22);
-  pb.box(new THREE.MeshStandardMaterial({color: '#3a3f47'}), 1.0, 0.25, 0.9, [0, -1.85, -0.35]); phone.add(pb.done());
-  const screenM = new THREE.MeshStandardMaterial({color: '#05070a', emissive: '#0d1a2a', emissiveIntensity: 1, roughness: 0.15});
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.58, 3.3), screenM); screen.position.z = 0.105; phone.add(screen);
-  const recDot = new THREE.Mesh(new THREE.CircleGeometry(0.11, 24), new THREE.MeshBasicMaterial({color: '#ff3b30'})); recDot.position.set(0, -1.1, 0.11); phone.add(recDot);
-  const BARS = 30, bars = copies(new THREE.BoxGeometry(0.035, 1, 0.01), new THREE.MeshBasicMaterial({color: '#5fb4ff'}), BARS, false); phone.add(bars);
-  phone.position.set(...PHONE); phone.rotation.set(-0.12, -0.55, 0); scene.add(phone);
-  // inside the ear: canal, eardrum, the three bones, the cochlea
-  const tissue = new THREE.MeshPhysicalMaterial({color: '#b5584e', roughness: 0.5, emissive: '#3a0d0a', emissiveIntensity: 0.4, side: THREE.DoubleSide, transparent: true, opacity: 0.55, depthWrite: false});
-  const canalPath = smoothPath([[EAR[0], EAR[1], EAR[2] + 0.3], [-0.65, 0.12, 3.5], [-0.5, 0.18, 3.0], DRUM], 60);
-  const canal = new THREE.Mesh(sweep(canalPath, circle(0.33, 28), 0), tissue); scene.add(canal);
-  const drumM = new THREE.MeshPhysicalMaterial({color: '#e8c1a8', roughness: 0.3, transmission: 0.3, emissive: '#5a2a1a', emissiveIntensity: 0.3, side: THREE.DoubleSide});
-  const drum = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.12, 40, 1, true).rotateX(-Math.PI / 2), drumM); drum.position.set(...DRUM); scene.add(drum);
-  const ossM = new THREE.MeshPhysicalMaterial({color: '#f3e6cc', roughness: 0.35, emissive: '#ff9a3a', emissiveIntensity: 0});
-  const hammer = new Build(2); hammer.cyl(ossM, 0.05, 0.42, [0, -0.15, 0], 'y', 12); hammer.add(ossM, new THREE.SphereGeometry(0.12, 20, 16), [0, 0.1, 0]);
-  const anvil = new Build(2); anvil.add(ossM, new THREE.SphereGeometry(0.11, 20, 16), [0, 0, 0]); anvil.cyl(ossM, 0.04, 0.3, [0.06, -0.15, -0.04], 'y', 12);
-  const stirrup = new Build(2); stirrup.add(ossM, new THREE.TorusGeometry(0.09, 0.022, 10, 24, Math.PI).rotateZ(Math.PI / 2), [0, 0, 0]); stirrup.box(ossM, 0.05, 0.22, 0.06, [-0.1, 0, 0]);
-  const oss = [hammer.done(), anvil.done(), stirrup.done()], ossAt: V3[] = [[-0.4, 0.33, 2.5], [-0.28, 0.5, 2.32], [-0.1, 0.38, 2.12]];
-  oss.forEach((o, i) => { o.position.set(...ossAt[i]); o.rotation.set(0, Math.PI / 2, i * 0.4); scene.add(o); });
-  const cochM = new THREE.MeshPhysicalMaterial({color: '#e8b9a4', roughness: 0.35, emissive: '#000000', emissiveIntensity: 1});
-  const spiral = Array.from({length: 160}, (_, i) => { const u = i / 159, a = u * 2.6 * TAU, r = mix(0.4, 0.07, u); return new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, u * 0.5); });
-  const coch = new THREE.Mesh(sweep(spiral, circle(1, 18).map(([a, b]) => [a * 0.085, b * 0.085]), 0), cochM); coch.position.set(...COCH); coch.rotation.set(0.4, -0.9, 0); scene.add(coch);
-  const cochGlow = new THREE.PointLight('#ffffff', 0, 3, 2); cochGlow.position.set(...COCH); scene.add(cochGlow);
-  const larM = new THREE.MeshStandardMaterial({color: '#3a1a0a', emissive: '#ff9a3a', emissiveIntensity: 0, roughness: 0.4});
-  const larynx = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.22, 14, 32).rotateX(Math.PI / 2), larM); larynx.position.set(...LARYNX); scene.add(larynx);
-  // the two routes the sound takes
-  const airIn = stream(smoothPath([MOUTH, [6.4, -1.6, 1.8], [5.2, 0.6, 5.4], [1.4, 0.8, 6.4], [EAR[0], EAR[1], EAR[2] + 1.2], [EAR[0], EAR[1], EAR[2] + 0.3], [-0.65, 0.12, 3.5], [-0.5, 0.18, 3.0], DRUM, ossAt[0], ossAt[1], ossAt[2], COCH], 260), 0.09, pulse('#4fb0ff', 9, 9));
-  const bone = stream(smoothPath([LARYNX, [1.6, -4.6, 1.2], [1.0, -2.4, 1.9], [0.5, -0.8, 2.0], COCH], 160), 0.16, pulse('#ffa040', 2.2, 4));
-  const toMic = stream(smoothPath([MOUTH, [7, -4.4, 1.4], [9.5, -8.4, 1.8], MIC], 140), 0.09, pulse('#4fb0ff', 9, 9));
-  scene.add(airIn.mesh, bone.mesh, toMic.mesh);
-  // sound leaving the lips, and the people who hear it at the end
-  const ringM = new THREE.MeshBasicMaterial({color: '#4fb0ff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide});
-  const rings = Array.from({length: 5}, () => { const r = new THREE.Mesh(new THREE.TorusGeometry(1, 0.03, 8, 64, Math.PI * 1.2).rotateY(Math.PI / 2).rotateX(-Math.PI * 0.6), ringM.clone()); r.position.set(...MOUTH); scene.add(r); return r; });
-  const others = [[17, 0, -8, 2.6], [19.5, 0, 4, -2.8]].map(([x, y, z, ry]) => { const g = new THREE.Group(), h = new THREE.Mesh(headGeo(), new THREE.MeshStandardMaterial({color: '#7d8a9a', roughness: 0.7})), n = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.3, 6, 32), h.material); n.position.set(-0.2, -7.2, 0); g.add(h, n); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); return g; });
-  // the bone, cut open: why bass gets through and the high notes don't
-  const slab = new THREE.Group(); slab.position.set(...SLAB); scene.add(slab);
-  const sb = new Build(2), rr = rng(4); sb.box(new THREE.MeshPhysicalMaterial({color: '#e9dcc0', roughness: 0.6}), 10, 3.2, 2.4, [0, 0, 0], [0, 0, 0], 0.4);
-  const poreM = new THREE.MeshStandardMaterial({color: '#a8906a', roughness: 0.9});
-  for (let i = 0; i < 60; i++) sb.add(poreM, new THREE.SphereGeometry(0.1 + rr() * 0.18, 10, 8), [(rr() - 0.5) * 9.4, (rr() - 0.5) * 2.6, 1.15]);
-  slab.add(sb.done());
-  const wavePath = (k: number, amp: (x: number) => number) => Array.from({length: 400}, (_, i) => { const x = -9 + (i / 399) * 18; return new THREE.Vector3(x, Math.sin(x * k) * amp(x), 1.5); });
-  const hi = stream(wavePath(5.5, (x) => 0.55 * (x < -5 ? 1 : Math.exp(-(x + 5) * 0.7))), 0.05, pulse('#bfe4ff', 14, 10)), lo = stream(wavePath(0.9, () => 0.9), 0.11, pulse('#ffa040', 3, 4));
-  hi.mesh.position.y = 0.6; lo.mesh.position.y = -0.6; slab.add(hi.mesh, lo.mesh);
-  // the finger that plugs the ear
-  const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, 2.6, 10, 24).rotateX(Math.PI / 2), skinM); scene.add(finger);
-  const nail = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12).scale(1, 0.35, 1.3), new THREE.MeshStandardMaterial({color: '#e7b9a5', roughness: 0.3})); finger.add(nail); nail.position.set(0, 0.36, -1.1);
+  const scene = new THREE.Scene(), sec = new THREE.Group(), head = new THREE.Group(), desk = new THREE.Group();
+  sec.position.set(...SEC); head.position.set(...HEAD); desk.position.set(...DESK); scene.add(sec, head, desk);
+  const r = rng(11);
 
-  const look = (from: V3, to: V3, fov: number, extra: Partial<Shot> = {}): Shot => {
-    const d = [from[0] - to[0], from[1] - to[1], from[2] - to[2]], D = Math.hypot(...d);
-    return {at: to, dist: D, az: (Math.atan2(d[0], d[2]) * 180) / Math.PI, el: (Math.asin(d[1] / D) * 180) / Math.PI, fov, fog: '#0c1118', haze: 0.04, env: 0.9, ...extra};
+  // ---------- SEC: the ear, cut open ----------
+  // temporal bone: a slab with the canal, the middle-ear cavity and the cochlea hollowed out of it
+  const bone = new THREE.Shape(); bone.moveTo(-7, -11); bone.lineTo(7.5, -11); bone.lineTo(7.5, 8.5); bone.lineTo(1.6, 8.5); bone.lineTo(1.3, 1.2); bone.lineTo(2.6, 0.6); bone.lineTo(2.8, -3.0); bone.lineTo(-1.4, -3.2); bone.lineTo(-1.6, 0.6); bone.lineTo(-1.3, 1.2); bone.lineTo(-1.6, 8.5); bone.lineTo(-7, 8.5); bone.lineTo(-7, -11);
+  const coHole = new THREE.Path(); coHole.absarc(CO[0], CO[1], 2.35, 0, TAU, false); bone.holes.push(coHole);
+  const boneM = new THREE.MeshPhysicalMaterial({color: '#d8c8a6', roughness: 0.7, emissive: '#ff8a2a', emissiveIntensity: 0, sheen: 0.3, sheenColor: new THREE.Color('#fff1d0')});
+  const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(bone, {depth: 4, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.12, bevelSegments: 3, curveSegments: 48}), boneM); slab.position.z = -4; slab.receiveShadow = true; sec.add(slab);
+  // spongy bone: pores across the cut face, kept off the hollows
+  const PN = 420, pores = copies(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({color: '#8d7652', roughness: 0.95}), PN, false); sec.add(pores);
+  for (let i = 0, n = 0; n < PN && i < 9000; i++) {
+    const x = mix(-6.8, 7.3, r()), y = mix(-10.8, 8.3, r()), hollow = (Math.abs(x) < 1.8 && y > 0.4) || (x > -1.7 && x < 3.0 && y > -3.4 && y < 1.4) || Math.hypot(x - CO[0], y - CO[1]) < 2.6;
+    if (hollow) continue; const s = 0.06 + r() ** 2 * 0.22; put(pores, n++, x, y, 0.13, [s, s, 0.05]);
+  }
+  // skin over the top, either side of the opening
+  const skinM = new THREE.MeshPhysicalMaterial({color: '#c58f74', roughness: 0.55, sheen: 0.5, sheenColor: new THREE.Color('#ffb59a')});
+  const sb = new Build(2); sb.box(skinM, 5.4, 1.4, 4.6, [-4.3, 9.1, -2], [0, 0, 0], 0.5); sb.box(skinM, 5.9, 1.4, 4.6, [4.6, 9.1, -2], [0, 0, 0], 0.5); sec.add(sb.done());
+  // the canal lining: soft pink skin, fine hairs near the opening, specks of wax
+  const lining = new THREE.MeshPhysicalMaterial({color: '#b8645a', roughness: 0.5, emissive: '#2a0806', emissiveIntensity: 0.5, side: THREE.DoubleSide});
+  for (const sx of [-1, 1]) { const wall = spline([[sx * 1.62, CANAL_TOP - 1.2, 0], [sx * 1.5, 6, 0], [sx * 1.28, 2.6, 0], [sx * 1.32, 1.25, 0]], 60); sec.add(new THREE.Mesh(sweep(wall, circle(0.22, 14), 0.7), lining)); }
+  const HN = 90, hairs = copies(new THREE.CylinderGeometry(0.012, 0.025, 1, 5).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({color: '#3a2418', roughness: 0.6}), HN, false); sec.add(hairs);
+  for (let i = 0; i < HN; i++) { const sx = i % 2 ? 1 : -1, y = mix(9.6, 6.2, r() ** 1.5); put(hairs, i, sx * 1.42, y, -0.3 + r() * 0.6, [1, 0.35 + r() * 0.45, 1], 0, 0, sx * (1.2 + r() * 0.5)); }
+  const WN = 14, wax = copies(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({color: '#b88a3a', roughness: 0.4}), WN, false); sec.add(wax);
+  for (let i = 0; i < WN; i++) put(wax, i, i % 2 ? 1.36 : -1.36, mix(9.3, 5, r()), 0.15 + r() * 0.2, 0.05 + r() * 0.08);
+  // eardrum: a thin pearly cone, pulled in at its centre by the hammer's handle
+  const drumM = new THREE.MeshPhysicalMaterial({color: '#f0d2c0', roughness: 0.25, transmission: 0.35, thickness: 0.1, emissive: '#4a1e12', emissiveIntensity: 0.3, side: THREE.DoubleSide});
+  const drum = new THREE.Mesh(new THREE.ConeGeometry(1.32, 0.35, 64, 6, true).rotateX(Math.PI), drumM); drum.position.set(0, DRUM_Y + 0.9, 0); sec.add(drum);
+  const rimRing = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.07, 10, 64).rotateX(Math.PI / 2), lining); rimRing.position.set(0, DRUM_Y + 1.07, 0); sec.add(rimRing);
+  // the three bones: hammer (malleus), anvil (incus), stirrup (stapes), each a chain of tapering beads merged into one form
+  const ossM = new THREE.MeshPhysicalMaterial({color: '#f1e4c8', roughness: 0.35, clearcoat: 0.4, emissive: '#ffb347', emissiveIntensity: 0});
+  const limb = (b: Build, pts: V3[], r0: number, r1: number, n = 30) => spline(pts, n).forEach((p, i) => b.add(ossM, new THREE.SphereGeometry(mix(r0, r1, i / n), 14, 10), [p.x, p.y, p.z]));
+  const hb = new Build(2); limb(hb, [[0, 1.05, 0], [-0.1, 0.1, 0], [-0.25, -0.75, 0]], 0.09, 0.2); hb.add(ossM, new THREE.SphereGeometry(0.42, 24, 18), [-0.35, -1.0, 0], [0, 0, 0], [1, 1.2, 0.9]);
+  const ab = new Build(2); ab.add(ossM, new THREE.SphereGeometry(0.4, 24, 18), [0.25, -1.05, 0], [0, 0, 0], [1.1, 1, 0.9]); limb(ab, [[0.45, -1.2, 0], [0.75, -1.7, 0], [0.85, -2.0, 0]], 0.13, 0.08);
+  const stb = new Build(2); limb(stb, [[0.85, -2.0, 0], [0.55, -2.35, 0], [0.55, -2.85, 0]], 0.07, 0.06, 16); limb(stb, [[0.85, -2.0, 0], [1.15, -2.35, 0], [1.15, -2.85, 0]], 0.07, 0.06, 16); stb.cyl(ossM, 0.42, 0.12, [0.85, -2.95, 0], 'y', 28);
+  const ossicles = [hb.done(), ab.done(), stb.done()]; ossicles.forEach((o) => sec.add(o));
+  // cochlea, cut open: a coiled tube 2.75 turns, rows of hair cells along its inner edge, the nerve leaving its core
+  const cochM = new THREE.MeshPhysicalMaterial({color: '#e9b6a2', roughness: 0.4, transmission: 0.2, thickness: 0.3, emissive: '#000000'});
+  const coil = Array.from({length: 260}, (_, i) => { const u = i / 259, a = -Math.PI / 2 + u * 2.75 * TAU, rr = mix(1.95, 0.32, u ** 0.85); return new THREE.Vector3(CO[0] + Math.cos(a) * rr, CO[1] + Math.sin(a) * rr, -0.2 + u * 0.1); });
+  sec.add(new THREE.Mesh(sweep(coil, circle(0.3, 20), 0.7), cochM));
+  const HC = 340, cells = copies(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 6), new THREE.MeshStandardMaterial({color: '#1a0f0a', emissive: '#ffffff', emissiveIntensity: 1}), HC, false); sec.add(cells);
+  const cellAt = (i: number) => { const u = i / (HC - 1), a = -Math.PI / 2 + u * 2.75 * TAU, rr = mix(1.95, 0.32, u ** 0.85) - 0.24; return {x: CO[0] + Math.cos(a) * rr, y: CO[1] + Math.sin(a) * rr, a}; };
+  const cellsM = cells.material as THREE.MeshStandardMaterial;
+  const nerve = Array.from({length: 22}, (_, i) => glowLine(spline([[CO[0] + (i - 11) * 0.03, CO[1] + 0.05 * (i - 11), 0.3], [CO[0] + 2.6, CO[1] - 1.2 + (i - 11) * 0.06, 0.3], [CO[0] + 6, CO[1] - 3.4 + (i - 11) * 0.09, 0.3]], 40), '#f3d9a0', 1.2));
+  nerve.forEach((n) => sec.add(n.line));
+  // sound in the air: wavefronts sliding down the canal, each a hairline arc spanning it
+  const FN = 9, fronts = Array.from({length: FN}, () => { const g = glowLine(Array.from({length: 33}, (_, j) => { const u = j / 32; return [mix(-1.3, 1.3, u), -0.35 * Math.sin(u * Math.PI), 0.6] as V3; }), BLUE, 2.6); sec.add(g.line); return g; });
+  // sound in the bone: amber rings spreading up from the jaw below, through the slab, into the cochlea
+  const RN = 7, rings = Array.from({length: RN}, () => { const g = glowLine(Array.from({length: 97}, (_, j) => { const a = Math.PI * (0.08 + 0.84 * (j / 96)); return [Math.cos(a), Math.sin(a), 0.7] as V3; }), AMBER, 3.2); sec.add(g.line); return g; });
+  // the finger that plugs the ear: a fingertip with ridges, coming down into the canal
+  const ridge = document.createElement('canvas'); ridge.width = ridge.height = 512; { const x = ridge.getContext('2d')!; x.fillStyle = '#808080'; x.fillRect(0, 0, 512, 512); x.strokeStyle = '#ffffff'; x.lineWidth = 5; for (let i = 0; i < 40; i++) { x.beginPath(); x.ellipse(256, 300, 10 + i * 9, 6 + i * 7, 0, 0, TAU); x.stroke(); } }
+  const fingerM = new THREE.MeshPhysicalMaterial({color: '#d29a80', roughness: 0.5, sheen: 0.6, sheenColor: new THREE.Color('#ffc2a6'), bumpMap: new THREE.CanvasTexture(ridge), bumpScale: 0.6});
+  const finger = new THREE.Mesh(new THREE.CapsuleGeometry(1.9, 6, 12, 32), fingerM); sec.add(finger);
+
+  // ---------- HEAD: dark silhouettes in profile, facing +x ----------
+  const sil = rimmed({color: '#15181d', roughness: 0.6}, '#3f6fa8', 2.2);
+  const headG = new THREE.SphereGeometry(1, 128, 96), hp = headG.attributes.position, q = new THREE.Vector3();
+  for (let i = 0; i < hp.count; i++) {
+    q.fromBufferAttribute(hp, i); const low = smooth(0.1, -0.7, q.y), side = q.z * q.z;
+    let x = q.x * 4.3 + low * Math.max(0, q.x) * 0.6 - low * Math.max(0, -q.x) * 1.6; const y = q.y * 5.4 + 0.6, z = q.z * 3.9 * mix(1, 0.8, low);
+    x += 0.95 * Math.exp(-((q.y + 0.12) ** 2) / 0.012 - side / 0.008) * smooth(0.6, 0.95, q.x) + 0.35 * Math.exp(-((q.y - 0.28) ** 2) / 0.01 - side / 0.06) * smooth(0.5, 0.9, q.x) + 0.3 * Math.exp(-((q.y + 0.47) ** 2) / 0.004 - side / 0.03) * smooth(0.6, 0.95, q.x) + 0.35 * Math.exp(-((q.y + 0.78) ** 2) / 0.01 - side / 0.05) * smooth(0.4, 0.9, q.x);
+    hp.setXYZ(i, x, y, z);
+  }
+  headG.computeVertexNormals();
+  const people = [[0, 0, 0, 0], [12, 0, -6, Math.PI - 0.45], [17.5, -0.5, 5, Math.PI + 0.35]].map(([x, y, z, ry], i) => {
+    const g = new THREE.Group(), nk = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.3, 4.5, 40), sil), sh = new Build(2); nk.position.set(-0.3, -6.4, 0); sh.box(sil, 8.5, 7, 14, [-0.8, -11.5, 0], [0, 0, 0.12], 3); g.add(new THREE.Mesh(headG, sil), nk, sh.done());
+    g.position.set(x, y, z); g.rotation.y = ry; head.add(g); return {g, i};
+  });
+  // the skull inside the silhouette, drawn as a faint amber mesh that lights when the bone carries sound
+  const skullM = new THREE.MeshBasicMaterial({color: AMBER, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, wireframe: true});
+  const skull = new THREE.Mesh(headG.clone().scale(0.9, 0.9, 0.9), skullM); skull.position.set(0.1, -0.1, 0.2); head.add(skull);
+  const MOUTH: V3 = [4.6, -2.0, 0.6], EARP: V3 = [-0.6, 0.2, 3.9], LARYNX: V3 = [1.6, -6.4, 0];
+  const mouthArcs = Array.from({length: 7}, () => { const g = glowLine(Array.from({length: 49}, (_, j) => { const a = -0.9 + 1.8 * (j / 48); return [Math.cos(a), Math.sin(a), 0] as V3; }), BLUE, 2.4); head.add(g.line); return g; });
+  const airToEar = glowLine(spline([MOUTH, [7.4, -0.2, 2.6], [5, 1.6, 5.6], [1.2, 1.2, 5.4], EARP], 120), BLUE, 2.4); head.add(airToEar.line);
+  const boneUp = Array.from({length: 6}, (_, i) => glowLine(spline([add(LARYNX, [0, 0, (i - 2.5) * 0.25]), [1.2, -4.2, 0.6 + i * 0.12], [0.6, -1.8, 1.6 + i * 0.1], add(EARP, [0.2, 0, -1.1])], 80), AMBER, 2.2)); boneUp.forEach((b) => head.add(b.line));
+  const voiceBox = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.18, 12, 36).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({color: AMBER})); voiceBox.position.set(...LARYNX); head.add(voiceBox);
+  const toListeners = [[9.8, 0.4, -4.8], [15.2, 0.0, 4.4]].map(([x, y, z]) => glowLine(spline([MOUTH, [9, -1, z * 0.3], [x - 4, y + 0.6, z * 0.8], [x, y, z]], 100), BLUE, 2.2)); toListeners.forEach((l) => head.add(l.line));
+
+  // ---------- DESK: the phone recording you ----------
+  const top = new Build(2); top.box(new THREE.MeshPhysicalMaterial({color: '#3b2a20', roughness: 0.45, clearcoat: 0.3}), 40, 1, 30, [0, -0.5, 0], [0, 0, 0], 0.2); desk.add(top.done());
+  const UI = document.createElement('canvas'); UI.width = 540; UI.height = 1140; const ui = UI.getContext('2d')!, uiTex = new THREE.CanvasTexture(UI); uiTex.colorSpace = THREE.SRGBColorSpace;
+  const phone = new THREE.Group(), pb = new Build(2); pb.box(new THREE.MeshPhysicalMaterial({color: '#2a2d33', roughness: 0.25, metalness: 0.85}), 7.2, 15.2, 0.8, [0, 0, 0], [0, 0, 0], 1.1);
+  for (let i = 0; i < 6; i++) pb.cyl(new THREE.MeshStandardMaterial({color: '#050505'}), 0.08, 0.3, [-0.9 + i * 0.36, -7.62, 0], 'y', 10);
+  phone.add(pb.done());
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(6.7, 14.6), new THREE.MeshPhysicalMaterial({map: uiTex, emissiveMap: uiTex, emissive: '#ffffff', emissiveIntensity: 0.95, roughness: 0.08, clearcoat: 1})); glass.position.z = 0.41; phone.add(glass);
+  phone.position.set(0, 7.1, 0); phone.rotation.x = -0.18; desk.add(phone);
+  const MIC: V3 = [0, 0, 1.2];
+  const micArcs = Array.from({length: 6}, () => { const g = glowLine(Array.from({length: 41}, (_, j) => { const a = Math.PI * (0.15 + 0.7 * (j / 40)); return [Math.cos(a), Math.sin(a), 0] as V3; }), BLUE, 2.2); g.line.rotation.x = Math.PI * 0.5 + 0.3; desk.add(g.line); return g; });
+  const dustP = Float32Array.from({length: 1800}, (_, i) => (i % 3 === 0 ? (r() - 0.5) * 40 : i % 3 === 1 ? r() * 24 : (r() - 0.5) * 20));
+  desk.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(dustP, 3)), new THREE.PointsMaterial({color: '#9aa4b2', size: 0.05, transparent: true, opacity: 0.5})));
+  /** The voice-memo screen: a two-layer waveform (bass in amber under the air in blue), a timer, the record button. */
+  const drawUI = (t: number, bassK: number, live: boolean) => {
+    const W = UI.width; ui.fillStyle = '#07090c'; ui.fillRect(0, 0, W, UI.height);
+    ui.fillStyle = '#e8ebf0'; ui.font = '600 34px "Segoe UI", Arial'; ui.textAlign = 'center'; ui.fillText('New Recording', W / 2, 190);
+    const secs = Math.max(0, t - (live ? T.now : 0)); ui.font = '300 74px "Segoe UI", Arial'; ui.fillText(`0:${String(Math.floor(secs) % 60).padStart(2, '0')}.${Math.floor((secs % 1) * 10)}`, W / 2, 300);
+    for (let i = 0; i < 64; i++) {
+      const x = 40 + (i / 63) * (W - 80), n = Math.abs(Math.sin(i * 1.3 + t * 7) * Math.sin(i * 0.47 - t * 3.1)), hb = (20 + 150 * n) * bassK, ha = 8 + 70 * Math.abs(Math.sin(i * 2.9 + t * 13));
+      ui.fillStyle = 'rgba(255,179,71,0.9)'; ui.fillRect(x - 3, 560 - hb, 6, hb * 2); ui.fillStyle = 'rgba(108,198,255,0.95)'; ui.fillRect(x - 2, 560 - ha, 4, ha * 2);
+    }
+    ui.fillStyle = '#ff3b30'; ui.beginPath(); ui.arc(W / 2, 960, 52 + (live ? 4 * Math.sin(t * 6) : 0), 0, TAU); ui.fill(); ui.strokeStyle = '#ffffff'; ui.lineWidth = 6; ui.beginPath(); ui.arc(W / 2, 960, 66, 0, TAU); ui.stroke();
+    uiTex.needsUpdate = true;
   };
-  const lerp3 = (a: V3, b: V3, k: number): V3 => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
+
+  // ---------- shots ----------
+  const look = (from: V3, to: V3, fov: number): Shot => {
+    const d = [from[0] - to[0], from[1] - to[1], from[2] - to[2]], D = Math.hypot(...d);
+    return {at: to, dist: D, az: (Math.atan2(d[0], d[2]) * 180) / Math.PI, el: (Math.asin(d[1] / D) * 180) / Math.PI, fov, fog: '#0e1013', haze: 0.02, env: 0.8, key: 0.9};
+  };
+  const front = (target: V3, D: number, fov: number, drift = 0, el = 0): Shot => look(add(target, [drift, D * Math.sin(el), D * Math.cos(el)]), target, fov); // a still, long-lens view of the section
+  let labels: Label[] = [];
 
   const update = (t: number): Shot => {
-    const k = (a: number, b: number) => smooth(a, b, t);
-    for (const s of [airIn, bone, toMic, hi, lo]) s.m.uniforms.t.value = t;
-    // what is shown, moment by moment
-    const inside = k(T.down, T.canal + 0.4) * (1 - k(T.now - 0.3, T.now + 0.3)), plugged = k(T.plug, T.plug + 0.6) * (1 - k(T.so2, T.so2 + 0.5));
-    skinM.opacity = mix(1, 0.14, Math.max(inside, plugged * 0.75)); skinM.depthWrite = skinM.opacity > 0.98; head.renderOrder = ear.renderOrder = 7;
-    boneM.opacity = 0.28 * k(T.but, T.vocal) * (1 - k(T.picky - 0.2, T.picky)) + 0.28 * plugged; boneM.emissiveIntensity = 0.5 * k(T.skull, T.skull + 0.6) * (1 - k(T.picky - 0.2, T.picky)) + plugged * 0.8 * (0.6 + 0.4 * Math.sin(t * 6));
-    const innerOn = Math.max(inside, plugged); for (const o of [canal, drum, coch, ...oss]) o.visible = innerOn > 0.02 || (t > T.but && t < T.picky);
-    tissue.opacity = 0.55 * Math.max(innerOn, k(T.but, T.vocal) * (1 - k(T.picky - 0.2, T.picky)));
-    const airGo = k(T.when, T.drum + 0.3), airDim = 1 - 0.75 * k(T.air - 0.2, T.air + 0.4);
-    airIn.show(t < T.picky ? airDim : t > T.so && t < T.now ? 1 : 0, t < T.picky ? airGo * 1 : 1);
-    bone.show(t > T.vocal && t < T.picky ? 1 : t > T.so && t < T.now + 1.2 ? 1 - k(T.gone - 0.2, T.gone + 0.4) * (t > T.now ? 1 : 0) : t > T.plug && t < T.so2 + 0.5 ? (1.4 + 0.8 * Math.sin(t * 5)) * plugged : 0, t < T.picky ? k(T.skull, T.coch2) : 1);
-    toMic.show(k(T.now, T.mic) * (1 - k(T.tryIt - 0.2, T.tryIt + 0.2)), k(T.now, T.mic + 0.4));
-    larM.emissiveIntensity = 3 * (k(T.vocal - 0.1, T.vocal + 0.3) * (1 - k(T.picky - 0.3, T.picky)) + plugged) * (0.7 + 0.3 * Math.sin(t * 30));
-    // the moving parts hear the sound
-    const hit = t > T.drum && t < T.but ? 1 : t > T.so && t < T.now ? 1 : 0;
-    drum.scale.set(1, 1, 1 + 0.5 * hit * Math.sin(t * 40)); oss.forEach((o, i) => { o.rotation.z = i * 0.4 + 0.12 * hit * Math.sin(t * 40 - i); });
-    ossM.emissiveIntensity = 0.6 * k(T.bones, T.bones + 0.3) * (1 - k(T.coch, T.coch + 0.4)) + 0.3 * hit;
-    const blue = t < T.but ? k(T.coch, T.coch + 0.3) : t > T.so && t < T.now ? 0.8 : 0, amber = t > T.coch2 && t < T.picky ? 1 : t > T.so && t < T.now ? 0.8 : plugged * 1.3;
-    cochM.emissive.setRGB(0.25 * blue + 1.0 * amber, 0.6 * blue + 0.55 * amber, 1.0 * blue + 0.15 * amber); cochM.emissiveIntensity = 0.45;
-    cochGlow.color.setRGB(0.3 * blue + amber, 0.6 * blue + 0.55 * amber, blue + 0.2 * amber); cochGlow.intensity = 1.5 * (blue + amber);
-    // rings off the lips: the opening, the recording, the ending
-    const talking = t < T.fake + 0.8 || (t > T.when && t < T.ear + 0.6) || (t > T.now && t < T.mic + 0.6) || t > T.so2;
-    rings.forEach((r, i) => { const life = (t * 0.9 + i / rings.length) % 1; r.scale.setScalar(0.4 + life * (t > T.so2 ? 9 : 4)); (r.material as THREE.MeshBasicMaterial).opacity = talking ? (t > T.so2 ? 0.4 : 0.7) * (1 - life) : 0; });
-    others.forEach((o) => { o.visible = t > T.so2; });
-    // the phone's waveform: full in the opening, thin once the bass is gone
-    const thin = k(T.gone2, T.thinner), level = (t < T.when ? 1 : t > T.now ? mix(1, 0.35, thin) : 0.15);
-    for (let i = 0; i < BARS; i++) { const x = -0.65 + (i / (BARS - 1)) * 1.3, n = Math.abs(Math.sin(i * 1.7 + t * 9) * Math.sin(i * 0.6 - t * 4.1)); put(bars, i, x, 0.2, 0.11, [1, level * (0.08 + n * mix(1.3, 0.55, thin)), 1]); }
-    (bars.material as THREE.MeshBasicMaterial).color.set(thin > 0.5 ? '#9ec9ff' : '#5fb4ff');
-    recDot.visible = Math.sin(t * 5) > -0.3;
-    // the finger comes in from outside and seals the canal
-    const fIn = k(T.plug - 0.5, T.plug + 0.5) * (1 - k(T.so2 - 0.2, T.so2 + 0.6));
-    const fd = mix(6, 1.5, fIn); finger.position.set(EAR[0] + fd * 0.55, EAR[1] + 0.05 + fd * 0.1, EAR[2] + 0.3 + fd * 0.83); finger.rotation.set(0.1, 0.6, 0); finger.visible = fIn > 0.01;
-    lo.show(t > T.picky - 0.5 && t < T.so + 0.5 ? 1 : 0); hi.show(t > T.picky - 0.5 && t < T.so + 0.5 ? 1 : 0); slab.visible = t > T.picky - 0.5 && t < T.so + 0.5;
+    const k = (a: number, b: number) => smooth(a, b, t), L: Label[] = []; labels = L;
+    const lab = (text: string, p: V3, dx: number, dy: number, a: number, b = 1e9, extra: Partial<Label> = {}) => { const o = k(a, a + 0.35) * (1 - k(b - 0.2, b)); if (o > 0) L.push({text, at: p, dx, dy, k: o, ...extra}); };
+    // which set is on screen
+    const inSec = (t >= T.down && t < T.but) || (t >= T.coch2 - 0.6 && t < T.now) || (t >= T.plug - 0.3 && t < T.so2);
+    const inHead = !inSec && ((t >= T.when && t < T.down) || (t >= T.but && t < T.coch2 - 0.6) || t >= T.so2);
+    sec.visible = inSec; head.visible = inHead; desk.visible = !inSec && !inHead; people.forEach((p) => { p.g.visible = p.i === 0 || t >= T.everyone - 0.4; });
 
-    // camera
-    if (t < T.when) return look(lerp3([8, -2, 42], [6, -1, 34], k(0, T.when)), lerp3([6, -4.5, 1], [3.5, -2.5, 1], k(T.fake - 0.5, T.when)), 36);
-    if (t < T.down) { const q = k(T.when, T.down); return look(lerp3([8, 0, 22], [2, 1, 17], q), lerp3([3, -1.5, 1.5], [0.5, 0, 3.5], k(T.mouth, T.down)), 34); }
-    if (t < T.hears) {
-      const steps: [number, V3, V3, number][] = [[T.down, [-0.2, 0.9, 9.5], [-0.6, 0.1, 4.0], 30], [T.canal, [0.3, 0.9, 5.3], [-0.5, 0.15, 3.0], 34], [T.drum, [0.4, 0.8, 3.9], DRUM, 36], [T.bones, [0.5, 1.2, 3.4], ossAt[1], 36], [T.coch, [1.7, 1.5, 3.7], COCH, 36]];
-      let i = 0; while (i < steps.length - 1 && t > steps[i + 1][0]) i++;
-      const a = steps[i], b = steps[Math.min(i + 1, steps.length - 1)], q = b === a ? 0 : smooth(a[0], b[0], t + 0.6);
-      return look(lerp3(a[1], b[1], q), lerp3(a[2], b[2], q), mix(a[3], b[3], q));
+    // air wavefronts in the canal: they flow while the air carries sound, and stop at the finger when it is plugged
+    const airOn = (t > T.down && t < T.but) || (t > T.so && t < T.now), plugged = t > T.plug - 0.3 && t < T.so2;
+    fronts.forEach((f, i) => { const life = (t * 0.55 + i / FN) % 1, y = mix(CANAL_TOP - 0.5, DRUM_Y + 1.2, life); f.line.position.set(0, plugged ? Math.max(y, 8.6) : y, 0); f.show((airOn ? 1 : plugged ? 0.25 : 0) * smooth(0, 0.12, life) * (1 - smooth(0.85, 1, life))); });
+    // bone rings spreading up from below
+    const boneOn = (t > T.coch2 - 0.6 && t < T.picky + 0.2) || (t > T.so && t < T.now) || plugged, hot = plugged ? 1.5 : 1;
+    rings.forEach((g, i) => { const life = (t * 0.32 + i / RN) % 1, R = mix(2, 17, life); g.line.position.set(CO[0], -15, 0); g.line.scale.set(R, R, 1); g.show((boneOn ? 1 : 0) * smooth(0, 0.1, life) * (1 - smooth(0.7, 1, life)) * hot); });
+    boneM.emissiveIntensity = (boneOn ? 0.12 + 0.08 * Math.sin(t * 4) : 0) * hot;
+    // the parts respond
+    const shake = airOn && t > T.drum ? 1 : plugged ? 0.15 : 0, beat = Math.sin(t * 34);
+    drum.position.y = DRUM_Y + 0.9 - 0.08 * shake * beat; drum.scale.set(1, 1 + 0.6 * shake * beat, 1);
+    ossicles.forEach((o, i) => { o.rotation.z = 0.03 * shake * Math.sin(t * 34 - i * 0.6); o.position.y = -0.04 * shake * Math.sin(t * 34 - i * 0.6); });
+    ossM.emissiveIntensity = 0.5 * k(T.three, T.three + 0.3) * (1 - k(T.coch - 0.1, T.coch + 0.3));
+    const blueIn = (t > T.coch && t < T.but) || (t > T.so && t < T.now) ? 1 : 0, amberIn = (t > T.coch2 && t < T.picky) || (t > T.so && t < T.now) || plugged ? 1 : 0;
+    const wave = (i: number) => 0.5 + 0.5 * Math.sin(i * 0.12 - t * 9);
+    for (let i = 0; i < HC; i++) { const c = cellAt(i), on = blueIn * (i > HC * 0.55 ? wave(i) : 0.15) + amberIn * (i < HC * 0.5 ? wave(i + 40) : 0.2) * hot; put(cells, i, c.x, c.y, 0.22, 1 + on * 0.8, 0, 0, c.a); }
+    cellsM.emissive.setRGB(mix(1, 0.42, blueIn * (1 - amberIn)), mix(0.75, 0.78, blueIn), mix(0.3, 1, blueIn * (1 - amberIn))); cellsM.emissiveIntensity = 0.4 + 1.6 * Math.max(blueIn, amberIn);
+    cochM.emissive.setRGB(0.25 * amberIn, 0.12 * amberIn + 0.1 * blueIn, 0.2 * blueIn);
+    nerve.forEach((n, i) => n.show(Math.max(blueIn, amberIn) * 0.6, clamp((t - (T.coch + 0.2)) * 1.5 - i * 0.01)));
+    const fIn = k(T.plug - 0.3, T.plug + 0.5); finger.position.set(0, mix(22, 12.6, fIn), 0); finger.visible = plugged;
+    // the head: sound off the lips, the path to the ear, the bone route lighting up, the listeners at the end
+    const talking = (t > T.when && t < T.down) || (t > T.but && t < T.coch2) || t > T.so2;
+    mouthArcs.forEach((g, i) => { const life = (t * 0.8 + i / 7) % 1, R = mix(0.4, t > T.so2 ? 9 : 4.5, life); g.line.position.set(...MOUTH); g.line.scale.set(R, R, R); g.show(talking ? (1 - life) * 0.9 : 0); });
+    airToEar.show(t < T.down ? 0.9 : t > T.but && t < T.no ? 0.9 : t >= T.no && t < T.coch2 ? 0.25 : 0, t < T.down ? k(T.mouth, T.ear + 0.3) : 1);
+    boneUp.forEach((b, i) => b.show(t > T.vocal && t < T.coch2 ? 1 : 0, k(T.skull - 0.1 + i * 0.04, T.travels + 0.6 + i * 0.04)));
+    voiceBox.visible = t > T.vocal - 0.1 && t < T.coch2; voiceBox.scale.setScalar(1 + 0.12 * Math.sin(t * 40));
+    skullM.opacity = 0.08 * k(T.skull, T.skull + 0.5) * (t < T.coch2 ? 1 : 0); skull.visible = t < T.coch2;
+    toListeners.forEach((l, i) => l.show(t > T.everyone ? 0.9 : 0, k(T.everyone + i * 0.15, T.heard + 0.3)));
+    // the phone screen
+    drawUI(t, t < T.when ? 1 : 1 - k(T.gone - 0.1, T.gone + 0.4), t >= T.now);
+    micArcs.forEach((g, i) => { const life = (t * 0.7 + i / 6) % 1, R = mix(6, 0.6, life); g.line.position.set(MIC[0], MIC[1] + 0.8, MIC[2]); g.line.scale.set(R, R, R); g.show(t > T.now && t < T.tryIt ? life * 0.9 : 0); });
+
+    // labels and camera, phrase by phrase
+    const note = () => L.push({text: 'MAGNIFIED ILLUSTRATION', screen: [0.06, 0.95], dx: 1, k: 0.5});
+    if (t < T.when) { lab('YOUR VOICE, RECORDED', d3([0, 15, 0.8]), 0, -90, 0.6, T.head); const q = k(0, T.when); return look(d3([mix(3.5, 2, q), mix(19, 17, q), mix(46, 41, q)]), d3([0, 5.6, 0]), 26); }
+    if (t < T.down) { lab('MOUTH', h3(MOUTH), 130, 60, T.mouth); lab('EAR', h3(EARP), -150, -90, T.ear); return look(h3([3.5 + 0.4 * k(T.when, T.down), -1, 60]), h3([3.5, -1.8, 0]), 26); }
+    if (t < T.but) {
+      note();
+      if (t < T.drum) { lab('EAR CANAL', s3([-1.6, 6.5, 0.6]), -150, -40, T.canal - 0.2); return front(s3([0, 1.5 - 0.3 * k(T.down, T.drum), 0]), 74, 20, 0.2 * (t - T.down)); }
+      if (t < T.three) { lab('EARDRUM', s3([-1.1, DRUM_Y + 1.0, 0.4]), -170, 30, T.drum); return front(s3([0, DRUM_Y + 0.6, 0]), 30, 18, 0.05 * (t - T.drum), 0.1); }
+      if (t < T.coch) { lab('HAMMER', s3([-0.4, -1.0, 0.4]), -160, -30, T.three); lab('ANVIL', s3([0.6, -1.2, 0.4]), 160, -40, T.three + 0.25); lab('STIRRUP', s3([1.15, -2.5, 0.3]), 150, 40, T.three + 0.5); return front(s3([0.4, -1.4, 0]), 26, 18, 0.04 * (t - T.three), 0.05); }
+      lab('COCHLEA', s3([CO[0] - 2.2, CO[1] + 0.8, 0.4]), -140, -60, T.coch); lab('HAIR CELLS', s3([CO[0] + 1.3, CO[1] + 0.9, 0.3]), 120, -120, T.coch + 0.6); lab('TO THE BRAIN', s3([CO[0] + 4.6, CO[1] - 2.7, 0.3]), 40, 110, T.coch + 1.0);
+      return front(s3([CO[0] + 0.3, CO[1], 0]), 38, 18, 0.05 * (t - T.coch), 0.05);
     }
-    if (t < T.but) return look(lerp3([1.7, 1.5, 3.7], [1.5, 1.5, 8.5], k(T.hears, T.but)), lerp3(COCH, [-0.2, 0.2, 2.4], k(T.hears, T.but)), 36);
-    if (t < T.picky) { const q = k(T.but, T.skull); return look(lerp3([1.5, 1.5, 8.5], [6, -1, 19], q), lerp3([-0.2, 0.2, 2.4], [0.8, -2.8, 1], q), 36 - 2 * k(T.skull, T.picky)); }
-    if (t < T.so) { const q = k(T.picky, T.so); return look([SLAB[0] + mix(-1, 1, q), SLAB[1] + 1.2, SLAB[2] + 11.5], [SLAB[0], SLAB[1], SLAB[2] + 1], 36, {fog: '#0a0d12'}); }
-    if (t < T.now) return look(lerp3([2.0, 1.6, 4.6], [1.6, 1.3, 3.9], k(T.so, T.now)), COCH, 38);
-    if (t < T.tryIt) {
-      const q = k(T.now, T.mic + 0.5), z = k(T.gone2 - 0.3, T.thinner);
-      return look(lerp3(lerp3([6, -2, 24], [12, -5, 18], q), [14.5, -8.6, 8.4], z), lerp3(lerp3([4, -4, 1], [7.5, -7, 1.5], q), PHONE, z), 34);
+    if (t < T.coch2 - 0.6) { lab('VOCAL CORDS', h3(LARYNX), 160, 70, T.vocal); lab('SKULL', h3([-2.5, 3.6, 3.0]), -120, -70, T.skull); return look(h3([2.5 + 0.4 * k(T.but, T.coch2), -1.6, 56]), h3([2.2, -2.4, 0]), 26); }
+    if (t < T.now) {
+      note();
+      if (t < T.picky) { lab('BONE', s3([-4.5, -6, 0.3]), -60, 110, T.coch2 - 0.4); lab('NO AIR', s3([0, 5, 0.6]), 0, -10, T.no, T.picky, {color: '#9aa3ae'}); return front(s3([0.5, -3.5, 0]), 78, 20, 0.15 * (t - T.coch2)); }
+      if (t < T.so) { lab('DEEP NOTES TRAVEL FAR', s3([3.5, -8.5, 0.6]), 60, 120, T.deep - 0.2, 1e9, {color: AMBER}); return front(s3([1.5, -9, 0]), 46, 20, 0.1 * (t - T.picky)); }
+      lab('AIR', s3([-1.4, 3.6, 0.6]), -120, -30, T.so + 0.2, 1e9, {color: BLUE}); lab('BONE', s3([CO[0] - 2.4, CO[1] - 2.4, 0.4]), -120, 60, T.so + 0.5, 1e9, {color: AMBER}); lab('WHAT YOU HEAR', s3([CO[0] + 0.8, CO[1] + 1.2, 0.4]), 130, -80, T.bass - 0.2);
+      return front(s3([0.6, -2.4, 0]), 62, 20, 0.08 * (t - T.so));
     }
-    if (t < T.so2) { const q = k(T.tryIt, T.plug + 0.5); return look(lerp3([3, 0.5, 14], [1.6, 0.6, 9.5], q), lerp3([0.5, -0.5, 2.5], [-0.2, 0.1, 3.0], q), 34); }
-    const q = k(T.so2, VOICE.total); return look(lerp3([8, 2, 34], [9, 4, 44], q), [9, -2.5, -1], 40);
+    if (t < T.plug - 0.3) {
+      lab('MICROPHONE', d3(MIC), 140, 80, T.mic); lab('AIR ONLY', d3([1.9, 9, 0.9]), 120, -50, T.mic + 0.5, T.gone, {color: BLUE}); lab('BASS', d3([-1.8, 7.2, 0.9]), -120, 40, T.mic + 0.6, T.gone + 0.4, {color: AMBER});
+      if (t < T.left) return look(d3([3, 4 + 0.8 * k(T.now, T.left), 34]), d3([0.3, 4.0, 0.8]), 26);
+      return look(d3([0.6, 9.5, 24 - 2 * k(T.left, T.tryIt)]), d3([0, 7.0, 0.6]), 30);
+    }
+    if (t < T.so2) { note(); lab('FINGER', s3([1.9, 13.2, 1.0]), 140, -40, T.plug + 0.2); lab('BONE ONLY', s3([CO[0] - 2.4, CO[1] - 2.2, 0.4]), -130, 60, T.boom - 0.1, 1e9, {color: AMBER}); return front(s3([0.4, 2 - 1.5 * k(T.plug, T.boom + 1), 0]), 90, 20, 0.1 * (t - T.plug)); }
+    lab('WHAT THEY HEAR', h3([12.5, 3, 0]), 0, -160, T.heard - 0.3, 1e9, {color: BLUE});
+    return look(h3([mix(7, 8, k(T.so2, VOICE.total)), 3, mix(60, 66, k(T.so2, VOICE.total))]), h3([8, -2.5, 0]), 34);
   };
-  return {scene, update};
+  return {scene, update, labels: () => labels, look: true};
 };
 
 export const Voice: React.FC<{blur: number}> = ({blur}) => {

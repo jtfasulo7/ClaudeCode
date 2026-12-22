@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries, toCreasedNormals} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {Line2} from 'three/examples/jsm/lines/Line2.js';
+import {LineGeometry} from 'three/examples/jsm/lines/LineGeometry.js';
+import {LineMaterial} from 'three/examples/jsm/lines/LineMaterial.js';
 import {clamp, mix, n3, rng, TAU} from './surfaces';
 
 export type V3 = [number, number, number];
@@ -153,3 +156,19 @@ export const bake = (t0: number, t1: number, p: Float32Array, step: (p: Float32A
   for (let i = 0; i < n; i++) { for (let s = 0; s < sub; s++) step(p, v, t0 + (i + s / sub) / 30, 1 / 30 / sub); out.push(p.slice()); }
   return (t: number) => { const x = clamp((t - t0) * 30, 0, n), i = Math.min(n - 1, Math.floor(x)), k = x - i, a = out[i], b = out[i + 1]; for (let j = 0; j < r.length; j++) r[j] = a[j] + (b[j] - a[j]) * k; return r; };
 };
+
+// ---------- line art ----------
+/** A glowing hairline through `pts`, `width` in pixels, that can be drawn on: `show(opacity, upTo 0-1)`. */
+export const glowLine = (pts: THREE.Vector3[] | V3[], color = '#ffc24a', width = 2.4) => {
+  const g = new LineGeometry(), flat: number[] = [];
+  for (const p of pts) Array.isArray(p) ? flat.push(...p) : flat.push(p.x, p.y, p.z);
+  g.setPositions(flat);
+  const m = new LineMaterial({color: new THREE.Color(color).getHex(), linewidth: width, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, worldUnits: false});
+  const line = new Line2(g, m), n = pts.length - 1; line.frustumCulled = false; line.renderOrder = 9; line.computeLineDistances();
+  return {line, m, show(k: number, upTo = 1) { m.opacity = clamp(k); line.visible = k > 0.01 && upTo > 0.001; (g as any).instanceCount = Math.max(1, Math.round(n * clamp(upTo))); }};
+};
+/** Field-line arcs: `n` half-loops springing up from points on a line from `a` to `b`, heights `h`, the way a field is drawn. */
+export const arcs = (a: V3, b: V3, n: number, h: number, up: V3 = [0, 1, 0], seg = 40) => Array.from({length: n}, (_, i) => {
+  const c = n === 1 ? 0.5 : i / (n - 1), x0 = mix(a[0], b[0], c), y0 = mix(a[1], b[1], c), z0 = mix(a[2], b[2], c), span = (Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / Math.max(n, 1)) * 0.9, dir = [(b[0] - a[0]), (b[1] - a[1]), (b[2] - a[2])].map((d) => d / Math.max(1e-6, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])));
+  return Array.from({length: seg + 1}, (_, j) => { const u = j / seg, s = (u - 0.5) * span, lift = Math.sin(u * Math.PI) * h; return [x0 + dir[0] * s + up[0] * lift, y0 + dir[1] * s + up[1] * lift, z0 + dir[2] * s + up[2] * lift] as V3; });
+});

@@ -6,13 +6,22 @@ import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
 import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import {U} from './fluid';
 import type {V3} from './kit';
+const TAU2 = Math.PI * 2;
 
 /** `speed`: pixels a second that things move on their own, on top of the camera, so fast parts get enough blur steps.
  * `dist`, `az`, `el` place the camera around `at`. Working in distance lets one move go from a water tower to a germ. */
 export type Shot = {at: V3; dist: number; az: number; el: number; fov?: number; fog?: THREE.ColorRepresentation; haze?: number; key?: number; lamp?: number; env?: number; speed?: number};
-export type World = {scene: THREE.Scene; update: (t: number) => Shot};
+/** A small diagram label: a dot on a 3D point, a leader line, caps text. `screen` pins it to the frame instead (0-1). `big` is a number readout. */
+export type Label = {text: string; at?: V3; screen?: [number, number]; dx?: number; dy?: number; k?: number; big?: boolean; color?: string};
+/** `look: true` adds the diagram finish: a faint grid on the dark background and a vignette. `labels` are drawn on top, after the 3D. */
+export type World = {scene: THREE.Scene; update: (t: number) => Shot; labels?: (t: number) => Label[]; look?: boolean};
+
+const FINISH = {uniforms: {tDiffuse: {value: null}, aspect: {value: 9 / 16}, grid: {value: 1}}, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `uniform sampler2D tDiffuse;uniform float aspect,grid;varying vec2 q;void main(){vec4 c=texture2D(tDiffuse,q);vec2 p=vec2(q.x,q.y/aspect)*24.;vec2 g=abs(fract(p-.5)-.5)/fwidth(p);float l=1.-min(min(g.x,g.y),1.);
+  float dark=1.-smoothstep(.035,.11,dot(c.rgb,vec3(.3,.59,.11)));c.rgb+=vec3(.55,.6,.68)*l*.045*dark*grid;float v=smoothstep(1.05,.35,length((q-.5)*vec2(1.,1.35)));c.rgb*=mix(.62,1.,v);gl_FragColor=c;}`};
 
 /** Smooth path through keyframes that never overshoots and never stops dead at a key. */
 export const curve = (k: [number, number][]) => {
@@ -60,14 +69,31 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
   const fx = new EffectComposer(r, new THREE.WebGLRenderTarget(w * dpr, h * dpr, {type: THREE.HalfFloatType, samples: dpr > 1 ? 2 : 4}));
   fx.setPixelRatio(dpr); fx.setSize(w, h);
   const ao = new AO(scene, cam, w, h);
-  fx.addPass(new RenderPass(scene, cam)); fx.addPass(ao); fx.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.22, 0.6, 0.92)); fx.addPass(new OutputPass()); fx.renderToScreen = false;
+  fx.addPass(new RenderPass(scene, cam)); fx.addPass(ao); fx.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.22, 0.6, 0.92)); fx.addPass(new OutputPass()); if (world.look) { const f = new ShaderPass(FINISH); f.uniforms.aspect.value = w / h; fx.addPass(f); } fx.renderToScreen = false;
+  scene.traverse((o: any) => o.material?.isLineMaterial && o.material.resolution.set(w * dpr, h * dpr));
   // Blur steps are summed in half-float so thin layers don't band
   const sum = new THREE.WebGLRenderTarget(w * dpr, h * dpr, {type: THREE.HalfFloatType, depthBuffer: false});
   const copy = (blending: THREE.Blending) => new FullScreenQuad(new THREE.ShaderMaterial({blending, transparent: blending === THREE.AdditiveBlending, depthTest: false, depthWrite: false, uniforms: {m: {value: null}, k: {value: 1}}, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 q;uniform sampler2D m;uniform float k;void main(){gl_FragColor=vec4(texture2D(m,q).rgb*k,1.);}'}));
   const add = copy(THREE.AdditiveBlending), show = copy(THREE.NoBlending), pass = (f: FullScreenQuad, tex: THREE.Texture, k: number, to: THREE.WebGLRenderTarget | null) => { const u = (f.material as THREE.ShaderMaterial).uniforms; u.m.value = tex; u.k.value = k; r.setRenderTarget(to); f.render(r); };
   let ratio = dpr; const probe = new Uint16Array(4);
+  const ink = (x: CanvasRenderingContext2D, t: number) => { // labels, drawn crisp at full resolution after the 3D
+    const list = world.labels?.(t) ?? []; if (!list.length) return;
+    const s = dpr, P = new THREE.Vector3(); x.save(); x.scale(s, s); x.textBaseline = 'middle';
+    for (const L of list) {
+      const k = L.k ?? 1; if (k <= 0.01) continue;
+      let px: number, py: number;
+      if (L.at) { P.set(...L.at).project(cam); if (P.z > 1) continue; px = (P.x * 0.5 + 0.5) * w; py = (0.5 - P.y * 0.5) * h; } else { px = L.screen![0] * w; py = L.screen![1] * h; }
+      const dx = L.dx ?? 0, dy = L.dy ?? 0, c = L.color ?? '#e6e9ee', ex = px + dx, ey = py + dy;
+      x.globalAlpha = k; x.strokeStyle = c; x.fillStyle = c;
+      if (L.at && (dx || dy)) { x.globalAlpha = 0.55 * k; x.lineWidth = 1.6; x.beginPath(); x.moveTo(px, py); x.lineTo(ex, ey); x.lineTo(ex + Math.sign(dx || 1) * 14, ey); x.stroke(); x.globalAlpha = k; x.beginPath(); x.arc(px, py, 3.2, 0, TAU2); x.fill(); }
+      const tx = ex + (dx < 0 ? -20 : dx > 0 ? 20 : 0);
+      x.font = L.big ? '600 54px "JetBrains Mono", Consolas, monospace' : '600 30px "Segoe UI", Arial, sans-serif'; x.textAlign = dx < 0 ? 'right' : dx > 0 ? 'left' : 'center';
+      (x as any).letterSpacing = L.big ? '0px' : '3px'; x.fillText(L.text, tx, ey);
+    }
+    x.restore();
+  };
   return {
-    canvas: r.domElement,
+    canvas: r.domElement, ink,
     /** One film frame: the shutter is open for `open` seconds around `t`. */
     expose(t: number, open: number, least: number) {
       const px = least > 1 ? travel(world.update(t - open / 2), world.update(t + open / 2), h, open) : 0, cut = px > 1200;
@@ -101,7 +127,7 @@ export const Stage: React.FC<{t: number; fps: number; width: number; height: num
   const ref = useRef<HTMLCanvasElement>(null), gl = useRef<ReturnType<typeof boot> | null>(null), dpr = window.devicePixelRatio;
   useLayoutEffect(() => {
     gl.current ??= boot(width, height, dpr, build);
-    gl.current.expose(t, 0.5 / fps, blur); ref.current!.getContext('2d')!.drawImage(gl.current.canvas, 0, 0);
+    gl.current.expose(t, 0.5 / fps, blur); const x = ref.current!.getContext('2d')!; x.drawImage(gl.current.canvas, 0, 0); gl.current.ink(x, t);
   }, [t]);
   return <canvas ref={ref} width={width * dpr} height={height * dpr} style={{width, height, display: 'block'}} />;
 };
