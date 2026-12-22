@@ -24,7 +24,7 @@ Then it goes to the president, and a clock starts: ten days, not counting Sunday
 
 Right before the deadline, he vetoed it. He said it would expose victims' private information, and that it was unconstitutional.
 
-A veto sends the bill back. Congress can still overrule it, but only if two out of three members vote to, in both chambers.
+A veto sends the bill back. Congress can still overrule it, but only if two out of every three members voting agree, in both chambers.
 
 The next day, the House voted 415 to 5. The Senate voted 98 to 1.
 
