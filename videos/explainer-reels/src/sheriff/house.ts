@@ -6,6 +6,31 @@ import type {Assets, Move} from './look';
 
 /** James's house, seen from the yard at night. The front wall is the plane z = 0 facing +z; the living room is behind it (z < 0). */
 
+/** Natural walking arms. The recorded walk holds the forearms out at 90 degrees with the wrists cocked back (JT, 2026-12-22: never again), so the arms are posed here: hanging, each swinging with the opposite thigh, thumbs forward, fingers relaxed. `torch` closes the right hand round a flashlight and quiets that arm. Call restore() before the mixer and pose() after it: the mixer does not rewrite a bone that did not move, so turns would pile up. */
+export const walkArms = (bone: (n: string) => THREE.Object3D) => {
+  const names = ['L', 'R'].flatMap((s) => ['Arm', 'Fore', 'Hand', 'Fing', 'Tip'].map((n) => n + s)), base = names.map((n) => bone(n).quaternion.clone()), up = new THREE.Vector3(0, 1, 0);
+  const at = (n: string) => bone(n).getWorldPosition(new THREE.Vector3()), between = (a: string, b: string) => at(b).sub(at(a));
+  const turn = (n: string, q: THREE.Quaternion) => { const b = bone(n), pw = b.parent!.getWorldQuaternion(new THREE.Quaternion()), w = b.getWorldQuaternion(new THREE.Quaternion()).premultiply(q); b.quaternion.copy(pw.invert().multiply(w)); b.updateMatrixWorld(true); };
+  const aim = (n: string, now: THREE.Vector3, want: THREE.Vector3) => turn(n, new THREE.Quaternion().setFromUnitVectors(now.normalize(), want.clone().normalize()));
+  const grip = new THREE.Vector3();
+  return {grip, restore: () => names.forEach((n, i) => bone(n).quaternion.copy(base[i])), pose: (w = 1, torch = false) => {
+    names.forEach((n, i) => base[i].copy(bone(n).quaternion)); if (w <= 0) return;
+    const r = between('ThighL', 'ThighR').normalize().add(between('ArmL', 'ArmR').normalize()).setY(0).normalize(), f = new THREE.Vector3().crossVectors(up, r);
+    for (const s of ['L', 'R']) {
+      const o = s === 'L' ? 'R' : 'L', hold = torch && s === 'R', out = r.clone().multiplyScalar(s === 'R' ? 1 : -1), swing = THREE.MathUtils.clamp(between(`Thigh${o}`, `Shin${o}`).normalize().dot(f) - between(`Thigh${s}`, `Shin${s}`).normalize().dot(f), -0.9, 0.9) * (hold ? 0.12 : 0.36);
+      const dir = (a: number, side: number) => new THREE.Vector3().addScaledVector(up, -Math.cos(a)).addScaledVector(f, Math.sin(a)).addScaledVector(out, side), fore = swing + 0.16 + Math.max(0, swing) * 0.4;
+      aim(`Arm${s}`, between(`Arm${s}`, `Fore${s}`), dir(swing - 0.03, 0.2)); aim(`Fore${s}`, between(`Fore${s}`, `Hand${s}`), dir(fore, 0.04));
+      const hd = dir(hold ? 0.12 : fore + 0.06, 0); aim(`Hand${s}`, between(`Hand${s}`, `Fing${s}`), hd); hd.normalize();
+      // roll the forearm and the hand so that the thumb leads and the palm faces the thigh
+      for (const [n, k] of [['Fore', 0.6], ['Hand', 1]] as const) { const ax = n === 'Fore' ? between(`Fore${s}`, `Hand${s}`).normalize() : hd, th = between(`Hand${s}`, `Thumb${s}`).projectOnPlane(ax).normalize(), to = f.clone().addScaledVector(out, hold ? -0.35 : -2.2).projectOnPlane(ax).normalize(), a = Math.atan2(new THREE.Vector3().crossVectors(th, to).dot(ax), th.dot(to)); turn(`${n}${s}`, new THREE.Quaternion().setFromAxisAngle(ax, a * k)); }
+      const palm = out.clone().multiplyScalar(-1).addScaledVector(f, -0.35).projectOnPlane(hd).normalize(), curl = (a: number) => hd.clone().multiplyScalar(Math.cos(a)).addScaledVector(palm, Math.sin(a));
+      aim(`Fing${s}`, between(`Fing${s}`, `Tip${s}`), curl(hold ? 1.25 : 0.3)); const tip = bone(`Tip${s}`), ty = new THREE.Vector3(0, 1, 0).applyQuaternion(tip.getWorldQuaternion(new THREE.Quaternion())); aim(`Tip${s}`, ty, curl(hold ? 2.7 : 0.65));
+      if (hold) grip.copy(at(`Fing${s}`)).addScaledVector(palm, 0.032).addScaledVector(hd, -0.005);
+    }
+    if (w < 1) names.forEach((n, i) => { const q = bone(n).quaternion.clone(); bone(n).quaternion.slerpQuaternions(base[i], q, w); bone(n).updateMatrixWorld(true); });
+  }};
+};
+
 /** A man playing recorded motion on flat ground at y. The texture keeps skin and clothes; `tint` multiplies it. */
 export const man = (A: Assets, move: Move, at: THREE.Vector3, face: number, tint = '#ffffff', speed = 1, t0 = 0, pin = false) => {
   const o = cloneRig(A.moves[move].scene) as THREE.Group, mix = new THREE.AnimationMixer(o), clip = A.moves[move].clip; mix.clipAction(clip).play();
@@ -124,14 +149,15 @@ export const room = (A: Assets, FLASH = 4, BOOM = 6.2) => {
  * At GLOW the sky goes electric blue and BOOM rolls over (the object breaking the sound barrier high up); he gets up. At CUT the camera is behind him:
  * the object glides down across the sky, heavy and burning, trailing fire and smoke, and drops behind the ridge (screen right) at HIT.
  * The impact sound comes later (distance); then the orange glow pulses up. Camera looks +z out of the porch, so screen right is -x. */
-export const porch = (A: Assets, GLOW = 4.6, BOOM = 5.6, STAND = 6.6, CUT = 8.5, HIT = 15.3, THUD = 16.6) => {
+export const porch = (A: Assets, GLOW = -8.6, BOOM = 0, STAND = -9, CUT = -1, HIT = 4.4, THUD = 5.4) => { // the film opens behind him, on the boom, with the thing already burning across the sky (JT, 2026-12-22)
   const scene = new THREE.Scene(); scene.environment = A.sky; scene.environmentIntensity = 0.1; scene.fog = new THREE.FogExp2('#0a0f1a', 0.0009);
   const sky = new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, fog: false, uniforms: {glow: {value: 0}, blue: {value: 0}, t: {value: 0}},
     vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform float glow;uniform float blue;uniform float t;varying vec3 p;float h(vec3 q){return fract(sin(dot(q,vec3(127.1,311.7,74.7)))*43758.5453);}
+    float vn(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(vec3(i,0.)),h(vec3(i+vec2(1.,0.),0.)),f.x),mix(h(vec3(i+vec2(0.,1.),0.)),h(vec3(i+1.,0.)),f.x),f.y);}
     void main(){float y=p.y;vec3 c=mix(vec3(.03,.04,.07),vec3(.008,.012,.028),smoothstep(0.,.5,y));vec3 g=floor(p*700.);c+=vec3(.8,.85,1.)*step(.997,h(g))*smoothstep(.04,.25,y)*(.4+.6*h(g+1.));
       c+=vec3(.25,.5,1.)*blue*(.35+.65*smoothstep(-.1,.6,y));
-      vec2 d=vec2(atan(p.x,p.z)+.2,y-.02);float k=exp(-dot(d*vec2(3.,7.),d*vec2(3.,7.)));float cl=.6+.4*sin(p.x*30.+t*.2)*sin(y*40.);c+=vec3(1.,.42,.12)*glow*k*cl*1.4;gl_FragColor=vec4(c,1.);}`});
+      vec2 d=vec2(atan(p.x,p.z)+.2,y-.02);vec2 cq=vec2(atan(p.x,p.z)*5.,y*16.)+vec2(t*.03,0.);float k=exp(-dot(d*vec2(3.,7.),d*vec2(3.,7.)));float cl=.45+.85*(vn(cq)*.55+vn(cq*2.1+7.)*.3+vn(cq*4.3+3.)*.15);c+=vec3(1.,.42,.12)*glow*k*cl*1.4;gl_FragColor=vec4(c,1.);}`});
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(5000, 64, 32), sky));
   // the ridge: a black hump of forested hill across the valley
   const rg = new THREE.PlaneGeometry(4000, 400, 400, 1), rp = rg.attributes.position; for (let i = 0; i < rp.count; i++) { const x = rp.getX(i); if (rp.getY(i) > 0) rp.setY(i, 40 + 70 * Math.exp(-(((x + 500) / 900) ** 2)) + 25 * Math.sin(x / 210) + 6 * Math.sin(x / 23) + 3 * Math.sin(x / 7.1)); else rp.setY(i, -60); }
@@ -149,7 +175,7 @@ export const porch = (A: Assets, GLOW = 4.6, BOOM = 5.6, STAND = 6.6, CUT = 8.5,
   };
   const NF = 130, NS = 140, fireG = puffs(NF, true), smokeG = puffs(NS, false), jit = rng(11), jx = Array.from({length: NS}, () => [jit() - 0.5, jit() - 0.5, jit() - 0.5]);
   const headM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, uniforms: {a: {value: 0}},
-    vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float a;varying vec2 u;void main(){float r=length(u)*2.;vec3 c=vec3(.75,.88,1.)*(exp(-r*r*40.)*6.+exp(-r*r*5.)*1.2)+vec3(.4,.6,1.)*exp(-r*1.8)*.5;gl_FragColor=vec4(c*a,1.);}'}));
+    vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float a;varying vec2 u;void main(){float r=length(u)*2.;vec3 c=vec3(.75,.88,1.)*(exp(-r*r*40.)*6.+exp(-r*r*5.)*1.2)+vec3(.4,.6,1.)*exp(-r*1.8)*.5;gl_FragColor=vec4(c*a*smoothstep(1.,.35,r),1.);}'}));
   scene.add(headM);
   const head = new THREE.PointLight('#7fc4ff', 0, 0, 2); scene.add(head);
   const beyond = new THREE.PointLight('#ff7a30', 0, 0, 2); beyond.position.set(-330, 60, 1500); scene.add(beyond);
@@ -163,7 +189,7 @@ export const porch = (A: Assets, GLOW = 4.6, BOOM = 5.6, STAND = 6.6, CUT = 8.5,
   add(new THREE.BoxGeometry(1, 2.1, 0.06), new THREE.MeshStandardMaterial({color: '#3a2a20', roughness: 0.6}), 1.2, 1.4, 0.02);
   const win = add(new THREE.BoxGeometry(1.3, 1.0, 0.04), new THREE.MeshStandardMaterial({color: '#1a140c', emissive: '#ffb070', emissiveIntensity: 0.25, roughness: 0.3}), -1.4, 1.7, 0.01); win.castShadow = false; // a lit window behind him
   add(new THREE.BoxGeometry(8.4, 0.12, 3.4), paint, 0, 3.0, 1.6);
-  for (const x of [-3.6, -1.2, 1.2, 3.6]) add(new THREE.BoxGeometry(0.14, 2.7, 0.14), paint, x, 1.65, 2.9);
+  for (const x of [-3.6, -1.2, 1.85, 3.6]) add(new THREE.BoxGeometry(0.14, 2.7, 0.14), paint, x, 1.65, 2.9); // 1.85, not 1.2: that post hid the falling object
   add(new THREE.BoxGeometry(8, 0.08, 0.1), paint, 0, 1.25, 2.9); add(new THREE.BoxGeometry(8, 0.06, 0.06), paint, 0, 0.45, 2.9);
   for (let x = -3.9; x < 3.9; x += 0.13) if (Math.abs(x) > 0.5) add(new THREE.BoxGeometry(0.04, 0.8, 0.04), paint, x, 0.85, 2.9);
   const bulbL = new THREE.PointLight('#ffb466', 6, 9, 2); bulbL.position.set(0.5, 2.3, 0.25); bulbL.castShadow = true; bulbL.shadow.mapSize.set(1024, 1024); bulbL.shadow.bias = -0.002; bulbL.shadow.normalBias = 0.03; scene.add(bulbL);
@@ -189,27 +215,27 @@ export const porch = (A: Assets, GLOW = 4.6, BOOM = 5.6, STAND = 6.6, CUT = 8.5,
   scene.add(J.o); J.tick(SEAT); const hip = J.bone('Hips').getWorldPosition(new THREE.Vector3()); J.o.position.x += CH.x - hip.x; J.o.position.y += CH.y + 0.6 - hip.y; J.o.position.z += CH.z + 0.05 - hip.z;
   const beer = new THREE.Mesh(bottleG, btlM); beer.scale.setScalar(1.05); J.bone('HandR').add(beer); beer.position.set(0, 0.06, 0.02); beer.rotation.x = Math.PI;
   // behind him after the cut: up at the rail, back to us, beer in hand (the turn clip's end pose; the swap hides in the cut)
-  const J2 = man(A, 'turn', new THREE.Vector3(CH.x + 0.1, 0.36, CH.z + 0.45), 0.09 - Math.PI, '#efe3d6', 1, 0, true); scene.add(J2.o);
+  const J2 = man(A, 'turn', new THREE.Vector3(CH.x + 0.1, 0.36, CH.z + 0.45), 0.09 - Math.PI, '#efe3d6', 1, 0, true), arms2 = walkArms(J2.bone); scene.add(J2.o);
   const beer2 = new THREE.Mesh(bottleG, btlM); beer2.scale.setScalar(1.05); J2.bone('HandR').add(beer2); beer2.position.set(0, 0.06, 0.02); beer2.rotation.x = Math.PI;
   const cam = new THREE.PerspectiveCamera(55, 9 / 16, 0.05, 8000);
-  const tick = (t: number) => {
+  let nod = 0; const tick = (t: number) => {
     // the object, its burning trail and its smoke
-    const live = t > GLOW && t < HIT, at = path(t); headM.position.copy(at); headM.lookAt(cam.position); headM.scale.setScalar(70 + 10 * Math.sin(t * 23)); (headM.material as THREE.ShaderMaterial).uniforms.a.value = live ? smooth(GLOW, GLOW + 0.4, t) * (0.9 + 0.1 * Math.sin(t * 31)) : 0;
+    const live = t > GLOW && t < HIT, at = path(t); headM.position.copy(at); headM.lookAt(cam.position); headM.scale.setScalar(125 + 16 * Math.sin(t * 23)); (headM.material as THREE.ShaderMaterial).uniforms.a.value = live ? smooth(GLOW, GLOW + 0.4, t) * (0.9 + 0.1 * Math.sin(t * 31)) : 0;
     head.position.copy(at); head.intensity = live ? 1.6e6 * (0.85 + 0.15 * Math.sin(t * 17)) : 0;
     const fp = fireG.attributes.position as THREE.BufferAttribute, fs = fireG.attributes.size as THREE.BufferAttribute, fc = fireG.attributes.col as THREE.BufferAttribute;
-    for (let i = 0; i < NF; i++) { const a = i * 0.025, te = t - a, ok = te > GLOW && te < HIT, p = path(te); fp.setXYZ(i, p.x, p.y + a * 6, p.z); fs.setX(i, ok ? 8 + a * 16 : 0); const k = smooth(0, 0.7, a), e = Math.exp(-a * 1.6); fc.setXYZW(i, mix(0.85, 1.0, k) * 3 * e, mix(0.92, 0.42, k) * 3 * e, mix(1.0, 0.12, k) * 3 * e, 1); }
+    for (let i = 0; i < NF; i++) { const a = i * 0.025, te = t - a, ok = te > GLOW && te < HIT, p = path(te); fp.setXYZ(i, p.x, p.y + a * 6, p.z); fs.setX(i, ok ? 15 + a * 22 : 0); const k = smooth(0, 0.7, a), e = Math.exp(-a * 1.6); fc.setXYZW(i, mix(0.85, 1.0, k) * 3 * e, mix(0.92, 0.42, k) * 3 * e, mix(1.0, 0.12, k) * 3 * e, 1); }
     const sp = smokeG.attributes.position as THREE.BufferAttribute, ss = smokeG.attributes.size as THREE.BufferAttribute, sc = smokeG.attributes.col as THREE.BufferAttribute;
     for (let i = 0; i < NS; i++) { const a = i * 0.07, te = t - a, ok = te > GLOW && te < HIT, p = path(te), j = jx[i], spread = 4 + a * 7; sp.setXYZ(i, p.x + j[0] * spread, p.y + a * 9 + j[1] * spread, p.z + j[2] * spread); ss.setX(i, ok ? 18 + a * 22 : 0); const lit = Math.exp(-a * 0.6) * (live ? 1 : 0.4); sc.setXYZW(i, 0.32 + 0.3 * lit, 0.34 + 0.25 * lit, 0.4 + 0.2 * lit, 0.42 * smooth(0.1, 0.6, a) * Math.exp(-a * 0.22)); }
     fp.needsUpdate = fs.needsUpdate = fc.needsUpdate = sp.needsUpdate = ss.needsUpdate = sc.needsUpdate = true;
     // the blue wash while it is up there; the flash and the glow after it lands
-    const blue = live ? smooth(GLOW, GLOW + 0.6, t) * (0.8 + 0.2 * Math.sin(t * 13)) * mix(1, 0.6, smooth(CUT, HIT, t)) : 0; sky.uniforms.blue.value = blue * 0.22; skyBlue.intensity = blue * 2.2; scene.environmentIntensity = 0.1 + blue * 0.25;
+    const blue = live ? smooth(GLOW, GLOW + 0.6, t) * (0.8 + 0.2 * Math.sin(t * 13)) * mix(1, 0.6, smooth(CUT, HIT, t)) : 0; const burst = t >= BOOM ? Math.exp(-(t - BOOM) * 4.5) * (0.82 + 0.18 * Math.sin(t * 70)) : 0; sky.uniforms.blue.value = blue * 0.22 + burst * 1.5; skyBlue.intensity = blue * 2.2 + burst * 9; scene.environmentIntensity = 0.1 + blue * 0.25 + burst * 0.5; headM.scale.multiplyScalar(1 + burst * 5);
     const flash = t > HIT ? Math.exp(-(t - HIT) * 3) : 0, g = t > HIT ? smooth(HIT, HIT + 0.5, t) * (0.65 + 0.35 * Math.sin((t - HIT) * 2.2)) : 0;
     sky.uniforms.glow.value = g + flash * 1.5; sky.uniforms.t.value = t; beyond.intensity = (g + flash * 3) * 1.2e6;
     // James
-    J.o.visible = t < CUT; J2.o.visible = t >= CUT; J2.tick(3.9 - Math.max(0, t - CUT) * 0.05);
+    J.o.visible = t < CUT; J2.o.visible = t >= CUT; J2.bone('Head').rotateX(-nod); arms2.restore(); J2.tick(3.9 - Math.max(0, t - CUT) * 0.05); arms2.pose(1, true); nod = -0.22 * (1 - smooth(1.5, 4.4, t)); J2.bone('Head').rotateX(nod); // looking up at it, then down with it. Undone first: the mixer does not rewrite a bone that did not move, so turns would pile up
     if (t < STAND) J.tick(SEAT + 0.5 * smooth(0, STAND, t) + 0.04 * Math.sin(t * 1.3)); else J.tick(mix(SEAT + 0.5, UP, smooth(STAND, CUT, t)));
     // the boom and the impact shake the camera; front on him first, then behind him out to the sky
-    const shake = (t > BOOM ? Math.exp(-(t - BOOM) * 3) * 0.02 : 0) + (t > THUD ? Math.exp(-(t - THUD) * 2.5) * 0.035 : 0), s1 = shake * Math.sin(t * 57), s2 = shake * Math.sin(t * 43 + 1);
+    const shake = (t >= BOOM ? Math.exp(-(t - BOOM) * 3) * 0.045 : 0) + (t > THUD ? Math.exp(-(t - THUD) * 2.5) * 0.035 : 0), s1 = shake * Math.sin(t * 57), s2 = shake * Math.sin(t * 43 + 1);
     if (t < CUT) { cam.fov = 40; cam.position.set(-1.25 + t * 0.012 + s1, 1.55 + s2, 3.75 - t * 0.01); cam.lookAt(CH.x + 0.15, 1.05 + 0.2 * smooth(STAND, CUT, t), CH.z); }
     else { cam.fov = 55; cam.position.set(1.15 + 0.03 * Math.sin(t * 0.5) + s1, 1.85 + 0.02 * Math.sin(t * 0.7) + s2, 0.2 + (t - CUT) * 0.02); cam.lookAt(-0.4, 1.6, 10); }
     cam.updateProjectionMatrix();
@@ -262,10 +288,10 @@ export const drive = (A: Assets) => {
   const porchL = new THREE.PointLight('#ffb466', 30, 30, 2); porchL.position.set(-6, 3, -4); porchL.castShadow = true; porchL.shadow.mapSize.set(1024, 1024); porchL.shadow.bias = -0.002; porchL.shadow.normalBias = 0.03; scene.add(porchL);
   const glowL = new THREE.DirectionalLight('#ff8a40', 0.5); glowL.position.set(10, 3, -8); scene.add(glowL); // the far fire glow, behind the car
   const bar = [new THREE.PointLight('#ff1020', 0, 14, 2), new THREE.PointLight('#1040ff', 0, 14, 2)]; bar[0].position.set(0, 1.9, -0.33); bar[1].position.set(0, 1.9, 0.33); scene.add(...bar);
-  const JAt = new THREE.Vector3(-2.6, 0, 1.6), J = man(A, 'walk', JAt, Math.PI, '#d9cfc4', 1, 0, true); scene.add(J.o);
+  const JAt = new THREE.Vector3(-2.6, 0, 1.6), J = man(A, 'walk', JAt, Math.PI, '#e8cba4', 1, 0, true), arms = walkArms(J.bone); scene.add(J.o);
   const cam = new THREE.PerspectiveCamera(50, 9 / 16, 0.05, 500);
   const tick = (t: number) => {
-    JAt.x = -2.8 + 2.6 * smooth(0, 2.3, t); JAt.z = 1.6 - 1.0 * smooth(2.9, 3.7, t); J.tick(Math.min(t, 3.6)); J.o.position.y = -0.45 * smooth(3.0, 3.7, t); J.o.visible = t < 3.9; // up to the door, then in behind it
+    JAt.x = -2.8 + 2.6 * smooth(0, 2.3, t); JAt.z = 1.6 - 1.0 * smooth(2.9, 3.7, t); arms.restore(); J.tick(Math.min(t, 3.6)); arms.pose(); J.o.position.y = -0.45 * smooth(3.0, 3.7, t); J.o.visible = t < 3.9; // up to the door, then in behind it
     C.door.rotation.y = 1.15 * smooth(2.1, 2.7, t);
     const on = smooth(5.2, 5.25, t); C.lights(on, t); const ph = Math.floor(t * 5) % 2; bar[0].intensity = on * (ph ? 40 : 2); bar[1].intensity = on * (ph ? 2 : 40);
     C.hlM.emissiveIntensity = smooth(4.8, 4.9, t) * (t < 2.9 ? 30 : 7);

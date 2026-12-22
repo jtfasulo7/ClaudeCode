@@ -23,6 +23,7 @@ The short version of `story-psychology.md` (why stories hold people), `film-craf
 - **Hold still for dread; move only for a reason.** Push in when a thought lands. Don't let every shot float.
 - **Light has a source you can see:** a warm inside against a cold outside, one bright shape per frame, big dark areas the viewer searches. The TV flicker is the only moving light.
 - **Doorways and hallways frame 9:16.** Keep the subject off-centre with empty space on one side; the threat lives in that space.
+- **Hands and arms (JT, 2026-12-22, every film with people):** before sending anything, crop in on every visible person's hands and arms, in every shot, across several frames. No elbows locked at 90 degrees, no cocked wrists, no hand hidden so the arm ends at the cuff, no floating props: held things sit in a closed fist. The recorded `walk` and `turn` clips have this fault; use `walkArms()` in `src/sheriff/house.ts`.
 
 ## 4. The sound
 - **Room tone always; silence is designed.** Drop the music and ambience out at the key moment so what's left hits harder.

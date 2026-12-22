@@ -10,11 +10,11 @@ import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import {clone as cloneRig} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {clamp, fbm, mix, rng, smooth, TAU} from '../engine/surfaces';
 import {crown, finish, flame, load, scanned, type Assets} from './look';
-import {cruiser, drive, porch, room} from './house';
+import {cruiser, drive, man, porch, room, walkArms} from './house';
 
 /** Sheriff film, code engine. Metres, y up. The sphere hit at the origin; its trail runs off toward -z (east, to the city).
  * Shots: 'aerial' (the pull-back reveal, clean film) and 'bodycam' (James walking up to the officers, found footage). */
-export type ShotId = 'aerial' | 'bodycam' | 'room' | 'porch' | 'drive' | 'dash' | 'rim';
+export type ShotId = 'aerial' | 'bodycam' | 'room' | 'porch' | 'drive' | 'dash' | 'rim' | 'hill';
 
 const R = 95, DEPTH = 26; // crater radius and depth
 const trailX = (z: number) => 38 * Math.sin(z / 900) + 12 * Math.sin(z / 260);
@@ -179,6 +179,36 @@ const mover = (A: Assets, move: keyof Assets['moves'], at: [number, number], fac
   return {o, tick: (t: number) => mix.setTime(t % A.moves[move].clip.duration)};
 };
 
+/** A man walking without a hitch: the clip's first 1.21 s is one clean stride (0.92 m), so its start is blended with the pose one stride later. `go(p, dir, t)` stands him at p, facing dir. */
+const STRIDE = 1.21, PACE = 0.92 / STRIDE;
+const walker = (A: Assets, tint: string, speed: number, phase: number) => {
+  const m = man(A, 'walk', new THREE.Vector3(), 0, tint), mix2 = new THREE.AnimationMixer(m.o), clip = A.moves.walk.clip, a = mix2.clipAction(clip.clone()), b = mix2.clipAction(clip.clone()), hw = new THREE.Vector3(), feet = ['ToeL', 'ToeR', 'FootL', 'FootR'].map(m.bone), own = Math.atan2(-0.28, -0.88), arms = walkArms(m.bone); a.play(); b.play();
+  m.o.traverse((c: any) => { if (!c.isMesh) return; const g = (c.geometry = c.geometry.clone()), p = g.attributes.position, col = new Float32Array(p.count * 3), k = new THREE.Color(tint); g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3()), ax = s.y > s.z ? 'getY' : 'getZ', lo = ax === 'getY' ? g.boundingBox.min.y : g.boundingBox.min.z, H = Math.max(s.y, s.z); for (let i = 0; i < p.count; i++) { const face = (p[ax](i) - lo) / H > 0.865; col.set(face ? [0.94, 0.89, 0.84] : [k.r, k.g, k.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); c.material.vertexColors = true; c.material.color.set('#ffffff'); }); // dye the uniform, not the face
+  return {o: m.o, bone: m.bone, grip: arms.grip, go: (x: number, z: number, dir: THREE.Vector2, t: number, torch: boolean) => {
+    const p = (t * speed + phase * STRIDE) % STRIDE, w = smooth(0, 0.3, p); a.time = p; b.time = p + STRIDE; a.setEffectiveWeight(w); b.setEffectiveWeight(1 - w); arms.restore(); mix2.update(0);
+    m.o.rotation.y = Math.atan2(dir.x, dir.y) - own; m.o.position.set(x, height(x, z), z); m.o.updateMatrixWorld(true); m.bone('Hips').getWorldPosition(hw); m.o.position.x += x - hw.x; m.o.position.z += z - hw.z; const low = Math.min(...feet.map((f) => f.getWorldPosition(hw).y)); m.o.position.y += height(x, z) + 0.4 + 0.035 - low; m.o.updateMatrixWorld(true); // 0.4: the fine crater ground sits that much higher; the lower foot is always on it
+    arms.pose(1, torch);
+  }};
+};
+/** Film: James and the deputies come out of the trees and start up the burnt slope; the camera turns with them to the glowing crest. */
+const hill = (A: Assets, scene: THREE.Scene, cam: THREE.PerspectiveCamera, moon: THREE.DirectionalLight, burnTick: (t: number) => void): Built => {
+  const WA = new THREE.Vector2(118, 168), wd = new THREE.Vector2(64, 91).sub(WA).normalize(), wn = new THREE.Vector2(-wd.y, wd.x), P = (s: number, side: number) => WA.clone().addScaledVector(wd, s).addScaledVector(wn, side), wr = rng(19);
+  moon.intensity = 1.5; scene.traverse((o: any) => { if (o.isPointLight && o.color.r > o.color.b) o.intensity *= 0.16; }); cam.fov = 50; cam.near = 0.1; cam.updateProjectionMatrix();
+  const spots: [number, number, number][] = []; for (let i = 0; i < 12; i++) { const c = P(58 + wr() * 46, (i % 2 ? 1 : -1) * (12 + wr() * 12)); spots.push([c.x, c.y, 3 + wr() * 3]); } const WF = fires(spots, 9, 0.5); scene.add(WF.g); WF.g.traverse((o: any) => { if (o.material?.uniforms?.power) o.material.uniforms.power.value *= 0.4; });
+  const gc = document.createElement('canvas'); gc.width = gc.height = 256; const gx = gc.getContext('2d')!, gr = gx.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(120,190,255,1)'); gr.addColorStop(0.25, 'rgba(85,155,255,.5)'); gr.addColorStop(0.55, 'rgba(60,120,255,.16)'); gr.addColorStop(0.8, 'rgba(45,100,255,.04)'); gr.addColorStop(1, 'rgba(40,90,255,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 256, 256);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(gc), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.8})); halo.position.set(0, height(64, 91) + 6, 0); halo.scale.set(190, 95, 1); scene.add(halo); // the crater's light, seen over the crest
+  for (const [x, z] of spots.slice(0, 5)) { const l = new THREE.PointLight('#ff7a30', 45, 40, 2); l.position.set(x, height(x, z) + 2.5, z); scene.add(l); }
+  const speed = 1.4, crew = ([['#c79a63', 2.1, 0.55, 0], ['#59657c', 1.5, -0.95, 0.45], ['#4c566a', -0.5, -2.1, 0.7], ['#59657c', -1.5, -0.75, 0.2]] as const).map(([tint, s, side, ph], i) => {
+    const w = walker(A, tint, speed * (1 + (i % 2) * 0.02), ph); scene.add(w.o); const lit = i !== 2, body = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, 0.24, 14).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({color: '#111', metalness: 0.8, roughness: 0.4})), bulb = new THREE.Mesh(new THREE.CircleGeometry(0.02, 12), new THREE.MeshBasicMaterial({color: new THREE.Color('#fff').multiplyScalar(5)})), sp = new THREE.SpotLight('#e8f0ff', i < 2 ? 120 : 30, 60, 0.3, 0.55, 1.6);
+    if (lit) { body.castShadow = true; bulb.position.z = 0.122; body.add(bulb); scene.add(body, sp, sp.target); sp.castShadow = i < 2; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -0.0004; } return {w, s, side, lit, body, sp, i}; });
+  const hand = new THREE.Vector3(), tick = (t: number) => {
+    burnTick(t); WF.tick(t); for (const c of crew) { const p = P(64 + c.s + t * PACE * speed, c.side + 0.06 * Math.sin(t * 0.9 + c.i)); c.w.go(p.x, p.y, wd, t, c.lit); if (!c.lit) continue; hand.copy(c.w.grip);
+      const a = P(64 + c.s + t * PACE * speed + 9, (c.i === 3 ? 4 : c.side * 1.6) + 0.9 * Math.sin(t * 0.8 + c.i * 2)); c.body.position.set(hand.x + wd.x * 0.03, hand.y, hand.z + wd.y * 0.03); c.sp.target.position.set(a.x, height(a.x, a.y) + 0.2, a.y); c.body.lookAt(c.sp.target.position); c.sp.position.copy(c.body.position).add(new THREE.Vector3(wd.x, 0, wd.y).multiplyScalar(0.14)); }
+    halo.material.opacity = 0.75 + 0.07 * Math.sin(t * 2.6); const u = smooth(0.6, 5.4, t), mid = 64.7 + t * PACE * speed, k = P(mix(71.5, 61.6, u), mix(7.6, 2.6, u)), L = P(mid + 1.5 * u, -0.1 - 0.75 * u), y = height(k.x, k.y) + 0.4; cam.position.set(k.x, y + mix(1.15, 1.5, u) + 0.012 * Math.sin(t * 1.3), k.y); cam.lookAt(L.x, height(L.x, L.y) + 0.4 + mix(1.25, 1.7, u), L.y);
+  };
+  return {scene, cam, tick, look: {barrel: 0.02, split: 0.0008, sat: 0.72, vig: 0.65, grain: 0.035, tint: new THREE.Vector3(0.98, 1, 1.04)}, bloom: [0.5, 0.6, 0.88], exposure: 1.25};
+};
+
 const world = (A: Assets, shot: ShotId): Built => {
   const ground = shot === 'bodycam' || shot === 'dash';
   if (shot === 'room') return room(A);
@@ -189,7 +219,7 @@ const world = (A: Assets, shot: ShotId): Built => {
   const r = rng(7);
   // the sphere's heart: a hot core at the bottom of the crater lighting everything blue
   const core = new THREE.PointLight('#5fb0ff', 0, 0, 2); core.position.set(0, height(0, 0) + 6, 0); scene.add(core);
-  if (shot === 'aerial' || shot === 'rim') {
+  if (shot === 'aerial' || shot === 'rim' || shot === 'hill') {
     scene.fog = new THREE.FogExp2('#141a26', 0.00016);
     scene.add(terrain(A, 6000, 0, -5000, 1100));
     scene.add(wreck(A, 2400, 5000, 23));
@@ -213,6 +243,7 @@ const world = (A: Assets, shot: ShotId): Built => {
     speck('#e8f0ff', E0[0] + 2.5, E0[1] - 1.4); speck('#e8f0ff', E0[0] + 4.8, E0[1] + 3.6); speck('#e8f0ff', -R - 4, -8); const bars = [speck('#ff2030', E0[0] - 9, E0[1] + 9, 1.4), speck('#2050ff', E0[0] - 9.6, E0[1] + 8, 1.4), speck('#ff2030', E0[0] - 14, E0[1] + 2, 1.4), speck('#2050ff', E0[0] - 14.6, E0[1] + 1, 1.4)];
     const cam = new THREE.PerspectiveCamera(46, 9 / 16, 1, 40000), look = new THREE.Vector3(0, -40, -1300), P0 = new THREE.Vector3(-170, 130, 150), L0 = new THREE.Vector3(-20, -15, -50);
     const place = (t: number) => { const u = smooth(0, 15.5, t), e = u * u * (3 - 2 * u); cam.position.lerpVectors(P0, camAt, e); cam.position.x += 40 * Math.sin(e * Math.PI); cam.lookAt(new THREE.Vector3().lerpVectors(L0, look, smooth(0, 13, t))); }; place(15.5);
+    if (shot === 'hill') return hill(A, scene, cam, moon, F.tick);
     if (shot === 'rim') { // at the crater's edge on foot: bodycam, Ruiz just off frame left swings his flashlight from the crater to the dark beyond it
       cam.fov = 78; cam.near = 0.1; cam.updateProjectionMatrix(); scene.add(cam);
       const torch = new THREE.SpotLight('#e8f0ff', 40, 60, 0.36, 0.5, 1.6); cam.add(torch, torch.target); torch.position.set(0.18, -0.35, 0); torch.target.position.set(0.1, -0.6, -6);
@@ -337,7 +368,7 @@ const boot = (A: Assets, shot: ShotId, w: number, h: number, debug = false) => {
   r.setPixelRatio(1); r.setSize(w, h, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping;
   const B = world(A, shot); if (debug) { B.scene.environmentIntensity = 4; B.scene.add(new THREE.AmbientLight('#fff', 2)); } B.cam.aspect = w / h; B.cam.updateProjectionMatrix(); r.toneMappingExposure = B.exposure;
   const fx = new EffectComposer(r, new THREE.WebGLRenderTarget(w, h, {type: THREE.HalfFloatType, samples: 4}));
-  const ao = new AO(B.scene, B.cam, w, h); ao.updateGtaoMaterial({radius: shot === 'aerial' ? 18 : shot === 'room' || shot === 'porch' || shot === 'drive' ? 0.4 : shot === 'rim' ? 1.5 : 1.2, distanceExponent: 1.5, thickness: shot === 'aerial' ? 20 : 1.5, scale: 1.2, samples: 16});
+  const ao = new AO(B.scene, B.cam, w, h); ao.updateGtaoMaterial({radius: shot === 'aerial' ? 18 : shot === 'room' || shot === 'porch' || shot === 'drive' ? 0.4 : shot === 'rim' || shot === 'hill' ? 1.5 : 1.2, distanceExponent: 1.5, thickness: shot === 'aerial' ? 20 : 1.5, scale: 1.2, samples: 16});
   const fin = new ShaderPass(finish); Object.entries(B.look).forEach(([k, v]) => (fin.uniforms[k].value = v)); fin.uniforms.aspect.value = w / h;
   fx.addPass(new RenderPass(B.scene, B.cam)); fx.addPass(ao); fx.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), ...B.bloom)); fx.addPass(new OutputPass()); fx.addPass(fin);
   return {canvas: r.domElement, draw: (t: number) => { B.tick(t); fin.uniforms.time.value = t; fx.render(); }};

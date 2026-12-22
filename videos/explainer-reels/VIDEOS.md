@@ -12,7 +12,7 @@ Check this list before starting a new video so no topic is made twice. Add a row
 | 6 | The Trojan Horse | Blender film | Finished | TikTok, YouTube, Instagram 2026-12-20 | `out/troy/` |
 | 7 | Time Travel Gone Wrong, part 1: Cretaceous (stranded among pterosaurs) | Blender film, story | Finished ("Follow for part 2" end card added) | TikTok + Instagram 2026-12-20 9 PM ET | `out/cretaceous/` |
 | 8 | Time Travel Gone Wrong, part 2: the T-Rex, the bad water, the fishing line | Blender film, story | Finished 2026-12-21 with JT's changes; waiting for JT's OK to post | – | `out/cretaceous2/` |
-| 9 | Sheriff James and the eyeless stilt-walker (rural Colorado, fictional), parts 1 and 2 | Blender film, story | In the idea bank: creature locked, style chosen | – | `idea-bank/sheriff/` |
+| 9 | Sheriff James and the eyeless stilt-walker (rural Colorado, fictional), parts 1 and 2 | Code engine, story | Part 1 draft 3 (99 s) made 2026-12-22, waiting for JT's yes to post; part 2 not started | – | `idea-bank/sheriff/` |
 | 10 | Lake Nyos, Cameroon (1986): the lake that killed a village in its sleep | Made twice (JT's test): code engine `out/nyos/` and Blender `out/nyosb/`; same script, voice, sound and shots | Finished; JT picked the code engine version | – | `out/nyos/` |
 | 11 | Don't Open the Door, part 1: knocking at a snowed-in cabin, a voice that sounds like his wife | Code engine (simple 3D cartoon), story | Finished (end card trimmed to 1.5 s) | Instagram 2026-12-21 9 AM ET, no AI label | `out/door/` |
 | 12 | Don't Open the Door, part 2: the knocks move to her window, the dog-name password, two voices | Code engine, story | Finished 2026-12-21 (end card 1.5 s) | – | `out/door2/` |

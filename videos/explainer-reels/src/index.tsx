@@ -39,10 +39,11 @@ registerRoot(() => (
     <Composition id="SheriffAerial" component={SheriffTest} {...size} durationInFrames={510} defaultProps={{shot: 'aerial' as const}} />
     <Composition id="SheriffBodycam" component={SheriffTest} {...size} durationInFrames={600} defaultProps={{shot: 'bodycam' as const}} />
     <Composition id="SheriffRoom" component={SheriffTest} {...size} durationInFrames={270} defaultProps={{shot: 'room' as const}} />
-    <Composition id="SheriffPorch" component={SheriffTest} {...size} durationInFrames={690} defaultProps={{shot: 'porch' as const}} />
+    <Composition id="SheriffPorch" component={SheriffTest} {...size} durationInFrames={348} defaultProps={{shot: 'porch' as const}} />
     <Composition id="SheriffDrive" component={SheriffTest} {...size} durationInFrames={240} defaultProps={{shot: 'drive' as const}} />
     <Composition id="SheriffDash" component={SheriffTest} {...size} durationInFrames={630} defaultProps={{shot: 'dash' as const}} />
     <Composition id="SheriffRim" component={SheriffTest} {...size} durationInFrames={480} defaultProps={{shot: 'rim' as const}} />
+    <Composition id="SheriffHill" component={SheriffTest} {...size} durationInFrames={180} defaultProps={{shot: 'hill' as const}} />
     <Composition id="Captions" component={Captions} {...size} durationInFrames={1} calculateMetadata={loadWords} defaultProps={{reel: 'chernobyl', accent: '#ffb020', words: []}} />
   </>
 ));
