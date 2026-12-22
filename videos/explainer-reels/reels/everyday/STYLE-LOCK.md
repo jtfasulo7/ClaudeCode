@@ -1,0 +1,21 @@
+# STYLE LOCK: "things you touch every day" series
+
+Locked by JT on 2026-12-21 after the voice reel: "this is a repeatable format". Every reel in this series uses it. Change it only on JT's word.
+
+## Look
+- Code engine (`src/engine/Stage.tsx`, `look: true`): near-black background, faint grid, vignette.
+- **The person is the black mannequin:** a dark silhouette (`rimmed({color:'#15181d'}, '#3f6fa8', 2.2)`), blue rim light, no face detail beyond the profile (brow, nose, lips, chin). Same head geometry as `src/Voice.tsx` / `src/Mint.tsx`. Arms are plain capsules with a shoulder and an elbow; hands are a rounded fist.
+- Real objects (glass, toothbrush, phone) are lit normally, so they pop against the mannequin.
+- Inside views are cut-away "magnified illustrations": glow hairlines (`glowLine`), small labels on leader lines, one accent colour per reel.
+- Opening shot: the mannequin doing the everyday action the question is about, from frame 0.
+
+## Sound
+- Music: the same drone in every reel (`public/<reel>/fx/drone.mp3`, md5 ad25bc6f…, copied from the voice reel), `music("drone", 0, END, .09-.10, 1.0, 1.2)`.
+- Room tone under everything, a soft whoosh on each set change, one weighty hit on the key word.
+- Narrator: Mark via Higgsfield. Master to -14 LUFS.
+
+## Text layout (research/caption-layout.md)
+- Captions: y ≈ 345 px (band 288-576 is reserved for them), 84 px, one phrase at a time.
+- Labels only inside `LABEL_ZONE`: x 80-860, y 480-1200. The engine clamps them there.
+- Subject: y 480-1180, a little left of centre. Keep y 1250-1920 and the right-hand button rail free of anything important.
+- HARD RULE: captions never overlap any other text. Check the contact sheet for it.
