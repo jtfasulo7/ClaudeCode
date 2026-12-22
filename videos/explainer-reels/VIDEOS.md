@@ -6,7 +6,7 @@ Check this list before starting a new video so no topic is made twice. Add a row
 |---|---|---|---|---|---|
 | 1 | How a bottle cap is molded | Explainer, drawn in code | Finished | – | `out/mold.mp4` |
 | 2 | How river water becomes tap water | Explainer, drawn in code | Finished | TikTok 2026-12-20 | `out/water.mp4` |
-| 3 | The night of the Chernobyl disaster (1986) | Blender film | Finished; re-voiced with Harrison 2026-12-20 | Instagram 2026-12-20 (George voice) | `out/chernobyl/` |
+| 3 | The night of the Chernobyl disaster (1986) | Blender film | Finished; re-voiced with Harrison 2026-12-20 | Scheduled via Buffer for YouTube, TikTok, Instagram 2026-12-21 9 PM ET | `out/chernobyl/` |
 | 4 | The Dyatlov Pass mystery (1959) | Blender film | Finished | – | `out/dyatlov/` |
 | 5 | How two football plays work | Blender film | Finished | – | `out/nfl/` |
 | 6 | The Trojan Horse | Blender film | Finished | TikTok, YouTube, Instagram 2026-12-20 | `out/troy/` |
