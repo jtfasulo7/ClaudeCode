@@ -6,14 +6,14 @@ Check this list before starting a new video so no topic is made twice. Add a row
 |---|---|---|---|---|---|
 | 1 | How a bottle cap is molded | Explainer, drawn in code | Finished | – | `out/mold.mp4` |
 | 2 | How river water becomes tap water | Explainer, drawn in code | Finished | TikTok 2026-12-20 | `out/water.mp4` |
-| 3 | The night of the Chernobyl disaster (1986) | Blender film | Finished; re-voiced with Harrison 2026-12-20 | Scheduled via Buffer for YouTube, TikTok, Instagram 2026-12-21 9 PM ET | `out/chernobyl/` |
+| 3 | The night of the Chernobyl disaster (1986) | Blender film | Finished; re-voiced with Harrison 2026-12-20 | Was scheduled for 2026-12-21 9 PM ET; JT pulled it, now Buffer drafts on all three | `out/chernobyl/` |
 | 4 | The Dyatlov Pass mystery (1959) | Blender film | Finished | – | `out/dyatlov/` |
 | 5 | How two football plays work | Blender film | Finished | – | `out/nfl/` |
 | 6 | The Trojan Horse | Blender film | Finished | TikTok, YouTube, Instagram 2026-12-20 | `out/troy/` |
 | 7 | Time Travel Gone Wrong, part 1: Cretaceous (stranded among pterosaurs) | Blender film, story | Finished ("Follow for part 2" end card added) | TikTok + Instagram 2026-12-20 9 PM ET | `out/cretaceous/` |
 | 8 | Time Travel Gone Wrong, part 2: the T-Rex, the bad water, the fishing line | Blender film, story | Finished 2026-12-21 with JT's changes; waiting for JT's OK to post | – | `out/cretaceous2/` |
 | 9 | Sheriff James and the eyeless stilt-walker (rural Colorado, fictional), parts 1 and 2 | Blender film, story | In the idea bank: creature locked, style chosen | – | `idea-bank/sheriff/` |
-| 10 | Lake Nyos, Cameroon (1986): the lake that killed a village in its sleep | Made twice (JT's test): code engine `out/nyos/` and Blender `out/nyosb/`; same script, voice, sound and shots | Rendering 2026-12-21 | – | `reels/nyos/` |
+| 10 | Lake Nyos, Cameroon (1986): the lake that killed a village in its sleep | Made twice (JT's test): code engine `out/nyos/` and Blender `out/nyosb/`; same script, voice, sound and shots | Finished; JT picked the code engine version | – | `out/nyos/` |
 | 11 | Don't Open the Door, part 1: knocking at a snowed-in cabin, a voice that sounds like his wife | Code engine (simple 3D cartoon), story | Finished (end card trimmed to 1.5 s) | Instagram 2026-12-21 9 AM ET, no AI label | `out/door/` |
 | 12 | Don't Open the Door, part 2: the knocks move to her window, the dog-name password, two voices | Code engine, story | Finished 2026-12-21 (end card 1.5 s) | – | `out/door2/` |
 | 13 | Don't Open the Door, part 3: the laugh, the plow, footprints that start mid-yard (cliffhanger) | Code engine, story | Finished 2026-12-21 (end card 1.5 s) | – | `out/door3/` |
@@ -28,3 +28,5 @@ Check this list before starting a new video so no topic is made twice. Add a row
 ## Ideas not made yet
 
 See `idea-bank/` (briefs for the sheriff film and Lake Nyos, and `backlog.md` for Vajont Dam, Mount Pelée, Kursk, Halifax, Lake Peigneur, Gimli Glider and Soyuz 11).
+| 15 | Everyday series #1: why your voice sounds wrong on a recording | Code engine, diagram style (labels, glow lines) | Finished 2026-12-21 | YouTube, TikTok, Instagram 2026-12-21 9:24 PM ET, no AI label | `out/voice/` |
+| 16 | Everyday series #2: why water feels freezing after toothpaste | Code engine, diagram style | Rendering 2026-12-21 | – | `out/mint/` |
