@@ -12,8 +12,15 @@ part("breath", 0, 3, 1.4, .30, 0, .9, .8)           # his, held
 part("portal", 0, 4, opened, .75, -.2)              # the air tears open
 bed("swirl", opened + .2, at("through", 2) + .4, .07, .6, .3)   # the portal's hum while it stays open
 part("roar", 0, 4, opened + .3, .95, .1, .95, .6)   # it rears at the light
-for k, (off, g, pn) in enumerate(((0, .50, -.25), (1.9, .38, .2), (3.6, .44, -.05))):  # five rifles, bursts overlapping
-    part("guns", off, guns1 - guns0 + .2, guns0 + .25 * k, g, pn, 1.0, .25)
+# the recording is two one-second bursts, so the whole firefight is built from them: three lines of fire, burst after burst,
+# from the first shot until it goes down (the mixer's ride dips them under each spoken phrase)
+import random
+R = random.Random(4); G = load("guns"); BURST = [G[int(.25 * SR): int(1.25 * SR)], G[int(6.55 * SR): int(7.55 * SR)]]
+for k, (g, pn, start) in enumerate(((.30, -.3, 0), (.25, .25, .35), (.22, 0, .7))):
+    t = guns0 + start
+    while t < guns1 - .3:
+        x = BURST[R.random() < .5][: int(min(1.0, guns1 - t) * SR)]; x = np.interp(np.arange(0, len(x) - 1, R.uniform(.94, 1.06)), np.arange(len(x)), x)
+        fx.put(swell(x, .005, .08), t, g * R.uniform(.85, 1.1), pn + R.uniform(-.1, .1)); t += len(x) / SR + R.uniform(.05, .35)
 part("roar", 0, 3, at("kept") - .2, .55, 0, .82, .8)  # it comes on anyway
 part("fall", 0, 7, fall_, 1.0, .1, .9, 1.5)         # down, and the ground jumps
 part("steps", 0, 2.2, at("sorry") - .6, .18, .2)    # Marcus's boots in the mud
