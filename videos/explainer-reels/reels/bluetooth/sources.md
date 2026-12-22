@@ -7,3 +7,5 @@
 - 79 channels and pairing: NIST SP 800-121, Guide to Bluetooth Security: https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-121r1.pdf
 
 - Weak spot: "dead tooth" is the Bluetooth group's version; historians don't all agree on how Harald got the nickname (general knowledge, not looked up).
+- Voice: Mark (Higgsfield, elevenlabs_v4), speed 1.2, 59.7 s. "Jaap Haartsen" is written "Yahp Hart-sen" for the voice only.
+- Illustration, not evidence: the king's look, beard and helmet; the lab; the meeting table and everyone's clothes; six numbered pieces for the song; the hop order and speed on screen (a real link hops far faster than a video can show); the blocked channels 31-50 (a 20 MHz Wi-Fi channel covers about 20 of the 79).

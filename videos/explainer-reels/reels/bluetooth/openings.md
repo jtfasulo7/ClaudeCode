@@ -5,4 +5,6 @@
 3. "Bluetooth was never supposed to be called Bluetooth."
 4. "The Bluetooth logo is a dead king's initials."
 
-Script draft: script.txt (written for opening 1). Not approved yet. No voice until JT picks.
+Script: script.txt, written for opening 1.
+
+**JT picked 1 and approved the script as written (2026-12-22).**
