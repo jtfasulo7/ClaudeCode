@@ -151,7 +151,7 @@ const build = (): World => {
     bill.visible = set !== 'doj' && set !== 'house' && set !== 'sen'; bill.rotation.set(0, 0, 0); bill.scale.setScalar(1);
     if (set === 'desk') { const drop = t > T.then ? 1 - k(T.then - 0.1, T.then + 0.8) : 0; bill.position.set(...D3([0.2, 3.2 + drop * 9, 0.5])); bill.rotation.set(-Math.PI / 2 + drop * 1.2, 0, 0.08); }
     else if (set === 'cap') { const back = t > T.veto2 - 0.2 && t < T.two2 ? 1 - k(T.veto2, T.sends + 0.9) : 0, spin = 0.15 * Math.sin(t * 1.3);
-      bill.position.set(...C3([0, 9 + back * 22, 13 - back * 40])); bill.rotation.set(0, spin + back * 6, 0); bill.scale.setScalar(t < T.lets ? 1.6 : 1.4); }
+      bill.position.set(...C3([0, 7.4 + back * 22, 13 - back * 40])); bill.rotation.set(0, spin + back * 6, 0); bill.scale.setScalar(t < T.lets ? 1.6 : 1.4); }
     else if (set === 'house' || set === 'sen') { bill.position.set(...(set === 'house' ? H3([0, 5, 2.5]) : S3([0, 3.6, 1.6]))); bill.rotation.set(-0.35, 0.1 * Math.sin(t), 0); bill.scale.setScalar(set === 'house' ? 1.2 : 0.9); }
     else if (set === 'court') { const go = k(T.so, T.moved + 1); bill.position.set(...K3([mix(-4, 0, go), mix(9, 4.5, go), mix(14, 4.6, go)])); bill.rotation.set(0, 0.3 * (1 - go), 0); bill.scale.setScalar(mix(1.2, 0.5, go)); }
 
@@ -178,7 +178,7 @@ const build = (): World => {
     const cuts = (times: number[], shots: (() => Shot)[]) => { const b = beat(t, times); return {...shots[b.i](), punch: b.since}; };
     if (set === 'desk' && t < T.next) {
       lab('11:40 PM', D3([0, 9, -5.9]), -110, 60, FLASH + 0.1, T.bill, {color: GOLD});
-      lab('DEADLINE: MIDNIGHT', D3([1.5, 11.8, -5.9]), 120, -40, T.midnight, T.bill);
+      lab('DEADLINE: MIDNIGHT', D3([2.2, 8.4, -5.9]), 110, 110, T.midnight, T.bill);
       lab('UNSIGNED', D3([0.2, 3.3, 0.5]), 120, -60, T.law, T.vetoed - 0.1);
       return cuts([0, FLASH, T.bill - 0.1, T.signing - 0.2, T.vetoed - 0.3], [
         () => look(D3([1.2, 8.8 - 1.6 * k(0, FLASH), 6.2]), D3([0.2, 3.3, 0.5]), 26, {focus: 0.4}),
@@ -202,7 +202,7 @@ const build = (): World => {
         () => look(D3([6, 11, 20]), D3([0, 4.5, -2]), 26), () => look(D3([1, 10.3, 5.5]), D3([0, 10.1, -5.9]), 26), () => look(D3([0, 9.4, 12]), D3([0, 8.6, -5.9]), 26),
         () => look(D3([-4, 8, 4]), D3([-4.5, 7.4, -5.9]), 26), () => look(D3([3.5, 7, 5]), D3([0.8, 3.4, 0.5]), 26, {focus: 0.4}), () => look(D3([-2.5, 8, 6]), D3([0.2, 4.6, 0.4]), 26),
         () => look(D3([4, 10, 15]), D3([0, 5.6, -1.5]), 26), () => look(D3([5, 8.5, 2]), D3([6.5, 7.6, -5.9]), 26), () => look(D3([2.2, 8.5, 5.8]), D3([0.2, 3.3, 0.5]), 26),
-        () => look(D3([0.3, 9.5, 3.2]), D3([0.2, 3.25, 0.5]), 26),
+        () => look(D3([0.3, 9.5, 3.2]), D3([0.2, 3.25, -0.4]), 26), // bill sits below the caption band
       ]);
     }
     if (set === 'doj') {
