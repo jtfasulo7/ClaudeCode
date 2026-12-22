@@ -93,3 +93,24 @@ Hook lines by format **[Opinion: example lines I wrote, not tested]**:
 8. **Fix the AI tells:** weightless motion, face drift, the same camera move. Sound design and real physics count for more than resolution.
 9. **Keep one look and one narrator, but vary the structure and topics** so YouTube doesn't see a template.
 10. **Burned-in captions that match the voice word for word, and 3-5 specific hashtags.** Read the analytics weekly and drop weak formats.
+
+## 7. Update 2026-12-21: what Claude-made reels that blew up have in common, and our own numbers
+
+- **Same tools, 13.5M vs 244 views in one week.** @speedy_devv (Claude Code + Remotion, our exact stack): touchscreen 13.5M views and 185,776 shares, phone keyboard 10.1M, laptop battery 1.7M, AI chips 134K, Cloudflare Workers 244. The winners open on a thing the viewer holds every day plus a fact they know is true but can't explain. The flop opened on a logo and code. Median per post went 3,075 → 69,913 after switching to one format, then 41,370 in the following weeks. [Measured, the creator's own API numbers] [Medium, 2026-11-21](https://medium.com/@hugues.bouiss/my-claude-code-reel-got-13-5-million-views-heres-what-nobody-tells-you-7e6e1c7cc2d6); [Keyframes guide, updated 2026-12-16](https://getkeyframes.com/blogs/guides/how-people-make-claude-reels).
+- **His two questions before every reel:** does the viewer touch this every day, and is the obvious explanation wrong? Also: pick one format and go deep. [Opinion, the creator's]
+- **Myth-busting opener worked too:** "Stop keeping your laptop on the charger all day... Nope, that's completely outdated." 2.1M. [Measured, same source]
+- **Even hits lose most viewers:** average watch 30-47 s of 78-127 s reels. [Measured, same source]
+- **Zack D Films format:** a "what happens if" question about the body, science or history, one plain 3D character it happens to, a cut every 2-3 s, 20-60 s. [Opinion, third-party analysis] [AutoClips, 2026-11-05](https://www.autoclips.app/guides/how-to-make-zack-d-films-animation-with-ai).
+- **Healthy sends per reach:** 1-2% (shares ÷ reach). [Vendor] [Socialync, 2026](https://www.socialync.io/blog/instagram-shares-algorithm-complete-guide-2026).
+
+**@bedtimestim, read 2026-12-21 (Pipeboard):**
+| Post | Views | Reach | Shares | Saves | Comments |
+|---|---|---|---|---|---|
+| Cretaceous 1 (129 s) | 2,947 | 2,285 | 3 | 18 | 0 |
+| NFL Sunday | 2,062 | 1,646 | 1 | 2 | 0 |
+| Water reel (63 s) | 1,805 | 1,418 | 0 | 2 | 0 |
+| Cretaceous 2 (few hours old) | 1,318 | 1,105 | 0 | 3 | 0 |
+| Door 1 (50 s) | 405 | 315 | 0 | 0 | 0 |
+| Trojan Horse (88 s) | 190 | 166 | 0 | 0 | 0 |
+
+Sends per reach is about 0.1%, ten times under "healthy", and there are no comments on any post. Six posts in six formats is too few to learn from.
