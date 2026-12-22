@@ -23,7 +23,9 @@ export type Shot = {at: V3; dist: number; az: number; el: number; fov?: number; 
 /** A small diagram label: a dot on a 3D point, a leader line, caps text. `screen` pins it to the frame instead (0-1). `big` is a number readout. */
 export type Label = {text: string; at?: V3; screen?: [number, number]; dx?: number; dy?: number; k?: number; big?: boolean; color?: string};
 /** `look: true` adds the diagram finish: a faint grid on the dark background and a vignette. `labels` are drawn on top, after the 3D. */
-export type World = {scene: THREE.Scene; update: (t: number) => Shot; labels?: (t: number) => Label[]; look?: boolean; dof?: boolean};
+export type World = {scene: THREE.Scene; update: (t: number) => Shot; labels?: (t: number) => Label[]; look?: boolean; dof?: boolean; day?: Day};
+/** Daylight: one fixed `sun` (direction to it) over a set `span` wide around `centre`. The lit set itself, seen from `probe`, becomes the bounce light and reflections. `steps`: moments per frame, each with its own point on the sun, the lens and the pixel, which gives soft shadows, true lens blur (`Shot.focus`) and smooth edges. Render at scale 1. */
+export type Day = {sun: V3; centre: V3; span: number; probe: V3; hide?: THREE.Object3D; steps?: number; softness?: number; colour?: string};
 
 const FINISH = {uniforms: {tDiffuse: {value: null}, aspect: {value: 9 / 16}, grid: {value: 1}, grade: {value: 1}}, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `uniform sampler2D tDiffuse;uniform float aspect,grid,grade;varying vec2 q;void main(){vec4 c=texture2D(tDiffuse,q);vec2 p=vec2(q.x,q.y/aspect)*24.;vec2 g=abs(fract(p-.5)-.5)/fwidth(p);float l=1.-min(min(g.x,g.y),1.);
@@ -72,6 +74,19 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
   const key = new THREE.DirectionalLight('#ffe9cf'), rim = new THREE.DirectionalLight('#8fbcff'), lamp = new THREE.PointLight('#dff1ff', 0, 0, 1.6);
   key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0006; key.shadow.radius = 3;
   scene.add(key, key.target, rim, rim.target, lamp);
+  const day = world.day, sunAt = new THREE.Vector3(), jit = {on: false, a: 0, r: 0, x: 0, y: 0};
+  const placeSun = () => { // the light's position on the sun's disc for this moment
+    const d = day!, L = d.span * 2.2, u = new THREE.Vector3(...d.sun).normalize(), a = new THREE.Vector3(0, 1, 0).cross(u).normalize(), b = u.clone().cross(a), R = jit.on ? L * (d.softness ?? 0.03) * jit.r : 0;
+    sunAt.set(...d.centre); key.target.position.copy(sunAt); key.position.copy(sunAt).addScaledVector(u, L).addScaledVector(a, Math.cos(jit.a) * R).addScaledVector(b, Math.sin(jit.a) * R);
+    const c = key.shadow.camera; c.left = c.bottom = -d.span / 2; c.right = c.top = d.span / 2; c.near = L * 0.2; c.far = L * 2; c.updateProjectionMatrix(); key.shadow.normalBias = d.span / 1600; key.shadow.bias = -0.0002;
+  };
+  if (day) {
+    r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; key.color.set(day.colour ?? '#ffe3bd'); key.intensity = 4.2; rim.visible = lamp.visible = false; world.update(0); placeSun();
+    const gen = new THREE.PMREMGenerator(r), was = day.hide?.visible; if (day.hide) day.hide.visible = false;
+    scene.background = new THREE.Color('#cfdcea');
+    for (let i = 0; i < 2; i++) { scene.position.set(-day.probe[0], -day.probe[1], -day.probe[2]); scene.updateMatrixWorld(true); const map = gen.fromScene(scene, 0.02, 0.05, 200).texture; scene.position.set(0, 0, 0); scene.updateMatrixWorld(true); scene.environment = map; } // twice, so light bounces twice
+    if (day.hide) day.hide.visible = was!;
+  }
   const fx = new EffectComposer(r, new THREE.WebGLRenderTarget(w * dpr, h * dpr, {type: THREE.HalfFloatType, samples: dpr > 1 ? 2 : 4}));
   fx.setPixelRatio(dpr); fx.setSize(w, h);
   const ao = new AO(scene, cam, w, h);
@@ -84,7 +99,7 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
   let ratio = dpr; const probe = new Uint16Array(4);
   const ink = (x: CanvasRenderingContext2D, t: number) => { // labels, drawn crisp at full resolution after the 3D
     const list = world.labels?.(t) ?? []; if (!list.length) return;
-    const s = dpr, P = new THREE.Vector3(); x.save(); x.scale(s, s); x.textBaseline = 'middle';
+    const s = dpr, P = new THREE.Vector3(); x.save(); x.scale(s, s); x.textBaseline = 'middle'; x.shadowColor = 'rgba(0,0,0,.95)'; x.shadowBlur = 12 * s; // keeps labels readable over bright pictures
     for (const L of list) {
       const k = L.k ?? 1; if (k <= 0.01) continue;
       let px: number, py: number;
@@ -106,10 +121,10 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
     /** One film frame: the shutter is open for `open` seconds around `t`. */
     expose(t: number, open: number, least: number) {
       const px = least > 1 ? travel(world.update(t - open / 2), world.update(t + open / 2), h, open) : 0, cut = px > 1200;
-      const n = cut ? 1 : Math.min(28, Math.max(least, Math.ceil(px / 5))), want = !cut && (px > 60 || (px > 25 && ratio === 1)) ? 1 : dpr; // with a gap between the two switch points, a camera hovering near one speed can't flip the resolution (and the glow) every frame // a fast frame has no fine detail to keep, so spend the time on more steps
+      const n = day && least > 1 ? Math.max(day.steps ?? 16, Math.min(32, Math.ceil(px / 5))) : cut ? 1 : Math.min(28, Math.max(least, Math.ceil(px / 5))), want = day ? dpr : !cut && (px > 60 || (px > 25 && ratio === 1)) ? 1 : dpr; // with a gap between the two switch points, a camera hovering near one speed can't flip the resolution (and the glow) every frame // a fast frame has no fine detail to keep, so spend the time on more steps
       if (want !== ratio) { ratio = want; fx.setPixelRatio(ratio); }
       r.autoClear = true; r.setRenderTarget(sum); r.setClearColor(0, 1); r.clear();
-      for (let i = 0; i < n; i++) { r.autoClear = true; this.draw(cut ? t + open / 2 : t + ((i + 0.5) / n - 0.5) * open); r.autoClear = false; pass(add, fx.readBuffer.texture, 1 / n, sum); r.readRenderTargetPixels(sum, 0, 0, 1, 1, probe); } // reading a pixel makes the chip finish each step; a long queue gets it reset by Windows
+      for (let i = 0; i < n; i++) { r.autoClear = true; if (day) { jit.on = n > 1; jit.a = i * 2.39996; jit.r = Math.sqrt((i + 0.5) / n); jit.x = ((i * 0.7548777) % 1) - 0.5; jit.y = ((i * 0.5698403) % 1) - 0.5; } this.draw(cut ? t + open / 2 : t + ((i + 0.5) / n - 0.5) * open); r.autoClear = false; pass(add, fx.readBuffer.texture, 1 / n, sum); r.readRenderTargetPixels(sum, 0, 0, 1, 1, probe); } // reading a pixel makes the chip finish each step; a long queue gets it reset by Windows
       pass(show, sum.texture, 1, null); r.autoClear = true;
       if (r.getContext().isContextLost()) throw new Error('The graphics chip dropped out, so this frame is blank. Run again with RESUME=1.');
     },
@@ -118,6 +133,12 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
       const s = world.update(t), a = (s.az * Math.PI) / 180, e = (s.el * Math.PI) / 180, D = s.dist, at = new THREE.Vector3(...s.at), F = D * 0.62;
       cam.position.set(Math.sin(a) * Math.cos(e) * D, Math.sin(e) * D, Math.cos(a) * Math.cos(e) * D).add(at);
       cam.fov = (s.fov ?? 30) * (s.punch !== undefined && s.punch < 0.25 ? 1 - 0.07 * (1 - s.punch / 0.25) ** 2 : 1); cam.near = D * 0.03; cam.far = Math.max(D * 60, 6); cam.lookAt(at); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      if (day) {
+        if (jit.on) { const R = (s.focus ?? 0) * D * 0.012 * jit.r, e1 = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), e2 = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1), th = jit.a * 1.7; cam.position.addScaledVector(e1, Math.cos(th) * R).addScaledVector(e2, Math.sin(th) * R); cam.lookAt(at); cam.setViewOffset(w, h, jit.x, jit.y, w, h); cam.updateMatrixWorld(); }
+        placeSun(); key.intensity = 4.2 * (s.key ?? 1); scene.environmentIntensity = s.env ?? 1; scene.fog = null; scene.background = new THREE.Color(s.fog ?? '#cfdcea');
+        ao.updateGtaoMaterial({radius: day.span * 0.02, distanceExponent: 1.2, thickness: day.span * 0.03, scale: 0.85, samples: 16, screenSpaceRadius: false});
+        fx.render(); return;
+      }
       if (dof) { const u = (dof as any).uniforms; u.focus.value = D; u.aperture.value = ((s.focus ?? 0) * 0.012) / D; } // blur grows with distance from the target, about 0.6% of the frame at half a shot-length away
       key.intensity = 3.4 * (s.key ?? 1); rim.intensity = 1.5 * (s.key ?? 1); scene.environmentIntensity = 0.55 * (s.env ?? 1);
       key.position.copy(at).add(new THREE.Vector3(-0.55, 0.95, 0.75).multiplyScalar(D * 1.6)); key.target.position.copy(at);
