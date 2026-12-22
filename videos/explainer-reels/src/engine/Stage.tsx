@@ -13,7 +13,7 @@ const TAU2 = Math.PI * 2;
 /** The band the captions use (Captions.tsx: top 345, 84 px, up to two lines), as a share of the frame height. Labels are kept out of it. */
 export const CAP_BAND = [0.15, 0.3] as const;
 /** Where small labels may sit: below the captions (y 480) and above the apps' caption and username area (y 1200), clear of the button rail on the right. */
-export const LABEL_ZONE = {x: [0.075, 0.795], y: [0.25, 0.625]} as const;
+export const LABEL_ZONE = {x: [0.1, 0.795], y: [0.25, 0.625]} as const;
 
 /** `speed`: pixels a second that things move on their own, on top of the camera, so fast parts get enough blur steps.
  * `dist`, `az`, `el` place the camera around `at`. Working in distance lets one move go from a water tower to a germ. */

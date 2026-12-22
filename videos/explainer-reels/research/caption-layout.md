@@ -20,3 +20,10 @@ Safe on all three: x 65-888, y 288-1248.
 - Labels y 480-1200, x 80-860, at least 40 px from the caption band. The engine enforces this (`LABEL_ZONE` in Stage.tsx).
 - Empty: y 0-288 (background only), y 1250-1920, x > 888 below y 700.
 - Test worth running: captions at y 345 vs just under the subject (~y 1150), A/B on our own posts.
+
+## Instagram's zoom on phones (JT, 2026-12-21)
+Instagram fills the phone's Reels viewer, which is taller and narrower than 9:16, so it scales the video up and cuts the sides. Worked out from screen sizes, not measured in the app yet:
+- Viewer above the tab bar (iPhone 15, about 1179x2307): about 50 px cut from each side of the 1080 frame.
+- Viewer under the tab bar (full 1179x2556 screen): about 97 px each side.
+- Feed posts show a 4:5 window: 285 px off the top and bottom. The profile grid shows 3:4: 240 px off the top and bottom.
+Rule: no text within 110 px of the left or right edge (captions `left/right: 110` in Caption.tsx, `LABEL_ZONE.x` from 0.1). Replace these numbers with a measurement from a screenshot of a posted reel when JT sends one.

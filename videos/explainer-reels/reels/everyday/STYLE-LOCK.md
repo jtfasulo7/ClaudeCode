@@ -16,6 +16,7 @@ Locked by JT on 2026-12-21 after the voice reel: "this is a repeatable format". 
 
 ## Text layout (research/caption-layout.md)
 - Captions: y ≈ 345 px (band 288-576 is reserved for them), 84 px, one phrase at a time.
-- Labels only inside `LABEL_ZONE`: x 80-860, y 480-1200. The engine clamps them there.
+- Labels only inside `LABEL_ZONE`: x 108-860, y 480-1200. The engine clamps them there.
+- No text within 110 px of either side: Instagram zooms the reel to fill the phone and cuts the edges.
 - Subject: y 480-1180, a little left of centre. Keep y 1250-1920 and the right-hand button rail free of anything important.
 - HARD RULE: captions never overlap any other text. Check the contact sheet for it.
