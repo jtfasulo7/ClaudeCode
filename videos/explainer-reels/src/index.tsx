@@ -13,7 +13,6 @@ import {Veto, VETO} from './Veto';
 import {Octane, OCTANE} from './Octane';
 import {Fridge, FRIDGE} from './Fridge';
 import {Phone, PHONE} from './Phone';
-import {DeskTest, DESK_TEST} from './DeskTest';
 import {Avatar} from './Avatar';
 import {words as water} from './water/times';
 import {SheriffTest} from './sheriff/Sheriff';
@@ -34,7 +33,6 @@ registerRoot(() => (
     <Composition id="Veto" component={Veto} {...size} durationInFrames={Math.ceil(VETO.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Octane" component={Octane} {...size} durationInFrames={Math.ceil(OCTANE.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Fridge" component={Fridge} {...size} durationInFrames={Math.ceil(FRIDGE.total * FPS)} defaultProps={{blur: 1}} />
-    <Composition id="DeskTest" component={DeskTest} {...size} durationInFrames={DESK_TEST * FPS} defaultProps={{blur: 3}} />
     <Composition id="Phone" component={Phone} {...size} durationInFrames={Math.ceil(PHONE.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="SheriffAerial" component={SheriffTest} {...size} durationInFrames={510} defaultProps={{shot: 'aerial' as const}} />
     <Composition id="SheriffBodycam" component={SheriffTest} {...size} durationInFrames={600} defaultProps={{shot: 'bodycam' as const}} />

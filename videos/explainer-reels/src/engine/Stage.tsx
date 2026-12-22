@@ -93,7 +93,10 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
   const fx = new EffectComposer(r, new THREE.WebGLRenderTarget(w * dpr, h * dpr, {type: THREE.HalfFloatType, samples: dpr > 1 ? 2 : 4}));
   fx.setPixelRatio(dpr); fx.setSize(w, h);
   const ao = new AO(scene, cam, w, h);
-  fx.addPass(new RenderPass(scene, cam)); fx.addPass(ao); fx.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.22, 0.6, 0.92)); const dof = world.dof ? new BokehPass(scene, cam, {focus: 10, aperture: 0, maxblur: 0.008}) : null; if (dof) fx.addPass(dof); fx.addPass(new OutputPass()); if (world.look) { const f = new ShaderPass(FINISH); f.uniforms.aspect.value = w / h; fx.addPass(f); } fx.renderToScreen = false;
+  fx.addPass(new RenderPass(scene, cam)); fx.addPass(ao);
+  // One broken pixel (not a number) would be smeared into a big black block by the glow, so blank it first
+  fx.addPass(new ShaderPass({uniforms: {tDiffuse: {value: null}}, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 q;float ok(float v){return v>=0.&&v<1e4?v:0.;}void main(){vec4 c=texture2D(tDiffuse,q);gl_FragColor=vec4(ok(c.r),ok(c.g),ok(c.b),1.);}'}));
+  fx.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.22, 0.6, 0.92)); const dof = world.dof ? new BokehPass(scene, cam, {focus: 10, aperture: 0, maxblur: 0.008}) : null; if (dof) fx.addPass(dof); fx.addPass(new OutputPass()); if (world.look) { const f = new ShaderPass(FINISH); f.uniforms.aspect.value = w / h; fx.addPass(f); } fx.renderToScreen = false;
   scene.traverse((o: any) => o.material?.isLineMaterial && o.material.resolution.set(w * dpr, h * dpr));
   // Blur steps are summed in half-float so thin layers don't band
   const sum = new THREE.WebGLRenderTarget(w * dpr, h * dpr, {type: THREE.HalfFloatType, depthBuffer: false});
