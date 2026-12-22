@@ -40,6 +40,6 @@ try:
         same = pixels(p)  # the camera always drifts, so two equal pictures mean the graphics chip has stopped drawing
         if same == last[0] and not getattr(S, 'still', False): os.remove(p); os.remove(last[1]); raise RuntimeError(f'Blank or repeated picture at {p}')
         last = (same, p); out['least_gb'] = round(min(out.get('least_gb', 99), free_gb()), 1)
-        if free_gb() < 1.5: raise MemoryError('LOW MEMORY: stopping so the PC stays healthy; the queue carries on from here')
+        if free_gb() < job.get('min_gb', 1.5): raise MemoryError('LOW MEMORY: stopping so the PC stays healthy; the queue carries on from here')
 except Exception: out['error'] = traceback.format_exc()
 open(os.environ['FILM_JOB'] + '.done', 'w').write(json.dumps(out))
