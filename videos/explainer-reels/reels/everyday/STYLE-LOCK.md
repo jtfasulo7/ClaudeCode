@@ -20,3 +20,10 @@ Locked by JT on 2026-12-21 after the voice reel: "this is a repeatable format". 
 - No text within 110 px of either side: Instagram zooms the reel to fill the phone and cuts the edges.
 - Subject: y 480-1180, a little left of centre. Keep y 1250-1920 and the right-hand button rail free of anything important.
 - HARD RULE: captions never overlap any other text. Check the contact sheet for it.
+
+## Pace and finish (added 2026-12-21, from the Speedy Dev and Spare Thought Studios studies)
+- A new picture on every phrase: a cut about every 1-1.5 s (theirs is 0.7-1 s, ours was 3-6 s). Use `beat(t, times)` from kit.ts and pass `since` as `Shot.punch` for the small zoom-in on each cut.
+- Calm camera inside a shot: long lens (fov 18-26), small drift. Cut, don't fly.
+- Finish pass (`look: true`) now adds a contrast curve and black fades at the top and bottom of the frame.
+- Depth of field on close-ups: `World.dof: true`, then `Shot.focus` 0.3-1.
+- One accent colour per reel on a grey/black base. Source credit labels ("NPR, 2026") and real-document panels are welcome, inside LABEL_ZONE.

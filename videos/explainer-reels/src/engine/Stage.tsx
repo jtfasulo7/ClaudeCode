@@ -7,6 +7,7 @@ import {FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
 import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import {BokehPass} from 'three/examples/jsm/postprocessing/BokehPass.js';
 import {U} from './fluid';
 import type {V3} from './kit';
 const TAU2 = Math.PI * 2;
@@ -17,15 +18,16 @@ export const LABEL_ZONE = {x: [0.1, 0.795], y: [0.25, 0.625]} as const;
 
 /** `speed`: pixels a second that things move on their own, on top of the camera, so fast parts get enough blur steps.
  * `dist`, `az`, `el` place the camera around `at`. Working in distance lets one move go from a water tower to a germ. */
-export type Shot = {at: V3; dist: number; az: number; el: number; fov?: number; fog?: THREE.ColorRepresentation; haze?: number; key?: number; lamp?: number; env?: number; speed?: number};
+export type Shot = {at: V3; dist: number; az: number; el: number; fov?: number; fog?: THREE.ColorRepresentation; haze?: number; key?: number; lamp?: number; env?: number; speed?: number; focus?: number; punch?: number};
+/** `focus` 0-1: depth of field on the shot's target (needs `World.dof`). `punch`: seconds since a cut; the first 0.25 s eases in from a 7% zoom. */
 /** A small diagram label: a dot on a 3D point, a leader line, caps text. `screen` pins it to the frame instead (0-1). `big` is a number readout. */
 export type Label = {text: string; at?: V3; screen?: [number, number]; dx?: number; dy?: number; k?: number; big?: boolean; color?: string};
 /** `look: true` adds the diagram finish: a faint grid on the dark background and a vignette. `labels` are drawn on top, after the 3D. */
-export type World = {scene: THREE.Scene; update: (t: number) => Shot; labels?: (t: number) => Label[]; look?: boolean};
+export type World = {scene: THREE.Scene; update: (t: number) => Shot; labels?: (t: number) => Label[]; look?: boolean; dof?: boolean};
 
-const FINISH = {uniforms: {tDiffuse: {value: null}, aspect: {value: 9 / 16}, grid: {value: 1}}, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform sampler2D tDiffuse;uniform float aspect,grid;varying vec2 q;void main(){vec4 c=texture2D(tDiffuse,q);vec2 p=vec2(q.x,q.y/aspect)*24.;vec2 g=abs(fract(p-.5)-.5)/fwidth(p);float l=1.-min(min(g.x,g.y),1.);
-  float dark=1.-smoothstep(.035,.11,dot(c.rgb,vec3(.3,.59,.11)));c.rgb+=vec3(.55,.6,.68)*l*.045*dark*grid;float v=smoothstep(1.05,.35,length((q-.5)*vec2(1.,1.35)));c.rgb*=mix(.62,1.,v);gl_FragColor=c;}`};
+const FINISH = {uniforms: {tDiffuse: {value: null}, aspect: {value: 9 / 16}, grid: {value: 1}, grade: {value: 1}}, vertexShader: 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `uniform sampler2D tDiffuse;uniform float aspect,grid,grade;varying vec2 q;void main(){vec4 c=texture2D(tDiffuse,q);vec2 p=vec2(q.x,q.y/aspect)*24.;vec2 g=abs(fract(p-.5)-.5)/fwidth(p);float l=1.-min(min(g.x,g.y),1.);
+  float dark=1.-smoothstep(.035,.11,dot(c.rgb,vec3(.3,.59,.11)));c.rgb+=vec3(.55,.6,.68)*l*.045*dark*grid;float v=smoothstep(1.05,.35,length((q-.5)*vec2(1.,1.35)));c.rgb*=mix(.62,1.,v);vec3 s=clamp(c.rgb,0.,1.);c.rgb=mix(c.rgb,s*s*(3.-2.*s),.45*grade);c.rgb*=mix(1.,smoothstep(0.,.11,1.-q.y)*smoothstep(0.,.16,q.y),.85*grade);gl_FragColor=c;}`};
 
 /** Smooth path through keyframes that never overshoots and never stops dead at a key. */
 export const curve = (k: [number, number][]) => {
@@ -73,7 +75,7 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
   const fx = new EffectComposer(r, new THREE.WebGLRenderTarget(w * dpr, h * dpr, {type: THREE.HalfFloatType, samples: dpr > 1 ? 2 : 4}));
   fx.setPixelRatio(dpr); fx.setSize(w, h);
   const ao = new AO(scene, cam, w, h);
-  fx.addPass(new RenderPass(scene, cam)); fx.addPass(ao); fx.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.22, 0.6, 0.92)); fx.addPass(new OutputPass()); if (world.look) { const f = new ShaderPass(FINISH); f.uniforms.aspect.value = w / h; fx.addPass(f); } fx.renderToScreen = false;
+  fx.addPass(new RenderPass(scene, cam)); fx.addPass(ao); fx.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.22, 0.6, 0.92)); const dof = world.dof ? new BokehPass(scene, cam, {focus: 10, aperture: 0, maxblur: 0.008}) : null; if (dof) fx.addPass(dof); fx.addPass(new OutputPass()); if (world.look) { const f = new ShaderPass(FINISH); f.uniforms.aspect.value = w / h; fx.addPass(f); } fx.renderToScreen = false;
   scene.traverse((o: any) => o.material?.isLineMaterial && o.material.resolution.set(w * dpr, h * dpr));
   // Blur steps are summed in half-float so thin layers don't band
   const sum = new THREE.WebGLRenderTarget(w * dpr, h * dpr, {type: THREE.HalfFloatType, depthBuffer: false});
@@ -115,7 +117,8 @@ const boot = (w: number, h: number, dpr: number, build: () => World) => {
       U.t.value = t;
       const s = world.update(t), a = (s.az * Math.PI) / 180, e = (s.el * Math.PI) / 180, D = s.dist, at = new THREE.Vector3(...s.at), F = D * 0.62;
       cam.position.set(Math.sin(a) * Math.cos(e) * D, Math.sin(e) * D, Math.cos(a) * Math.cos(e) * D).add(at);
-      cam.fov = s.fov ?? 30; cam.near = D * 0.03; cam.far = Math.max(D * 60, 6); cam.lookAt(at); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      cam.fov = (s.fov ?? 30) * (s.punch !== undefined && s.punch < 0.25 ? 1 - 0.07 * (1 - s.punch / 0.25) ** 2 : 1); cam.near = D * 0.03; cam.far = Math.max(D * 60, 6); cam.lookAt(at); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      if (dof) { const u = (dof as any).uniforms; u.focus.value = D; u.aperture.value = ((s.focus ?? 0) * 0.012) / D; } // blur grows with distance from the target, about 0.6% of the frame at half a shot-length away
       key.intensity = 3.4 * (s.key ?? 1); rim.intensity = 1.5 * (s.key ?? 1); scene.environmentIntensity = 0.55 * (s.env ?? 1);
       key.position.copy(at).add(new THREE.Vector3(-0.55, 0.95, 0.75).multiplyScalar(D * 1.6)); key.target.position.copy(at);
       rim.position.copy(at).add(new THREE.Vector3(0.9, 0.5, -0.8).multiplyScalar(D)); rim.target.position.copy(at);

@@ -172,3 +172,7 @@ export const arcs = (a: V3, b: V3, n: number, h: number, up: V3 = [0, 1, 0], seg
   const c = n === 1 ? 0.5 : i / (n - 1), x0 = mix(a[0], b[0], c), y0 = mix(a[1], b[1], c), z0 = mix(a[2], b[2], c), span = (Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / Math.max(n, 1)) * 0.9, dir = [(b[0] - a[0]), (b[1] - a[1]), (b[2] - a[2])].map((d) => d / Math.max(1e-6, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])));
   return Array.from({length: seg + 1}, (_, j) => { const u = j / seg, s = (u - 0.5) * span, lift = Math.sin(u * Math.PI) * h; return [x0 + dir[0] * s + up[0] * lift, y0 + dir[1] * s + up[1] * lift, z0 + dir[2] * s + up[2] * lift] as V3; });
 });
+
+/** Fast cutting: which beat `t` is in, and seconds since that beat began (pass as `Shot.punch`). `times` ascending; before the first, beat 0. */
+export const beat = (t: number, times: number[]) => { let i = 0; while (i + 1 < times.length && t >= times[i + 1]) i++; return {i, since: t - times[i]}; };
+console.assert(beat(1.5, [0, 1, 2]).i === 1 && Math.abs(beat(1.5, [0, 1, 2]).since - 0.5) < 1e-9 && beat(-1, [0, 1]).i === 0, 'beat');
