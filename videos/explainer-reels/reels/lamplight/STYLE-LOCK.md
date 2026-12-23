@@ -1,11 +1,23 @@
 # STYLE LOCK: Lamplight
 
-Saved 2026-12-23 at JT's request, from the study of @theneuroexplainer (`research/theneuroexplainer-study.md`). **Status: first full reel drawn 2026-12-23 (onions, `src/lamplight/tears.ts` + `onion-reel.tsx`), waiting for JT's verdict.** It does not replace the Bluetooth daylight look. Use it when JT picks it.
+Saved 2026-12-23 at JT's request, from the study of @theneuroexplainer (`research/theneuroexplainer-study.md`). **Status: first full reel drawn 2026-12-23 (onions, `src/lamplight/tears.ts` + `onion-reel.tsx`), JT 2026-12-23: visuals about right, movement, cuts and detail not there yet.** Read "Movement rules" first: they overrule anything below. It does not replace the Bluetooth daylight look. Use it when JT picks it.
 
 **In one line:** a painted close-up in a pool of warm light, then a dive inside it.
 
 **Code:** `src/lamplight/paint.ts` (the look), `onion.ts` (example), `index.tsx` (5-second test). **Compare with:** `look/1..4.jpg`.
 **Render the test:** `npx remotion render src/lamplight/index.tsx Lamplight out/lamplight/lamplight-test.mp4 --gl=angle --concurrency=1`. Five seconds took about one minute on this laptop.
+
+## Movement rules (round 2, from measuring nine of their reels)
+1. **Rest, then whip.** Hold nearly still while one action happens (about 0.7 to 1.5 s), then travel in 3 to 6 frames with blur along the path, and settle. No slow dissolves between places.
+2. **A new picture about every 2 s, a fast move about every second.** Check with the same measurement before sending.
+3. **A hand does the action:** picks up, twists, pours, presses. Real joints, nails and fingerprint ridges, a shadow on what it touches. Every hand checked close up (hard rule).
+4. **One phrase, one action, one lasting change.** The object is never the same when it comes back.
+5. **Carry something across every change:** the held object, a shape that matches, or a squash that opens as a cutaway.
+6. **Change the viewpoint every shot:** above, side, macro, section, wide. Never the same framing twice running.
+7. **Hero props and hands in 3D** (`src/engine/`), insides painted, both under the same light and grade.
+8. **Surface detail belongs to the thing:** onion papery skin and root hairs, steel scratches along the grind, skin pores.
+9. **Each place has its own light.** Glow colour stays single.
+10. 25 to 35 s for new scripts.
 
 ## Look
 - Ground `#0b0d10` (blue-black) for the outside, `#0d0a0e` (warm black) for the inside. Never pure black.
@@ -22,12 +34,12 @@ Saved 2026-12-23 at JT's request, from the study of @theneuroexplainer (`researc
 2. **The dive:** ease in to about 5x, blur, and arrive inside. Paint inside pictures wider than the frame, or their edge shows on arrival.
 3. **The inside:** an anatomy-plate cutaway with the glow moving through it.
 4. Back out to the object, changed. Repeat two or three times.
-- Hide each change in a dive, steam, a passing hand or a matching shape. At most four hard cuts.
-- Something always moves: slow push, dust, liquid. No hold over 0.5 s.
+- Hide each change in a whip, a dive, steam, a passing hand or a matching shape.
+- Something always moves, but it is the action, not the camera.
 - Far layers: depth .35, blur 16. Table: .85. Subject: 1. Knife or fingers: 1.06 to 1.15.
 
 ## People
-Avoid whole people here: painted bodies are this style's weak point. Fingertips and hands only, checked close up. If a person is needed, use the black mannequin as a dark shape with a rim light.
+Avoid whole people here: painted bodies are this style's weak point. Hands are needed in most shots (rule 3), checked close up. If a person is needed, use the black mannequin as a dark shape with a rim light.
 
 ## Words and sound
 - 24 to 35 s, 90 to 125 words, 200 to 235 words a minute. Narrator Mark.
@@ -39,7 +51,7 @@ Avoid whole people here: painted bodies are this style's weak point. Fingertips 
 - Cover: blue Movie Night, as always.
 
 ## Good first topics
-Things you can hold, with a surprise inside: why onions make you cry (test scene exists), what a match does when it strikes, why bread goes stale, how glue sticks, what soap does to grease.
+See `idea-bank/lamplight-topics.md`.
 
 ## Not tested yet
 Hands in this style, and how it does with viewers.
