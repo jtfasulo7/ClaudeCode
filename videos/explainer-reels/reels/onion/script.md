@@ -7,16 +7,20 @@ Status: JT said yes to testing Lamplight on this topic (2026-12-23). JT picked o
 2. "This onion is about to spit at you. At up to ninety miles an hour."
 3. "There's no tear gas in an onion. Until you cut it."
 
-## Script with opening 3 (JT picked it 2026-12-23; the reworked script waits for a yes)
+## Script, second version (JT 2026-12-23: the line after the hook must make the topic plain; waits for a yes)
 There's no tear gas in an onion. Until you cut it.
 
-Every layer is sealed in skin, like a water balloon. Push a dull blade in, and the pressure builds until it bursts. A mist shoots out at up to ninety miles an hour. That's faster than a cough.
+That's why you cry. Your knife sets it off. And a dull one fires a bigger cloud.
 
-And now the onion makes its weapon. The broken cells spill two enzymes. The first starts a reaction. The second turns it into a gas that stings.
+Every layer is sealed in skin, like a water balloon. A dull blade pushes until it bursts, and mist shoots out at up to ninety miles an hour.
+
+At the same time, the broken cells spill two enzymes. The first starts a reaction. The second turns it into a gas that stings.
 
 It lands on your eye. The nerves panic. And tears rush in to wash it out.
 
-So skip the fridge. In one study, cold onions sprayed even more. Sharpen the knife, and go slow. A dull blade threw up to forty times more droplets.
+So skip the fridge. In one study, cold onions sprayed even more. Sharpen the knife, and go slow. The dullest blade threw up to forty times more droplets.
+
+Frame 0 shows a watering eye above the onion as the knife goes in, so the topic is on screen before the words.
 
 ## Sources (read 2026-12-23)
 - Layers under pressure, mist at 5 to 40 m/s (40 m/s is 89 mph), coughs up to 20 m/s, "cut slowly with a sharpened blade": Cornell Chronicle, 2025-10-07: https://news.cornell.edu/stories/2025/10/mist-opportunity-reveals-how-onions-make-cooks-cry
