@@ -1,62 +1,32 @@
 import {drawEye, type Eye} from './eye';
-import {art, blade, board, bulb, cut, layer, room, skin, wall} from './onion';
-import {type C2, type Cam, canvas, H, type Layer, type Light, mix, plate, rng, shadow, smooth, solid, texture, W} from './paint';
+import {art, layer, room, wall} from './onion';
+import {type C2, type Cam, canvas, H, type Layer, mix, rng, shadow, smooth, solid, texture, W} from './paint';
 /** Why onions make you cry: every scene, painted from the word times in public/onion/words.json. */
-const TAU = Math.PI * 2, X = 540, Y = 1010;
-const ease = (t: number, keys: [number, number][]) => { for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) return mix(keys[i - 1][1], keys[i][1], smooth(keys[i - 1][0], keys[i][0], t)); return keys[keys.length - 1][1]; };
-const at = (c: C2, x: number, y: number, s: number, f: () => void, r = 0) => { c.save(); c.translate(x, y); c.rotate(r); c.scale(s, s); f(); c.restore(); };
-const pic = (c: C2, k: HTMLCanvasElement) => c.drawImage(k, -X, -Y);
-const FACE: Light = {x: 440, y: 1010, r: 1330, blinds: 0.24, bottom: -230};
-/** Everything above the knife's edge at height e, following the curve of the blade. */
-const above = (c: C2, e: number, dx = 0) => { c.beginPath(); c.moveTo(-1500, -1500); c.lineTo(2600, -1500); c.lineTo(2600, e - 40); c.lineTo(900 + dx, e - 40); for (let x = 900; x >= -160; x -= 40) c.lineTo(x + dx, e - (x > 0 ? (x / 900) ** 2 * 38 : 0) - 2); c.lineTo(-1500, e - 2); c.closePath(); c.clip(); };
-const WARM: Light = {x: 430, y: 900, r: 1150, blinds: 0.26}, DARK: Light = {x: 520, y: 1000, r: 1150, warm: '#fff0dc', ground: '#0d0a0e'}, COLD: Light = {x: 560, y: 860, r: 1150, warm: '#eaf6ff', mid: '#93b2c8', ground: '#0a0e14'};
+const TAU = Math.PI * 2;
+export const ease = (t: number, keys: [number, number][]) => { for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) return mix(keys[i - 1][1], keys[i][1], smooth(keys[i - 1][0], keys[i][0], t)); return keys[keys.length - 1][1]; };
+export const at = (c: C2, x: number, y: number, s: number, f: () => void, r = 0) => { c.save(); c.translate(x, y); c.rotate(r); c.scale(s, s); f(); c.restore(); };
 
 // ---- small things that fly ----
 /** Drops thrown from a cut: `n` of them, leaving over `span` seconds, falling back under gravity. */
-const jet = (c: C2, t: number, t0: number, x: number, y: number, n: number, o: {v?: number; wide?: number; from?: number; span?: number; seed?: number; size?: number; floor?: number} = {}) => { const R = rng(o.seed ?? 17); c.lineCap = 'round'; for (let i = 0; i < n; i++) { const b = t0 + R() * (o.span ?? 0.35), a = -Math.PI / 2 + (R() - 0.5) * (o.wide ?? 2.2), v = (o.v ?? 1000) * (0.35 + R() * 0.85), x0 = x + (R() - 0.5) * (o.from ?? 300), big = R(), k = t - b; if (k < 0 || k > 1.7) continue; const p = (q: number) => [x0 + Math.cos(a) * v * q, y + Math.sin(a) * v * q + 1300 * q * q] as const, [px, py] = p(k), [qx, qy] = p(Math.max(0, k - 0.02)); if (py > (o.floor ?? 1900)) continue; const r = (2.2 + big ** 3 * 9) * (o.size ?? 1); const f = Math.max(0, 1 - k * 0.5), q = r * 0.72; c.strokeStyle = `rgba(255,214,232,${0.3 * f})`; c.lineWidth = q * 1.1; c.beginPath(); c.moveTo(qx, qy); c.lineTo(px, py); c.stroke(); if (q > 3) bead(c, px, py, q * 1.25, 0, 0, f); else { c.fillStyle = `rgba(255,234,243,${0.95 * f})`; c.beginPath(); c.arc(px, py, q, 0, TAU); c.fill(); } } };
+export const jet = (c: C2, t: number, t0: number, x: number, y: number, n: number, o: {v?: number; wide?: number; from?: number; span?: number; seed?: number; size?: number; floor?: number} = {}) => { const R = rng(o.seed ?? 17); c.lineCap = 'round'; for (let i = 0; i < n; i++) { const b = t0 + R() * (o.span ?? 0.35), a = -Math.PI / 2 + (R() - 0.5) * (o.wide ?? 2.2), v = (o.v ?? 1000) * (0.35 + R() * 0.85), x0 = x + (R() - 0.5) * (o.from ?? 300), big = R(), k = t - b; if (k < 0 || k > 1.7) continue; const p = (q: number) => [x0 + Math.cos(a) * v * q, y + Math.sin(a) * v * q + 1300 * q * q] as const, [px, py] = p(k), [qx, qy] = p(Math.max(0, k - 0.02)); if (py > (o.floor ?? 1900)) continue; const r = (2.2 + big ** 3 * 9) * (o.size ?? 1); const f = Math.max(0, 1 - k * 0.5), q = r * 0.72; c.strokeStyle = `rgba(255,214,232,${0.3 * f})`; c.lineWidth = q * 1.1; c.beginPath(); c.moveTo(qx, qy); c.lineTo(px, py); c.stroke(); if (q > 3) bead(c, px, py, q * 1.25, 0, 0, f); else { c.fillStyle = `rgba(255,234,243,${0.95 * f})`; c.beginPath(); c.arc(px, py, q, 0, TAU); c.fill(); } } };
 /** A round droplet in flight, with a short trail behind it (dx, dy point back along its path). */
-const bead = (c: C2, x: number, y: number, r: number, dx = 0, dy = 0, a = 1) => { c.save(); c.globalAlpha = a; if (dx || dy) { const g = c.createLinearGradient(x, y, x + dx, y + dy); g.addColorStop(0, 'rgba(255,226,240,.5)'); g.addColorStop(1, 'rgba(255,226,240,0)'); c.strokeStyle = g; c.lineCap = 'round'; c.lineWidth = r * 1.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx, y + dy); c.stroke(); } const g = c.createRadialGradient(x - r * 0.3, y - r * 0.35, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.3, 'rgba(255,232,242,.62)'); g.addColorStop(0.72, 'rgba(196,112,152,.55)'); g.addColorStop(0.93, 'rgba(255,222,236,.95)'); g.addColorStop(1, 'rgba(255,222,236,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x - r * 0.34, y - r * 0.38, r * 0.2, r * 0.13, -0.7, 0, TAU); c.fill(); c.restore(); };
+export const bead = (c: C2, x: number, y: number, r: number, dx = 0, dy = 0, a = 1) => { c.save(); c.globalAlpha = a; if (dx || dy) { const g = c.createLinearGradient(x, y, x + dx, y + dy); g.addColorStop(0, 'rgba(255,226,240,.5)'); g.addColorStop(1, 'rgba(255,226,240,0)'); c.strokeStyle = g; c.lineCap = 'round'; c.lineWidth = r * 1.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx, y + dy); c.stroke(); } const g = c.createRadialGradient(x - r * 0.3, y - r * 0.35, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.3, 'rgba(255,232,242,.62)'); g.addColorStop(0.72, 'rgba(196,112,152,.55)'); g.addColorStop(0.93, 'rgba(255,222,236,.95)'); g.addColorStop(1, 'rgba(255,222,236,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x - r * 0.34, y - r * 0.38, r * 0.2, r * 0.13, -0.7, 0, TAU); c.fill(); c.restore(); };
 /** One glowing speck of the gas. Amber is kept for the gas and what it sets off. */
-const mote = (c: C2, x: number, y: number, s: number, a: number) => { if (a <= 0.01) return; const g = c.createRadialGradient(x, y, 0, x, y, s * 3.4); g.addColorStop(0, `rgba(255,214,130,${0.8 * a})`); g.addColorStop(0.2, `rgba(255,160,50,${0.42 * a})`); g.addColorStop(1, 'rgba(255,120,20,0)'); c.fillStyle = g; c.fillRect(x - s * 4, y - s * 4, s * 8, s * 8); };
+export const mote = (c: C2, x: number, y: number, s: number, a: number) => { if (a <= 0.01) return; const g = c.createRadialGradient(x, y, 0, x, y, s * 3.4); g.addColorStop(0, `rgba(255,214,130,${0.8 * a})`); g.addColorStop(0.2, `rgba(255,160,50,${0.42 * a})`); g.addColorStop(1, 'rgba(255,120,20,0)'); c.fillStyle = g; c.fillRect(x - s * 4, y - s * 4, s * 8, s * 8); };
 /** Gas climbing from a line at y0 towards y1, starting at time t0. */
-const rise = (c: C2, t: number, t0: number, x: number, y0: number, y1: number, wide: number, n: number, seed = 23, off = 1e9) => { const R = rng(seed); c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const life = 1.3 + R() * 1.1, ph = R() * life, sw = R() * TAU, x0 = x + (R() - 0.5) * wide, dx = (R() - 0.5) * wide * 0.7, top = mix(y0, y1, 0.6 + R() * 0.5), s = 3 + R() ** 2 * 11, dy = R() * 170, age = t - t0 - ph; if (age < 0) continue; const born = t - (age % life); if (born > off) continue; const q = (age % life) / life; mote(c, x0 + dx * q + Math.sin(sw + q * 6) * 34 * q, mix(y0 + dy, top, q), s, smooth(0, 0.12, q) * (1 - smooth(0.62, 1, q))); } c.restore(); };
+export const rise = (c: C2, t: number, t0: number, x: number, y0: number, y1: number, wide: number, n: number, seed = 23, off = 1e9) => { const R = rng(seed); c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const life = 1.3 + R() * 1.1, ph = R() * life, sw = R() * TAU, x0 = x + (R() - 0.5) * wide, dx = (R() - 0.5) * wide * 0.7, top = mix(y0, y1, 0.6 + R() * 0.5), s = 3 + R() ** 2 * 11, dy = R() * 170, age = t - t0 - ph; if (age < 0) continue; const born = t - (age % life); if (born > off) continue; const q = (age % life) / life; mote(c, x0 + dx * q + Math.sin(sw + q * 6) * 34 * q, mix(y0 + dy, top, q), s, smooth(0, 0.12, q) * (1 - smooth(0.62, 1, q))); } c.restore(); };
 
-// ---- knives ----
-/** The old knife: the same blade, gone dull. Rust, stains and a chewed edge. */
-const old = layer((c) => { c.drawImage(blade(), 0, 0); const R = rng(71); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(58,48,42,.36)'; c.fillRect(-10, 690, 905, 230); for (let i = 0; i < 90; i++) { const x = R() * 880, y = 712 + R() ** 0.6 * 180, s = 6 + R() ** 3 * 46; const g = c.createRadialGradient(x, y, 0, x, y, s); g.addColorStop(0, `rgba(${120 + R() * 50},${58 + R() * 20},26,.62)`); g.addColorStop(0.6, 'rgba(96,48,26,.3)'); g.addColorStop(1, 'rgba(80,40,24,0)'); c.fillStyle = g; c.fillRect(x - s, y - s, s * 2, s * 2); } c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 17; i++) { const x = 20 + R() * 850, s = 6 + R() * 13; c.beginPath(); c.ellipse(x, 904 - (x / 900) ** 2 * 38 + 3, s, s * 0.75, 0, 0, TAU); c.fill(); } });
 /** Looking along the knife: a wedge. tip is how round the edge is. Tip sits at 0,0. */
 const wedge = (c: C2, tip: number, rust: boolean, wide = 92, tall = 1500) => { const p = new Path2D(); p.moveTo(-wide, -tall); p.lineTo(wide, -tall); p.lineTo(wide, -430); p.lineTo(tip, -tip); p.quadraticCurveTo(tip * 0.9, 0, 0, 0); p.quadraticCurveTo(-tip * 0.9, 0, -tip, -tip); p.lineTo(-wide, -430); p.closePath(); solid(c, p, {base: rust ? '#7f7a75' : '#a4b2bd', hi: rust ? '#d2c8bc' : '#ffffff', lo: '#23282d', from: [-wide * 0.5, -260], reach: 520, tex: texture(41, [60, 260, 900]), amount: 0.6, stretch: [0.14, 5], edge: 12, rim: 'rgba(255,255,255,.55)'}); c.save(); c.clip(p); c.fillStyle = 'rgba(15,20,26,.32)'; c.fillRect(0, -tall, wide, tall); if (rust) { const R = rng(72); for (let i = 0; i < 46; i++) { const x = (R() - 0.5) * wide * 1.8, y = -(R() ** 1.4) * 560, s = 6 + R() * 26; c.fillStyle = `rgba(${126 + R() * 40},62,28,${0.18 + R() * 0.3})`; c.beginPath(); c.ellipse(x, y, s, s * 0.7, R(), 0, TAU); c.fill(); } } c.restore(); };
 
-// ---- the main set: an eye leaning over the board ----
-type Over = {eye: Eye; /** cutting edge, in the onion's own units */ edge: number; /** knife slid out to the right, px */ away: number; lift?: number; front?: (c: C2, t: number) => void; glow?: number};
-const EY = 776, OY = 1448, OS = 0.74;
-const over = (s: (t: number) => Over): Layer[] => [
-  {depth: 0.35, blur: 16, draw: (c) => { c.drawImage(room(), 0, 0); }},
-  {depth: 0.8, draw: (c, t) => at(c, 540, EY, 0.86, () => drawEye(c, t, s(t).eye))},
-  {depth: 0.95, draw: (c) => { c.save(); c.translate(0, OY - Y - 46); c.beginPath(); c.rect(-600, 1236, 2400, 1200); c.clip(); c.drawImage(board(), 0, 0); c.restore(); }},
-  {depth: 1, draw: (c, t) => { const e = s(t).edge; shadow(c, 560, OY + 262, 260, 26, 0.85, 14); at(c, 540, OY, OS, () => { pic(c, skin()); if (e > 660) { c.save(); c.translate(-X, -Y); above(c, e); c.translate(X, Y); pic(c, cut()); c.restore(); } }); }},
-  {depth: 1.05, draw: (c, t) => { const o = s(t); if (o.away > 1500) return; at(c, 540 + o.away, OY - (o.lift ?? 0), OS, () => { c.save(); c.translate(0, o.edge - 902); c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowBlur = 34; c.shadowOffsetY = 26; pic(c, old()); c.shadowColor = 'transparent'; if (o.glow) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = o.glow; c.filter = 'blur(9px)'; c.strokeStyle = '#ffb84d'; c.lineWidth = 20; c.beginPath(); c.moveTo(-534, 903 - Y); c.bezierCurveTo(-240, 899 - Y, 160, 886 - Y, 356, 862 - Y); c.stroke(); c.filter = 'none'; c.strokeStyle = '#ffe2a6'; c.lineWidth = 5; c.stroke(); } c.restore(); }); }},
-  {depth: 1.12, draw: (c, t) => s(t).front?.(c, t)},
-];
-const blink = (t: number, ...when: number[]) => when.reduce((o, w) => o * (1 - 0.96 * Math.max(0, 1 - Math.abs(t - w) / 0.11)), 1);
-const opening = over((t) => { const cry = smooth(3.35, 3.95, t); return {eye: {open: blink(t, 1.55, 1.95) * (1 - 0.3 * smooth(3.3, 3.7, t)) * (0.94 + 0.06 * Math.sin(t * 2)) * (t > 3.4 ? 0.95 + 0.05 * Math.sin(t * 17) : 1), red: cry * 0.95, wet: smooth(3.3, 4, t), look: [mix(-6, 8, smooth(0.3, 1.2, t)), mix(26, 40, smooth(0, 0.8, t)) - 40 * smooth(4.2, 4.8, t)], tears: [[-0.35, smooth(3.6, 5.6, t)], [0.45, smooth(3.95, 6.2, t)]]}, edge: ease(t, [[3.0, 640], [3.32, 1250]]), away: ease(t, [[2.35, 1650], [2.9, 0]]), front: (c, q) => { jet(c, q, 3.06, 540, OY - 190, 170, {v: 1250, from: 380}); rise(c, q, 3.15, 540, OY - 150, 760, 420, 90); }}; });
-const closing = over((t) => { const n = [46.55, 46.85, 47.15, 47.6].reduce((s, w) => s + (t > w - 0.12 ? 1 : 0), 0), beat = [46.55, 46.85, 47.15, 47.6].reduce((s, w) => s + Math.max(0, 1 - Math.abs(t - w) / 0.13), 0), start = smooth(43.75, 44.15, t); return {eye: {open: blink(t, 42.7, 45.5) * (0.93 + 0.05 * Math.sin(t * 2)), red: 0.12 + 0.5 * smooth(46.6, 48, t), wet: 0.12 + 0.6 * smooth(46.6, 48, t), look: [mix(0, 22, start), 34]}, edge: (n ? 668 : 655) + n * 130 + beat * 34, away: mix(1650, 0, start), glow: smooth(44.3, 44.7, t) * (1 - smooth(45.5, 46.2, t)), front: (c, q) => { for (const w of [46.55, 46.85, 47.15, 47.6]) jet(c, q, w, 540, OY - 200, 34, {v: 1000, from: 320, seed: w * 100, span: 0.12}); rise(c, q, 46.6, 540, OY - 160, 780, 380, 40); }}; });
+// ---- the eye ----
+export const blink = (t: number, ...when: number[]) => when.reduce((o, w) => o * (1 - 0.96 * Math.max(0, 1 - Math.abs(t - w) / 0.11)), 1);
 
-// ---- not the smell, a gas ----
-const SMELL = '#9db7a4';
-const smell: Layer[] = [
-  {depth: 0.35, blur: 16, draw: (c) => { c.drawImage(room(), 0, 0); }}, {depth: 0.85, blur: 1.2, draw: (c) => { c.drawImage(board(), 0, 0); }},
-  {depth: 0.95, draw: (c, t) => { const gone = smooth(6.75, 7.25, t); if (gone >= 1) return; c.save(); c.globalAlpha = (1 - gone) * 0.75; c.lineCap = 'round'; for (let i = 0; i < 5; i++) { const x0 = 330 + i * 105, side = (i - 2) * 190 * gone; c.strokeStyle = SMELL; c.filter = `blur(${5 + gone * 20}px)`; c.lineWidth = 22; c.beginPath(); for (let k = 0; k <= 30; k++) { const q = k / 30, y = 760 - q * 230, x = x0 + side * q + Math.sin(q * 7 - t * 4 + i) * 24 * q; k ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); } c.restore(); }},
-  {depth: 1, draw: (c, t) => { const e = ease(t, [[7.15, 640], [7.42, 1140], [8.85, 1150], [9.08, 1348]]); pic0(c, skin()); if (e > 660) { c.save(); above(c, e); c.drawImage(cut(), 0, 0); c.restore(); } }},
-  {depth: 1.06, draw: (c, t) => { const e = ease(t, [[7.15, 640], [7.42, 1140], [8.85, 1150], [9.08, 1348]]), away = 1500 * (1 - smooth(6.8, 7.12, t)); c.save(); c.translate(away, e - 902); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 40; c.shadowOffsetY = 34; c.drawImage(old(), 0, 0); c.restore(); }},
-  {depth: 1.12, draw: (c, t) => { rise(c, t, 7.35, 540, 860, 560, 540, 95); rise(c, t, 9.0, 540, 960, 520, 640, 80, 41); jet(c, t, 7.2, 540, 790, 70, {v: 900, from: 460}); jet(c, t, 8.95, 540, 1080, 90, {v: 1150, from: 480, seed: 5}); }},
-];
-const pic0 = (c: C2, k: HTMLCanvasElement) => c.drawImage(k, 0, 0);
 
 // ---- the drawer, seen from above ----
 const rod = (x: number, y: number, w: number, h: number, r: number) => { const p = new Path2D(); p.roundRect(x, y, w, h, r); return p; };
 const STEEL = {base: '#8f9aa3', hi: '#f7fbff', lo: '#2a3036', tex: texture(41, [60, 260, 900]), amount: 0.5, stretch: [0.2, 5] as [number, number], edge: 9, rim: 'rgba(255,255,255,.5)'};
-const drawer = art(() => { const [k, c] = canvas(1400, 2300); c.translate(160, 200); // the box: x -60..1140, y 0..1900, front lip at the bottom
+export const drawer = art(() => { const [k, c] = canvas(1400, 2300); c.translate(160, 200); // the box: x -60..1140, y 0..1900, front lip at the bottom
   const oak = {base: '#80532f', hi: '#cf965a', lo: '#2a180f', tex: texture(11, [8, 40, 200, 700]), amount: 0.95, edge: 24, rim: 'rgba(255,205,140,.4)'};
   solid(c, rod(-90, -30, 1260, 1960, 18), {...oak, from: [400, 700], reach: 1300, stretch: [0.32, 5]}); solid(c, rod(-40, 20, 1160, 1820, 10), {...oak, base: '#5d3b23', hi: '#a06e42', lo: '#170d08', from: [430, 760], reach: 1150, stretch: [0.3, 4], edge: 120});
   for (const x of [250, 800]) { shadow(c, x + 32, 960, 20, 880, 0.55, 16); solid(c, rod(x, 20, 30, 1820, 6), {...oak, from: [x, 700], reach: 900, stretch: [0.32, 5], edge: 8}); }
@@ -64,29 +34,21 @@ const drawer = art(() => { const [k, c] = canvas(1400, 2300); c.translate(160, 2
   spoon(90, 420, 1, 0.05); spoon(170, 1010, 1, -0.04); spoon(80, 1390, 0.8, 0.03); fork(960, 480, 1, -0.05); fork(1040, 1080, 1, 0.04); fork(930, 1330, 0.85, -0.03);
   // rolling pin and a peeler in the middle, in front of the knife
   shadow(c, 560, 1560, 220, 60, 0.6, 24); solid(c, rod(320, 1490, 450, 104, 50), {...oak, base: '#b07c4a', hi: '#f0c48a', from: [470, 1510], reach: 380, stretch: [4, 0.3]}); const g = c.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, 'rgba(4,3,4,.5)'); g.addColorStop(1, 'rgba(4,3,4,0)'); c.fillStyle = g; c.fillRect(-90, -30, 1260, 590); return k; });
-const pull: Layer[] = [{depth: 0.9, draw: (c, t) => { const y = ease(t, [[9.7, -1250], [10.9, 0]]); c.save(); c.translate(0, y); shadow(c, 540, 1950, 660, 60, 0.8, 40); c.drawImage(drawer(), -160, -200 + 20); solid(c, rod(-140, 1930, 1360, 170, 26), {base: '#6d4527', hi: '#d29a5e', lo: '#1f120b', from: [430, 1950], reach: 760, tex: texture(12), amount: 0.8, stretch: [4, 0.3], edge: 20, rim: 'rgba(255,205,140,.5)'}); c.restore(); }},
-  {depth: 1, draw: (c, t) => { const y = ease(t, [[9.7, -1250], [10.9, 0]]), up = smooth(11.95, 12.75, t), rattle = Math.sin(t * 38) * 5 * (1 - smooth(10.7, 11.3, t)) * smooth(9.8, 10, t); shadow(c, 566 + up * 60, 800 + y + up * 60, 70 + up * 50, 440, 0.6 - up * 0.2, 20 + up * 30); at(c, 545 + rattle, 930 + y - up * 50, 0.62 + up * 0.16, () => { c.save(); c.scale(1, -1); c.drawImage(old(), -560, -803); c.restore(); }, Math.PI / 2 + 0.04 + rattle * 0.003 - up * 0.1); }}];
 
-// ---- the water balloon, the same shape as the onion ----
-const balloon = layer((c) => { const p = bulb(0.98); solid(c, p, {base: '#b23a78', hi: '#ffb3cf', lo: '#4b0f33', from: [430, 880], reach: 620, edge: 40, rim: 'rgba(255,210,230,.8)'}); c.save(); c.clip(p); const g = c.createRadialGradient(610, 1180, 10, 610, 1180, 330); g.addColorStop(0, 'rgba(255,214,232,.75)'); g.addColorStop(1, 'rgba(255,170,205,0)'); c.fillStyle = g; c.fillRect(100, 600, 900, 900); c.filter = 'blur(7px)'; c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(402, 830, 34, 92, 0.55, 0, TAU); c.fill(); c.beginPath(); c.ellipse(352, 985, 12, 26, 0.2, 0, TAU); c.fill(); c.restore(); solid(c, (() => { const k = new Path2D(); k.moveTo(520, 640); k.lineTo(500, 596); k.quadraticCurveTo(540, 612, 580, 596); k.lineTo(560, 640); k.closePath(); return k; })(), {base: '#b23a78', hi: '#ffb3cf', lo: '#4b0f33', from: [530, 600], reach: 70, edge: 8}); });
-const sealed: Layer[] = [
-  {depth: 0.35, blur: 16, draw: (c) => { c.drawImage(room(), 0, 0); }}, {depth: 0.85, blur: 1.2, draw: (c) => { c.drawImage(board(), 0, 0); }},
-  {depth: 1, draw: (c, t) => { const b = smooth(15.15, 15.5, t), w = Math.sin((t - 15.2) * 15) * 0.05 * Math.exp(-(t - 15.2) * 1.6) * (t > 15.2 ? 1 : 0) + 0.012 * Math.sin(t * 5); if (b < 1) { c.drawImage(cut(), 0, 0); c.save(); c.globalCompositeOperation = 'screen'; c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const q = smooth(13.0 + i * 0.13, 13.4 + i * 0.13, t); if (q <= 0) continue; const hot = q * (0.55 + 0.45 * smooth(14.4, 14.7, t)); c.strokeStyle = `rgba(214,240,255,${hot})`; c.lineWidth = 7; c.setLineDash([2300 * q * (1 - i * 0.1), 4000]); c.stroke(bulb(0.965 - i * 0.104, i)); c.setLineDash([]); } c.restore(); } if (b > 0) { c.save(); c.globalAlpha = b; c.translate(X, 1332); c.scale(1 + w, 1 - w); c.translate(-X, -1332); c.drawImage(balloon(), 0, 0); c.restore(); } }},
-];
 
 // ---- one layer of onion under the edge of a knife ----
 /** cx: where the knife presses, dent: how far the skin is pushed in, open: how far it has torn. */
 const slab = (c: C2, cx: number, dent: number, open: number, x0 = -300, x1 = 1380, y0 = 1080) => { for (let i = 0; i < 4; i++) { const sig = 150 + i * 70, d = dent * [1, 0.62, 0.34, 0.14][i], base = y0 + i * 178, top = (x: number) => base - 46 * Math.cos((x - 540) / 900) + d * Math.exp(-(((x - cx) / sig) ** 2)) + (i ? 0 : -open * 30 * Math.exp(-(((Math.abs(x - cx) - 90) / 60) ** 2))), p = new Path2D(); p.moveTo(x0, base + 900); for (let x = x0; x <= x1; x += 12) p.lineTo(x, top(x)); p.lineTo(x1, base + 900); p.closePath();
     solid(c, p, {base: '#e6c3d5', hi: '#fff4f4', lo: '#7d3f66', from: [cx - 160, base + 20], reach: 760, tex: texture(30 + (i % 3)), amount: 0.55, stretch: [1.6, 0.8], edge: 16}); c.save(); c.clip(p); const line = () => { c.beginPath(); for (let x = x0; x <= x1; x += 12) x === x0 ? c.moveTo(x, top(x)) : c.lineTo(x, top(x)); c.stroke(); }; c.strokeStyle = 'rgba(150,40,104,.8)'; c.lineWidth = 40; c.filter = 'blur(7px)'; line(); c.filter = 'none'; c.strokeStyle = '#7f1f4d'; c.lineWidth = 13; line(); c.restore(); c.strokeStyle = 'rgba(255,240,250,.85)'; c.lineWidth = 3.5; line();
     const R = rng(80 + i); for (let k = 0; k < 90; k++) { const x = mix(x0, x1, R()), y = top(x) + 34 + R() * 120, s = 4 + R() ** 2 * 15; const g = c.createRadialGradient(x - s * 0.3, y - s * 0.4, 0, x, y, s); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(0.4, 'rgba(255,240,248,.25)'); g.addColorStop(0.88, 'rgba(110,30,76,.28)'); g.addColorStop(1, 'rgba(110,30,76,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill(); } } };
-const DENT = (t: number) => ease(t, [[16.5, 0], [17.2, 26], [17.9, 60], [19.5, 218], [19.66, 176], [23.3, 170]]);
-const press: Layer[] = [
+export const DENT = (t: number) => ease(t, [[16.5, 0], [17.2, 26], [17.9, 60], [19.5, 218], [19.66, 176], [23.3, 170]]);
+export const press: Layer[] = [
   {depth: 0.4, blur: 18, draw: (c) => { c.save(); c.globalAlpha = 0.3; c.drawImage(wall(), -460, -500); c.restore(); }},
   {depth: 1, draw: (c, t) => { const d = DENT(t), open = smooth(19.58, 19.75, t), y = 1034 + d + 2 + open * 90 - 620 * (1 - smooth(16.05, 16.55, t)), shake = d > 60 && !open ? Math.sin(t * 90) * 1.6 * (d / 200) : 0; slab(c, 540, d, open); if (open) { const g = new Path2D(); g.moveTo(446 - open * 20, 1090); g.lineTo(634 + open * 20, 1090); g.lineTo(540, 1034 + d + 120); g.closePath(); c.fillStyle = 'rgba(70,14,46,.8)'; c.filter = 'blur(6px)'; c.fill(g); c.filter = 'none'; } at(c, 540 + shake, y, 1, () => wedge(c, 40, true)); }},
   {depth: 1.08, draw: (c, t) => { jet(c, t, 19.6, 430, 1130, 150, {v: 1900, wide: 1.5, from: 60, span: 0.9, size: 1.5, seed: 3}); jet(c, t, 19.6, 650, 1130, 150, {v: 1900, wide: 1.5, from: 60, span: 0.9, size: 1.5, seed: 4}); }},
 ];
 /** Riding up with the mist. Near drops hang beside us, far ones streak down past. */
-const flight: Layer[] = [
+export const flight: Layer[] = [
   {depth: 0.35, blur: 14, draw: (c, t) => { c.save(); c.translate(0, -700 + (t - 20.5) * 520); c.scale(1, 1.4); c.drawImage(room(), 0, 0); c.restore(); }},
   {depth: 0.6, blur: 2, draw: (c, t) => { const R = rng(91); for (let i = 0; i < 150; i++) { const x = -100 + R() * 1280, v = 900 + R() * 2600, y = ((R() * 2300 + t * v) % 2300) - 200, l = v * 0.05; const g = c.createLinearGradient(0, y - l, 0, y); g.addColorStop(0, `rgba(255,222,238,${0.25 + R() * 0.45})`); g.addColorStop(1, 'rgba(255,214,235,0)'); c.fillStyle = g; c.fillRect(x, y - l, 2 + R() * 4, l); } }},
   {depth: 1, draw: (c, t) => { const R = rng(92); for (let i = 0; i < 120; i++) { const x = 20 + R() * 1040, y0 = 560 + R() * 1340, r = 5 + R() ** 3 * 40, sp = (R() - 0.5) * 190, y = y0 + 1100 * (1 - smooth(20.4, 21.1 + R() * 0.5, t)) + sp * (t - 21.5) + Math.sin(t * 9 + i) * 5; if (Math.abs(y - 1000) < 150 && r > 12) continue; bead(c, x + Math.sin(t * 6 + i * 2) * 5, y, r, Math.sin(i) * 8, r * 3 + 90); } }},
@@ -96,7 +58,7 @@ const flight: Layer[] = [
 const blob = (seed: number, base: string, hi: string, lo: string) => art(() => { const [k, c] = canvas(420, 420), R = rng(seed); c.translate(210, 210); const balls = Array.from({length: 62}, () => { const a = R() * TAU, r = Math.sqrt(R()) * 118, z = R(); return [Math.cos(a) * r * 1.12, Math.sin(a) * r, 30 + R() * 20, z] as const; }).sort((a, b) => a[3] - b[3]); shadow(c, 8, 30, 130, 110, 0.6, 22); for (const [x, y, r] of balls) { const p = new Path2D(); p.arc(x, y, r, 0, TAU); solid(c, p, {base, hi, lo, from: [x - r * 0.35, y - r * 0.45], reach: r * 1.8, tex: texture(33), amount: 0.4, edge: 12, rim: 'rgba(255,255,255,.22)'}); } const pit = c.createRadialGradient(4, 6, 6, 4, 6, 56); pit.addColorStop(0, 'rgba(8,6,14,.88)'); pit.addColorStop(0.6, 'rgba(8,6,14,.55)'); pit.addColorStop(1, 'rgba(8,6,14,0)'); c.fillStyle = pit; c.fillRect(-60, -60, 130, 130); return k; });
 const one = blob(101, '#2f7f86', '#a8ecdf', '#0c2b36'), two = blob(102, '#6a4fa8', '#d6c4ff', '#1f1440');
 const E1 = [330, 900] as const, E2 = [752, 868] as const;
-const cells: Layer[] = [
+export const cells: Layer[] = [
   {depth: 0.5, blur: 20, draw: (c) => { c.save(); c.globalAlpha = 0.34; c.translate(-120, 40); c.scale(1.2, 1.2); c.drawImage(wall(), -460, -340); c.restore(); }},
   {depth: 0.8, blur: 10, draw: (c, t) => { const k = smooth(28.2, 29, t) * 0.34, g = c.createLinearGradient(0, 1330, 0, 430); g.addColorStop(0, `rgba(255,160,50,${k})`); g.addColorStop(1, 'rgba(255,140,30,0)'); c.fillStyle = g; c.fillRect(-600, 430, 2300, 900); }},
   {depth: 1, draw: (c) => { c.drawImage(wall(), -460, -220); }},
@@ -106,77 +68,23 @@ const cells: Layer[] = [
 ];
 
 // ---- it reaches the eye ----
-const flood: Layer[] = [
+export const flood: Layer[] = [
   {depth: 0.35, blur: 16, draw: (c) => { c.drawImage(room(), 0, 0); }},
   {depth: 1, draw: (c, t) => at(c, 520, 980, 1.18, () => drawEye(c, t, {open: (1 - 0.34 * smooth(30.5, 30.9, t)) * blink(t, 30.62, 31.05, 32.15) * (0.96 + 0.04 * Math.sin(t * 19)), red: smooth(30.3, 31, t), wet: smooth(30.9, 31.6, t), signal: smooth(30.35, 31.1, t), gland: smooth(30.9, 31.25, t), look: [Math.sin(t * 7) * 5, 4], tears: [[-0.5, smooth(31.15, 32.3, t)], [0.1, smooth(31.35, 32.7, t)], [0.6, smooth(31.25, 32.5, t)]]}))},
   {depth: 1.1, draw: (c, t) => { const R = rng(120), wash = smooth(31.5, 32.3, t); c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 80; i++) { const a = R() * TAU, r = Math.sqrt(R()), tx = 520 + Math.cos(a) * r * 300, ty = 985 + Math.sin(a) * r * 125, lag = R() * 0.75, q = smooth(29.35 + lag, 30.25 + lag, t), x0 = 100 + R() * 880; mote(c, mix(x0, tx, q) + Math.sin(t * 3 + i) * 18 * (1 - q), mix(1900, ty, q) + wash * wash * 900, 5 + R() * 8, smooth(0, 0.2, q) * (0.75 - 0.5 * smooth(30.5, 31, t)) * (1 - 0.8 * wash)); } c.restore(); }},
 ];
 
 // ---- the fridge ----
-const shelf = layer((c) => { const g = c.createLinearGradient(0, 200, 0, 1500); g.addColorStop(0, '#dcebf2'); g.addColorStop(0.55, '#8fabba'); g.addColorStop(1, '#3a505e'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.filter = 'blur(6px)'; c.fillStyle = 'rgba(255,255,255,.65)'; c.fillRect(90, 200, 900, 26); for (const x of [90, 990]) { c.fillStyle = 'rgba(40,62,76,.4)'; c.fillRect(x - 6, 200, 12, 1500); } c.filter = 'none';
+export const shelf = layer((c) => { const g = c.createLinearGradient(0, 200, 0, 1500); g.addColorStop(0, '#dcebf2'); g.addColorStop(0.55, '#8fabba'); g.addColorStop(1, '#3a505e'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.filter = 'blur(6px)'; c.fillStyle = 'rgba(255,255,255,.65)'; c.fillRect(90, 200, 900, 26); for (const x of [90, 990]) { c.fillStyle = 'rgba(40,62,76,.4)'; c.fillRect(x - 6, 200, 12, 1500); } c.filter = 'none';
   const jar = (x: number, w: number, h: number, base: string, hi: string) => { shadow(c, x + w / 2, 1330, w * 0.6, 18, 0.5, 12); solid(c, rod(x, 1330 - h, w, h, 30), {base, hi, lo: '#101820', from: [x + w * 0.3, 1330 - h * 0.75], reach: h, edge: 26, rim: 'rgba(255,255,255,.5)'}); solid(c, rod(x + 8, 1330 - h - 34, w - 16, 48, 10), {base: '#b9c2c8', hi: '#ffffff', lo: '#48545c', from: [x + 30, 1330 - h - 30], reach: 160, edge: 8}); }; jar(70, 150, 320, '#a8402c', '#ffb08a'); jar(850, 170, 380, '#cfd8c0', '#ffffff'); });
-const glass = layer((c) => { solid(c, rod(-200, 1325, 1500, 54, 8), {base: '#9cc0cc', hi: '#ffffff', lo: '#3c5866', from: [430, 1330], reach: 800, edge: 8, rim: 'rgba(255,255,255,.9)'}); c.fillStyle = 'rgba(20,34,44,.78)'; c.fillRect(-200, 1379, 1500, 700); });
-const frost = layer((c) => { c.drawImage(skin(), 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(150,200,235,.3)'; c.fillRect(0, 0, W, H); const R = rng(131); for (let i = 0; i < 1500; i++) { const x = 170 + R() * 740, y = 600 + R() * 760, s = 1 + R() ** 3 * 6; c.fillStyle = `rgba(244,251,255,${(0.2 + R() * 0.55) * (1.25 - (y - 600) / 760)})`; c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill(); } });
-const chill: Layer[] = [
-  {depth: 0.7, blur: 5, draw: (c) => { c.drawImage(shelf(), 0, 0); }}, {depth: 1, draw: (c) => { c.drawImage(glass(), 0, 0); shadow(c, 555, 1338, 250, 20, 0.6, 10); c.save(); c.translate(0, -8); c.drawImage(frost(), 0, 0); c.restore(); }},
-  {depth: 1.1, blur: 8, draw: (c, t) => { const R = rng(132); for (let i = 0; i < 26; i++) { const x = ((R() * 1500 + t * (40 + R() * 90)) % 1500) - 200, y = 1180 + R() * 260 + Math.sin(t + i) * 20, s = 90 + R() * 150, g = c.createRadialGradient(x, y, 0, x, y, s); g.addColorStop(0, 'rgba(236,248,255,.2)'); g.addColorStop(1, 'rgba(236,248,255,0)'); c.fillStyle = g; c.fillRect(x - s, y - s, s * 2, s * 2); } }},
-];
-const pair: Layer[] = [
-  {depth: 0.35, blur: 16, draw: (c) => { c.drawImage(room(), 0, 0); }}, {depth: 0.85, blur: 1.2, draw: (c) => { c.drawImage(board(), 0, 0); }},
-  {depth: 1, draw: (c, t) => { for (const [x, cold] of [[312, false], [768, true]] as const) { const d = ease(t, [[35.1, -560], [35.55, -190], [35.75, -120], [36.35, -60]]); shadow(c, x + 8, 1318, 170, 22, 0.8, 12); at(c, x, 1160 + d, 0.42, () => wedge(c, 40, true, 92, 2600)); at(c, x, 1160, 0.5, () => pic(c, cold ? frost() : skin())); } }},
-  {depth: 1.05, draw: (c, t) => { jet(c, t, 35.6, 312, 990, 16, {v: 700, wide: 1.7, from: 50, span: 0.8, seed: 7, floor: 1300, size: 2}); jet(c, t, 35.6, 768, 990, 190, {v: 1150, wide: 1.9, from: 60, span: 1.3, seed: 9, floor: 1300, size: 2}); }},
-];
 
-// ---- sharp against dull ----
-const SL = (t: number) => ease(t, [[37.55, 640], [38.9, 1300]]);
-const clean: Layer[] = [
-  {depth: 0.35, blur: 16, draw: (c) => { c.drawImage(room(), 0, 0); }}, {depth: 0.85, blur: 1.2, draw: (c) => { c.drawImage(board(), 0, 0); }},
-  {depth: 1, draw: (c, t) => { const e = SL(t); c.drawImage(skin(), 0, 0); if (e > 660) { c.save(); above(c, e); c.drawImage(cut(), 0, 0); c.restore(); } }},
-  {depth: 1.06, draw: (c, t) => { const e = SL(t), slide = 1400 * (1 - smooth(37.0, 37.5, t)) - 130 * smooth(37.5, 38.9, t); c.save(); c.translate(slide, e - 902); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 40; c.shadowOffsetY = 34; c.drawImage(blade(), 0, 0); c.globalCompositeOperation = 'lighter'; c.beginPath(); c.moveTo(-160, 700); c.lineTo(900, 700); c.lineTo(900, 862); c.lineTo(-160, 906); c.clip(); c.shadowColor = 'transparent'; const gx = ease(t, [[37.6, -300], [38.7, 1100]]), g = c.createLinearGradient(gx - 90, 0, gx + 90, 60); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(-160, 700, 1060, 210); c.restore(); }},
-  {depth: 1.12, draw: (c, t) => jet(c, t, 38.0, 540, 900, 4, {v: 420, from: 300, span: 0.6, seed: 12})},
-];
 /** One drop on the left, forty on the right: the count is exact. */
-const versus: Layer[] = [
+export const versus: Layer[] = [
   {depth: 0.4, blur: 18, draw: (c) => { c.save(); c.globalAlpha = 0.25; c.drawImage(wall(), -460, -500); c.restore(); }},
   {depth: 1, draw: (c, t) => { const half = (x0: number, x1: number, cx: number, tip: number, rust: boolean) => { const go = ease(t, [[38.75, 0], [39.45, 0.4], [40.0, 1]]), d = rust ? 150 * go * (1 - 0.25 * smooth(40, 40.15, t)) : 14 * go, y = 1040 + (rust ? d : 190 * go); c.save(); c.beginPath(); c.rect(x0, 0, x1 - x0, H); c.clip(); slab(c, cx, d, rust ? smooth(40, 40.15, t) : 0, x0 - 60, x1 + 60); at(c, cx, y, 0.72, () => wedge(c, tip, rust)); c.restore(); }; half(-200, 528, 290, 3, false); half(552, 1280, 790, 44, true); c.fillStyle = '#0d0a0e'; c.fillRect(528, 0, 24, H); }},
   {depth: 1.05, draw: (c, t) => { const q = t - 40.05; if (q > 0) { const y = 1010 - 560 * q + 420 * q * q; if (y < 1090) bead(c, 290 + 60 * q + 76, y, 18, -8, 40 * (1 - q)); } const R = rng(140); for (let i = 0; i < 40; i++) { const b = 40.02 + (i / 40) * 0.42, k = t - b, a = -Math.PI / 2 + (R() - 0.5) * 1.25, v = 640 + R() * 560, r = 9 + R() * 11, sd = R() < 0.5 ? -76 : 76; if (k < 0) continue; const x = 790 + sd + Math.cos(a) * v * k * 0.62, y = 1050 + Math.sin(a) * v * k + 780 * k * k; if (y > 1130 || x < 560) continue; bead(c, x, y, r * 1.1, -Math.cos(a) * v * 0.03, -(Math.sin(a) * v + 1560 * k) * 0.045); } }},
 ];
 
-// ---- the running order ----
-type Shot = {from: number; to: number; layers: Layer[]; light: Light; cam: (t: number) => Cam};
-const cam = (x: [number, number][], y: [number, number][], z: [number, number][], blur: [number, number][] = [[0, 0], [1, 0]], roll: [number, number][] = [[0, 0], [1, 0]]) => (t: number): Cam => ({x: ease(t, x), y: ease(t, y), zoom: ease(t, z), blur: ease(t, blur), roll: ease(t, roll)});
-/** Each shot overlaps the next a little: both are blurred there, so the change reads as a dive. A zero overlap is a hard cut. */
-export const SHOTS: Shot[] = [
-  {from: 0, to: 6.25, layers: opening, light: FACE, cam: cam([[0, 0], [6, 0]], [[0, 60], [3, 20], [4.3, 0], [5.6, -190], [6.25, -200]], [[0, 1.16], [0.35, 1.03], [3, 1.1], [4.3, 1.12], [5.6, 1.55], [6.25, 2.6]], [[5.8, 0], [6.25, 12]], [[0, -0.03], [3, 0.012], [6, -0.02]])},
-  {from: 5.95, to: 10.0, layers: smell, light: WARM, cam: cam([[6, 0], [10, 20]], [[6, -60], [8.8, -30], [10, 60]], [[5.95, 1.5], [6.5, 0.94], [9.4, 1.04], [10, 1.5]], [[5.95, 12], [6.4, 0], [9.6, 0], [10, 14]])},
-  {from: 9.7, to: 12.95, layers: pull, light: {...WARM, blinds: 0.2, y: 820}, cam: cam([[9.7, 0], [12.9, 10]], [[9.7, 260], [11.4, 40], [12.9, -40]], [[9.7, 0.9], [11.4, 0.98], [12.4, 1.06], [12.95, 1.5]], [[9.7, 12], [10.1, 0], [12.6, 0], [12.95, 12]], [[9.7, 0.02], [12.9, -0.03]])},
-  {from: 12.65, to: 16.4, layers: sealed, light: WARM, cam: cam([[12.6, -120], [14.6, -60], [15.4, 0], [16.4, 0]], [[12.6, -110], [14.6, -60], [15.4, 0], [16.4, 40]], [[12.65, 2.1], [14.9, 1.75], [15.5, 1.02], [16, 1.06], [16.4, 2]], [[12.65, 12], [13.05, 0], [16.1, 0], [16.4, 12]])},
-  {from: 16.1, to: 20.95, layers: press, light: DARK, cam: cam([[16, 0], [19.5, 0]], [[16.1, 20], [19.5, 70], [19.7, 40], [20.3, -120], [20.95, -700]], [[16.1, 0.8], [16.7, 0.98], [19.5, 1.24], [19.68, 1.04], [20.95, 1]], [[16.1, 12], [16.5, 0], [20.4, 0], [20.95, 10]], [[16.1, 0.02], [19.5, -0.02]])},
-  {from: 20.55, to: 23.6, layers: flight, light: {...DARK, x: 540, r: 1500}, cam: cam([[20, 0], [23.6, 0]], [[20.5, 0], [23.6, -40]], [[20.55, 0.96], [23, 1.05], [23.6, 1.7]], [[20.55, 8], [21, 0], [23.2, 0], [23.6, 12]], [[20.5, -0.03], [23.6, 0.03]])},
-  {from: 23.2, to: 29.95, layers: cells, light: DARK, cam: cam([[23.2, 40], [26, -10], [29, 20], [29.9, 200]], [[23.2, 80], [24.6, 10], [28.4, -10], [29.95, -240]], [[23.2, 0.62], [24.2, 0.98], [28.4, 1.05], [29.3, 1.1], [29.95, 1.7]], [[23.2, 12], [23.8, 0], [29.5, 0], [29.95, 12]])},
-  {from: 29.6, to: 32.75, layers: flood, light: {...WARM, y: 960, blinds: 0.16}, cam: cam([[29.6, 0], [32.7, 0]], [[29.6, 40], [31.4, 0], [32.7, 50]], [[29.6, 0.86], [30.4, 1.04], [31.2, 1.0], [32.4, 1.08], [32.75, 1.2]], [[29.6, 12], [30.0, 0], [32.45, 0], [32.75, 10]], [[29.6, -0.02], [32.7, 0.02]])},
-  {from: 32.45, to: 34.65, layers: chill, light: COLD, cam: cam([[32.4, 40], [34.6, -10]], [[32.4, 30], [34.6, 10]], [[32.45, 1.22], [33.1, 0.98], [34.65, 1.08]], [[32.45, 10], [32.85, 0]])},
-  {from: 34.65, to: 37.35, layers: pair, light: WARM, cam: cam([[34.6, 0], [37.3, 0]], [[34.6, 40], [37.3, 0]], [[34.65, 1.07], [36.9, 1.0], [37.35, 1.2]], [[37.05, 0], [37.35, 10]])},
-  {from: 37.05, to: 38.95, layers: clean, light: WARM, cam: cam([[37, -10], [38.9, 10]], [[37, -30], [38.9, 20]], [[37.05, 1.1], [37.5, 0.98], [38.95, 1.06]], [[37.05, 10], [37.35, 0]])},
-  {from: 38.95, to: 42.05, layers: versus, light: {...DARK, r: 1300}, cam: cam([[38.9, 0], [42, 0]], [[38.9, 30], [42, -10]], [[38.95, 1.05], [41.6, 0.99], [42.05, 1.2]], [[41.75, 0], [42.05, 12]])},
-  {from: 41.75, to: 60, layers: closing, light: FACE, cam: cam([[41.7, 0], [48, 0]], [[41.7, 30], [44.2, 90], [46, 60], [48.7, 40]], [[41.75, 1.25], [42.3, 1.04], [44.4, 1.14], [46.2, 1.06], [48.7, 1.14]], [[41.75, 12], [42.15, 0]], [[41.7, 0.02], [48, -0.02]])},
-];
-export const film = (out: C2, t: number) => { SHOTS.forEach((s, i) => { if (t < s.from || t >= s.to) return; const before = SHOTS[i - 1]; plate(out, t, s.cam(t), s.layers, s.light, before && t < before.to ? smooth(s.from, before.to, t) : 1); }); };
+export const cam = (x: [number, number][], y: [number, number][], z: [number, number][], blur: [number, number][] = [[0, 0], [1, 0]], roll: [number, number][] = [[0, 0], [1, 0]]) => (t: number): Cam => ({x: ease(t, x), y: ease(t, y), zoom: ease(t, z), blur: ease(t, blur), roll: ease(t, roll)});
 
-/** Small capitals beside the thing they name. x is the left edge, kept 110 px from the sides and below the captions. */
-export type Tag = {s: string; x: number; y: number; from: number; to: number; size?: number; gone?: number; amber?: boolean};
-export const TAGS: Tag[] = [
-  {s: 'SMELL', x: 446, y: 640, from: 6.15, to: 7.15, gone: 6.6}, {s: 'GAS', x: 740, y: 640, from: 7.5, to: 9.6, amber: true},
-  {s: '90 MPH', x: 270, y: 910, from: 21.6, to: 23.25, size: 150},
-  {s: 'ENZYME 1', x: 190, y: 640, from: 26.15, to: 29.4}, {s: 'ENZYME 2', x: 660, y: 640, from: 27.5, to: 29.4},
-  {s: 'TEAR GLAND', x: 600, y: 612, from: 30.95, to: 32.4},
-  {s: 'ROOM TEMP', x: 180, y: 1440, from: 34.8, to: 37.1}, {s: 'COLD', x: 706, y: 1440, from: 35.3, to: 37.1},
-  {s: 'SHARP', x: 215, y: 1560, from: 39.0, to: 41.8}, {s: 'DULLEST', x: 690, y: 1560, from: 39.15, to: 41.8}, {s: 'UP TO 40×', x: 590, y: 1655, from: 40.1, to: 41.8, size: 62},
-];
 
-/** The cover picture: the old knife halfway through, the spray and the gas leaving. */
-export const coverArt: Layer[] = [
-  {depth: 1, draw: (c) => { pic0(c, skin()); c.save(); above(c, 1042, -10); c.drawImage(cut(), 0, 0); c.restore(); }},
-  {depth: 1.05, draw: (c) => { c.save(); c.translate(-10, 140); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 40; c.shadowOffsetY = 34; c.drawImage(old(), 0, 0); c.restore(); }},
-  {depth: 1.1, draw: (c) => { jet(c, 0.4, 0, 540, 800, 220, {v: 1300, from: 420, wide: 1.9, span: 0.25, size: 1.4}); rise(c, 6, 0, 540, 760, 330, 480, 110); }},
-];

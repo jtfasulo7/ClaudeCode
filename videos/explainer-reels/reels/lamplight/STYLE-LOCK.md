@@ -1,10 +1,10 @@
 # STYLE LOCK: Lamplight
 
-Saved 2026-12-23 at JT's request, from the study of @theneuroexplainer (`research/theneuroexplainer-study.md`). **Status: first full reel drawn 2026-12-23 (onions, `src/lamplight/tears.ts` + `onion-reel.tsx`), JT 2026-12-23: visuals about right, movement, cuts and detail not there yet.** Read "Movement rules" first: they overrule anything below. It does not replace the Bluetooth daylight look. Use it when JT picks it.
+Saved 2026-12-23 at JT's request, from the study of @theneuroexplainer (`research/theneuroexplainer-study.md`). **Status: onion reel redrawn 2026-12-23 to the Movement rules (`src/lamplight/film.ts`), waiting for JT's verdict. JT on the first draft: visuals about right, movement, cuts and detail not there.** Read "Movement rules" first: they overrule anything below. It does not replace the Bluetooth daylight look. Use it when JT picks it.
 
 **In one line:** a painted close-up in a pool of warm light, then a dive inside it.
 
-**Code:** `src/lamplight/paint.ts` (the look), `onion.ts` (example), `index.tsx` (5-second test). **Compare with:** `look/1..4.jpg`.
+**Code:** `src/lamplight/paint.ts` (the look), `onion.ts` (painted props), `index.tsx` (5-second test). **Compare with:** `look/1..4.jpg`.
 **Render the test:** `npx remotion render src/lamplight/index.tsx Lamplight out/lamplight/lamplight-test.mp4 --gl=angle --concurrency=1`. Five seconds took about one minute on this laptop.
 
 ## Movement rules (round 2, from measuring nine of their reels)
@@ -18,6 +18,15 @@ Saved 2026-12-23 at JT's request, from the study of @theneuroexplainer (`researc
 8. **Surface detail belongs to the thing:** onion papery skin and root hairs, steel scratches along the grind, skin pores.
 9. **Each place has its own light.** Glow colour stays single.
 10. 25 to 35 s for new scripts.
+
+## Kit (from the onion redo)
+- `hand.ts`: real hand with 15 finger joints (`loadHand`). `grasp()` closes the fingers on a distance function, so give it the true shape of the object, not a ball. A finger that finds nothing copies its neighbour.
+- `kitchen.ts`: 3D board, onion that really splits, two knives, hands in sleeves, spray. `loadKitchen()` gives `draw(state, t)` and `project(point)` for labels.
+- `snap.ts`: `run()` whips between pictures, `fly` camera keys, `shoot` motion blur.
+- `film.ts`: the onion film itself, one picture per phrase. `tears.ts`: the painted insides.
+- **Measured:** first draft, a fast move every 16 s and a new picture every 3.8 s. Redo: every 0.9 s and every 1.3 s.
+- **Traps:** an overshooting whip shows the picture's edge (scale it up a touch); skin that looks see-through means the triangles face inwards; keep the holding hand behind the blade; droplets need motion blur or they look like beads.
+- Needs `public/sheriff/assets/moves_mh/walk.glb` (CC0, not in git).
 
 ## Look
 - Ground `#0b0d10` (blue-black) for the outside, `#0d0a0e` (warm black) for the inside. Never pure black.
