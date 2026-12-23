@@ -28,7 +28,7 @@ export const shadow = (c: C2, x: number, y: number, rx: number, ry: number, a = 
 /** depth 1 moves with the subject, below 1 is further away, above 1 is nearer. */
 export type Layer = {depth: number; blur?: number; draw: (c: C2, t: number) => void};
 export type Cam = {x: number; y: number; zoom: number; roll?: number; blur?: number};
-export type Light = {x: number; y: number; r: number; warm?: string; ground?: string; blinds?: number; top?: number; bottom?: number};
+export type Light = {x: number; y: number; r: number; warm?: string; ground?: string; mid?: string; blinds?: number; top?: number; bottom?: number};
 const scratch: Record<string, [HTMLCanvasElement, C2]> = {};
 const pad = (k: string, w = W, h = H) => { const p = (scratch[k] ??= canvas(w, h)); p[1].setTransform(1, 0, 0, 1, 0, 0); p[1].filter = 'none'; p[1].globalAlpha = 1; p[1].globalCompositeOperation = 'source-over'; p[1].clearRect(0, 0, w, h); return p; };
 /** Draws one set: layers, pool of light, shadow stripes, bloom, feathered edges. */
@@ -38,7 +38,7 @@ export const plate = (out: C2, t: number, cam: Cam, layers: Layer[], l: Light, a
     const [lc, c] = pad('layer'), z = cam.zoom ** y.depth; c.translate(W / 2, H / 2); c.rotate(cam.roll ?? 0); c.scale(z, z); c.translate(-W / 2 - cam.x * y.depth, -H / 2 - cam.y * y.depth); y.draw(c, t);
     const b = (y.blur ?? 0) * Math.sqrt(z) + (cam.blur ?? 0); p.filter = b > 0.3 ? `blur(${b}px)` : 'none'; p.drawImage(lc, 0, 0); p.filter = 'none';
   }
-  p.globalCompositeOperation = 'multiply'; const g = p.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r); g.addColorStop(0, l.warm ?? '#fff1d8'); g.addColorStop(0.42, '#c9ad8c'); g.addColorStop(0.78, '#4a4240'); g.addColorStop(1, '#14161b'); p.fillStyle = g; p.fillRect(0, 0, W, H);
+  p.globalCompositeOperation = 'multiply'; const g = p.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r); g.addColorStop(0, l.warm ?? '#fff1d8'); g.addColorStop(0.42, l.mid ?? '#c9ad8c'); g.addColorStop(0.78, '#4a4240'); g.addColorStop(1, '#14161b'); p.fillStyle = g; p.fillRect(0, 0, W, H);
   if (l.blinds) { p.save(); p.filter = 'blur(9px)'; p.globalAlpha = l.blinds; p.translate(W / 2, H / 2); p.rotate(-0.16); p.fillStyle = '#23242c'; for (let i = -14; i < 15; i++) p.fillRect(-1400, i * 118 + t * 7, 2800, 52); p.restore(); }
   p.globalCompositeOperation = 'source-over';
   const [bc, b] = pad('bloom', 270, 480); b.filter = 'blur(9px) brightness(.85) contrast(1.5)'; b.drawImage(pc, 0, 0, 270, 480); p.globalCompositeOperation = 'screen'; p.globalAlpha = 0.26; p.drawImage(bc, 0, 0, W, H); p.globalAlpha = 1; p.globalCompositeOperation = 'source-over';

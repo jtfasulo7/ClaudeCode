@@ -1,6 +1,6 @@
 # STYLE LOCK: Lamplight
 
-Saved 2026-12-23 at JT's request, from the study of @theneuroexplainer (`research/theneuroexplainer-study.md`). **Status: ready to test, not yet used for a reel.** It does not replace the Bluetooth daylight look. Use it when JT picks it.
+Saved 2026-12-23 at JT's request, from the study of @theneuroexplainer (`research/theneuroexplainer-study.md`). **Status: first full reel drawn 2026-12-23 (onions, `src/lamplight/tears.ts` + `onion-reel.tsx`), waiting for JT's verdict.** It does not replace the Bluetooth daylight look. Use it when JT picks it.
 
 **In one line:** a painted close-up in a pool of warm light, then a dive inside it.
 
@@ -42,4 +42,10 @@ Avoid whole people here: painted bodies are this style's weak point. Fingertips 
 Things you can hold, with a surprise inside: why onions make you cry (test scene exists), what a match does when it strikes, why bread goes stale, how glue sticks, what soap does to grease.
 
 ## Not tested yet
-Hands in this style, a full reel, sound, and how it does with viewers.
+Hands in this style, and how it does with viewers.
+
+## Learned on the onion reel
+- A 1/3-size preview of the whole reel, one frame in 24, takes 25 s. Check that before anything else.
+- Tear-shaped drops look like icons in flight. Use round beads with a trail.
+- Additive glow turns solid yellow above about 100 specks in one spot.
+- Labels: check the right edge at full size against the 110 px margin.
