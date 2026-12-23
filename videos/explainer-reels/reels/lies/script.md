@@ -1,6 +1,6 @@
 # Every lie makes you taller (story reel)
 
-Status 2026-12-22: JT approved the look below and three test pictures. The script was shown and has not been approved yet. No voice until it is.
+Status 2026-12-22: JT approved the look after seeing the three test pictures. The script, and the added line "Everyone's born the size of a thumb.", still need a yes. No voice until then.
 
 ## Look (JT chose it 2026-12-22: "Go for it")
 Storybook world of painted wooden toys, warm daylight, code engine (not Blender). Characters have faces: the ending needs eyes. The black mannequin stays the figure for the explainers; it is the backup here if the faces fail. Not Roblox style.
