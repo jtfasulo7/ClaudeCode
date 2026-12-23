@@ -47,4 +47,6 @@ At most 90 seconds, and the finished 1080p video is always under 100 MB (both bu
 
 To change only text or sound, delete that one file from `stems` and run step 6 again. To redo a shot, delete its pictures from `out/<name>/film` and queue it again. Only one Blender can be open at a time: two run this 16 GB laptop out of memory.
 
+Saved looks to copy: `reels/everyday/STYLE-LOCK.md` (explainers) and `reels/story/STYLE-LOCK.md` (story films with the realistic cast).
+
 The style rules are in the `explainer-reel` skill (`~/.claude/skills/explainer-reel`).

@@ -31,6 +31,8 @@ public/nyosb/fx/*
 public/sheriff/assets/
 public/sheriff/fx/*
 public/cretaceous4/fx/
+# The story cast: backup only, the repo is public
+reels/story/cast.zip
 # Cover art drawn by scripts/covers.sh
 public/brand/plate-*.png
 public/brand/mask.png
