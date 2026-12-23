@@ -1,13 +1,13 @@
 # Why onions make you cry (first Lamplight reel)
 
-Status: JT said yes to testing Lamplight on this topic (2026-12-23). JT picked opening 3. No voice recorded yet.
+Status: JT said yes to testing Lamplight on this topic (2026-12-23). JT picked opening 3. Voice goes to JT for an OK before any render.
 
 ## Openings
 1. "Put down that dull knife. It's why the onion is winning." (recommended: an instruction, and the ending pays it off)
 2. "This onion is about to spit at you. At up to ninety miles an hour."
 3. "There's no tear gas in an onion. Until you cut it."
 
-## Script, second version (JT 2026-12-23: the line after the hook must make the topic plain; waits for a yes)
+## Script, second version (JT 2026-12-23: the line after the hook must make the topic plain; JT said yes 2026-12-23)
 There's no tear gas in an onion. Until you cut it.
 
 That's why you cry. Your knife sets it off. And a dull one fires a bigger cloud.
