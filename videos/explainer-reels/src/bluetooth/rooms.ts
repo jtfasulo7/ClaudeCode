@@ -5,9 +5,9 @@ import {box, cyl, lathe, mannequin, mesh, pl, plaster, print, tiled, tube, TOWAR
 import {BLUE, fly, GOLD, GREEN, type Room} from '../phone/time';
 import {T} from './time';
 
-const FONT = '"Segoe UI",Arial', lerp = (a: V3, b: V3, k: number): V3 => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
-const sign = (s: string, bg: string, ink: string, w = 800, h = 200, size = 120) => print(w, h, (x) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = ink; x.font = `800 ${size}px ${FONT}`; x.fillText(s, w / 2, h * 0.53); }, {roughness: 0.6});
-const floor = (g: THREE.Object3D, y: number, c: string[], z0: number, z1: number, w = 60) => { for (let i = 0; z0 + i * 1.5 < z1; i++) mesh(g, box(w, 0.2, 1.47, 0.03), tiled(M.wood(), 3, 0.2, c[i % c.length], i * 0.37), [0, y - 0.1, z0 + i * 1.5]); };
+export const FONT = '"Segoe UI",Arial', lerp = (a: V3, b: V3, k: number): V3 => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
+export const sign = (s: string, bg: string, ink: string, w = 800, h = 200, size = 120) => print(w, h, (x) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = ink; x.font = `800 ${size}px ${FONT}`; x.fillText(s, w / 2, h * 0.53); }, {roughness: 0.6});
+export const floor = (g: THREE.Object3D, y: number, c: string[], z0: number, z1: number, w = 60) => { for (let i = 0; z0 + i * 1.5 < z1; i++) mesh(g, box(w, 0.2, 1.47, 0.03), tiled(M.wood(), 3, 0.2, c[i % c.length], i * 0.37), [0, y - 0.1, z0 + i * 1.5]); };
 /** One wireless earbud: body, rubber tip, stem, mic slot, contacts. `s`: which ear. */
 const bud = (s: number) => { const q = new THREE.Group(), b = new Build(1), w = pl('#f4f6f8', 0.16), d = M.rubber(); b.add(w, new THREE.SphereGeometry(0.24, 32, 24), [s * 0.1, 0, 0], [0, 0, 0], [0.85, 1, 1]); b.add(pl('#c9ced6', 0.7), new THREE.SphereGeometry(0.17, 24, 16), [s * -0.08, 0, 0.02]); b.add(w, new THREE.CapsuleGeometry(0.085, 0.62, 8, 20), [s * 0.16, -0.42, 0.06], [0.08, 0, 0]); b.box(d, 0.02, 0.16, 0.05, [s * 0.245, -0.3, 0.06], [0, 0, 0], 0.008); b.add(M.chrome(), new THREE.TorusGeometry(0.075, 0.014, 8, 24), [s * 0.16, -0.76, 0.03], [Math.PI / 2, 0, 0]); q.add(b.done()); return q; };
 

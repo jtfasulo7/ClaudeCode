@@ -14,6 +14,7 @@ import {Octane, OCTANE} from './Octane';
 import {Fridge, FRIDGE} from './Fridge';
 import {Phone, PHONE} from './Phone';
 import {Bluetooth, BLUETOOTH} from './Bluetooth';
+import {Charger, CHARGER} from './Charger';
 import {Avatar} from './Avatar';
 import {Cover, CoverPlate, MovieNight, NIGHTS, ProfileMock} from './Cover';
 import {words as water} from './water/times';
@@ -41,6 +42,7 @@ registerRoot(() => (
     <Composition id="Fridge" component={Fridge} {...size} durationInFrames={Math.ceil(FRIDGE.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Phone" component={Phone} {...size} durationInFrames={Math.ceil(PHONE.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Bluetooth" component={Bluetooth} {...size} durationInFrames={Math.ceil(BLUETOOTH.total * FPS)} defaultProps={{blur: 1}} />
+    <Composition id="Charger" component={Charger} {...size} durationInFrames={Math.ceil(CHARGER.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="SheriffAerial" component={SheriffTest} {...size} durationInFrames={510} defaultProps={{shot: 'aerial' as const}} />
     <Composition id="SheriffBodycam" component={SheriffTest} {...size} durationInFrames={600} defaultProps={{shot: 'bodycam' as const}} />
     <Composition id="SheriffRoom" component={SheriffTest} {...size} durationInFrames={270} defaultProps={{shot: 'room' as const}} />
