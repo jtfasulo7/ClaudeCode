@@ -1,4 +1,10 @@
 # Every lie makes you taller. Growth has one sound of its own (pop + low hit). The whoosh marks a change of set (mix.py caps it).
+# The times below fit the first voice (words-v1.json). at_new() moves each one to the same word in the current voice.
+_old, _new = (json.load(open(f, encoding="utf8")) for f in ("reels/lies/words-v1.json", "public/lies/words.json")); assert [w["w"] for w in _old] == [w["w"] for w in _new], "script changed: re-time the cues by hand"
+at_new = lambda t: float(np.interp(t, [0] + [w["s"] for w in _old][1:] + [_old[-1]["e"] + 1.4], [0] + [w["s"] for w in _new][1:] + [_new[-1]["e"] + 1.4]))
+_hit, _bed = hit, bed
+def hit(name, when, *a, **k): _hit(name, at_new(when), *a, **k)
+def bed(name, a, b, *r, **k): _bed(name, at_new(a), at_new(b), *r, **k)
 END = 95.9
 bed("room", 0, END, .2, .05, 1.0)
 music("drone", 0, END, .09, 1.0, 1.4)

@@ -1,18 +1,18 @@
 # Why onions make you cry (first Lamplight reel)
 
-Status: JT said yes to testing Lamplight on this topic (2026-12-23). Opening and script wait for JT's pick. No voice recorded yet.
+Status: JT said yes to testing Lamplight on this topic (2026-12-23). JT picked opening 3. No voice recorded yet.
 
 ## Openings
 1. "Put down that dull knife. It's why the onion is winning." (recommended: an instruction, and the ending pays it off)
 2. "This onion is about to spit at you. At up to ninety miles an hour."
 3. "There's no tear gas in an onion. Until you cut it."
 
-## Script (with opening 1)
-Put down that dull knife. It's why the onion is winning.
+## Script with opening 3 (JT picked it 2026-12-23; the reworked script waits for a yes)
+There's no tear gas in an onion. Until you cut it.
 
-Every layer of an onion is sealed in skin, like a water balloon. Push a dull blade in, and the pressure builds until it bursts. A mist shoots out at up to ninety miles an hour. That's faster than a cough.
+Every layer is sealed in skin, like a water balloon. Push a dull blade in, and the pressure builds until it bursts. A mist shoots out at up to ninety miles an hour. That's faster than a cough.
 
-But there's no tear gas in an onion. Not until you cut it. Broken cells spill two enzymes. The first starts a reaction. The second turns it into a gas that stings.
+And now the onion makes its weapon. The broken cells spill two enzymes. The first starts a reaction. The second turns it into a gas that stings.
 
 It lands on your eye. The nerves panic. And tears rush in to wash it out.
 
