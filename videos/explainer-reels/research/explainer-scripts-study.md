@@ -2,7 +2,7 @@
 
 JT asked for the best Instagram explainer channels to be dissected. Method only: no lines, shots or topics are copied, and no transcripts are kept here.
 
-**What was read.** Four full scripts from @speedy_devv and @zackdfilms hits, one @speedy_devv miss, nine @theneuroexplainer scripts, and view counts for 84 recent reels from seven accounts. Views read about 1 PM ET. Chrome was not connected, so Instagram was read through a data service, not scrolled. @rick.theengineer, @cleoabram, @neuronvisuals and @charles.zhengg: view counts only, no scripts.
+**What was read.** Four full scripts from @speedy_devv and @zackdfilms hits, one @speedy_devv miss, nine @theneuroexplainer scripts, and view counts for 108 recent reels from eight accounts. Views read about 1 PM ET. Chrome was not connected, so Instagram was read through a data service, not scrolled. @rick.theengineer, @cleoabram, @neuronvisuals and @charles.zhengg: view counts only, no scripts.
 
 | Account | Median of reels read | Best read | Usual length |
 |---|---|---|---|
