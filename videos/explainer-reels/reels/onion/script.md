@@ -20,7 +20,7 @@ That's also why the fridge trick can backfire. In one study, cold onions sprayed
 
 So the onion was never attacking you. Your knife was setting it off. Send this to whoever does the chopping in your house.
 
-Opening tightened after JT saw it, so "you cry" lands by word 15 (JT's 3-second rule). Voice waits for JT's OK.
+Opening tightened after JT saw it, so "you cry" lands by word 15 (JT's 3-second rule). JT picked voice take 2 (2026-12-23).
 
 ## Script, second version (replaced)
 There's no tear gas in an onion. Until you cut it.
