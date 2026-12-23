@@ -7,7 +7,22 @@ Status: JT said yes to testing Lamplight on this topic (2026-12-23). JT picked o
 2. "This onion is about to spit at you. At up to ninety miles an hour."
 3. "There's no tear gas in an onion. Until you cut it."
 
-## Script, second version (JT 2026-12-23: the line after the hook must make the topic plain; JT said yes 2026-12-23)
+## Script, third version (JT 2026-12-23 said yes to the new 8-step structure, see research/explainer-scripts-study.md)
+Hold a whole onion to your face, and nothing happens. Cut it, and you cry. So what's getting in your eyes?
+
+It isn't the smell. It's a gas the onion only makes when you cut it.
+
+Imagine you're making dinner with the old knife from the back of the drawer. Every layer of that onion is sealed in skin, like a water balloon. Your blade's too dull to slice, so it pushes, until the skin bursts, and mist shoots out at up to ninety miles an hour.
+
+Meanwhile, the broken cells spill two enzymes. One starts a reaction. The other turns it into a gas that stings. It reaches your eyes, and they flood to wash it out.
+
+That's also why the fridge trick can backfire. In one study, cold onions sprayed even more. And it's why a sharp knife helps. The dullest blade threw up to forty times more droplets.
+
+So the onion was never attacking you. Your knife was setting it off. Send this to whoever does the chopping in your house.
+
+Opening tightened after JT saw it, so "you cry" lands by word 15 (JT's 3-second rule). Voice waits for JT's OK.
+
+## Script, second version (replaced)
 There's no tear gas in an onion. Until you cut it.
 
 That's why you cry. Your knife sets it off. And a dull one fires a bigger cloud.
