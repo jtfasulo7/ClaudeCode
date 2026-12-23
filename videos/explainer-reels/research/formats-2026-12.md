@@ -29,3 +29,17 @@ One strange rule, the hero is the exception, a turn, a last line that lands. 80-
 "What if" 3D (best 27K, rest under 4K), "would you survive" (best 2.6K), riddles (one 43K, rest under 2K), "POV you wake up in" (4 views). Marble races: 214K, 78K, 51K, then a steep drop.
 
 Virlo, 325,167 TikTok and Instagram posts, 6 Oct to 16 Nov 2026: storytime posts beat 2x their account's usual views 26% of the time, faceless 25.4%, talking head 23.5%. Animated videos were left out of that data. https://virlo.ai/tiktok-formats
+
+## 1b. What the "In this world" hits actually say (full scripts read 2026-12-22)
+Five story videos over 1M: they are stories, not tours of the world. Rule in one or two sentences, a few quick examples, then the one person the rule hurts most, then their story, then an ending that changes what the rule means.
+
+| Video | Views | Length | Hero's problem starts |
+|---|---|---|---|
+| youtube.com/watch?v=eDDvBbSi3zk (one word you can't say; his is "help") | 18.0M | 72 s | 11 s |
+| youtube.com/watch?v=zg-LCaDcXIs (cursed energy) | 3.3M | 180 s | 13 s |
+| youtube.com/watch?v=15Che60q-lI (magic cube) | 1.4M | 180 s | 14 s |
+| youtube.com/watch?v=QNImW9NQLfw (limiter) | 1.3M | 180 s | 18 s |
+| youtube.com/watch?v=KYB7SfdG1f8 (10,000 words) | 1.2M | 142 s | 24 s |
+
+Exception: youtube.com/watch?v=P6-38i9wFbs, 1.4M in 24 s on mostly rules. Look (three stills each): all Roblox-style, big faces, one figure large in frame; the 28K lies video looks the same, so the look alone does not explain views. Instagram scripts were not read (research credits ran low).
+"Lies make you taller" is crowded but beat small channels' usual views: 28K against about 4K (GYrwgOjLgz0), 26K against 1.3K (h5vepLVv0RE), 25K against 2K (wFqDclG2R6A).

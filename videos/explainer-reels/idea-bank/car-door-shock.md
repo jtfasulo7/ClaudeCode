@@ -39,3 +39,5 @@ And why winter? Damp air lets the charge leak away. Cold air is dry, so you keep
 There's one place it matters. The gas pump. That little spark can light gasoline fumes. So don't get back in the car while it's filling.
 
 And the door? Hold the metal frame before you slide out, and keep holding till you're standing. The charge drains off as fast as it builds. No spark. Your car will thank you.
+
+Built 2026-12-22. See `VIDEOS.md` row 25 and `reels/shock/`.
