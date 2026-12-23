@@ -21,8 +21,12 @@ Asked for by JT on 2026-12-22, to follow the wireless charger reel. Style: the l
 2. "Eighteen thousand volts. That's what they measured on a person getting out of a car."
 3. "Stop. Don't touch that door. You're carrying thousands of volts."
 
-## Script draft 1 (after opening 1; waiting for JT)
-Every time you sit down, your clothes press into the seat. Slide across to get out, and they trade electric charge. The seat keeps one half. You stand up wearing the other.
+JT picked 3 on 2026-12-22.
+
+## Script (opening 3; JT picked the opening and raised no change to the script)
+Stop. Don't touch that door. You're carrying thousands of volts.
+
+You got them from your car seat. Every time you sit down, your clothes press into it. Slide across to get out, and they trade electric charge. The seat keeps one half. You stand up wearing the other.
 
 So researchers put people in ordinary car seats, had them get out, and measured. In one real car, up to eighteen thousand volts.
 
