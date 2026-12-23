@@ -9,7 +9,7 @@ def clicks(start, n, gap, gain=.16):
 
 
 hit("lowhit", 0.0, .5); hit("thud", 0.0, .3)              # a charging phone with nothing touching it
-for when in (11.85, 23.26, 27.34, 35.37, 42.19, 49.17, 57.48): hit("whoosh", when, .08)
+for when in (11.85, 23.26, 27.34, 35.37, 42.19, 49.17, 57.6): hit("whoosh", when, .08)
 hit("button", 4.35, .35)                                  # the pad's lid comes off
 hit("tick", 8.24, .3); hit("button", 9.1, .3)             # the phone's back slides away
 hit("tick", 12.05, .4)                                    # the switch
