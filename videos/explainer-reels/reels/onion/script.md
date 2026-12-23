@@ -1,0 +1,26 @@
+# Why onions make you cry (first Lamplight reel)
+
+Status: JT said yes to testing Lamplight on this topic (2026-12-23). Opening and script wait for JT's pick. No voice recorded yet.
+
+## Openings
+1. "Put down that dull knife. It's why the onion is winning." (recommended: an instruction, and the ending pays it off)
+2. "This onion is about to spit at you. At up to ninety miles an hour."
+3. "There's no tear gas in an onion. Until you cut it."
+
+## Script (with opening 1)
+Put down that dull knife. It's why the onion is winning.
+
+Every layer of an onion is sealed in skin, like a water balloon. Push a dull blade in, and the pressure builds until it bursts. A mist shoots out at up to ninety miles an hour. That's faster than a cough.
+
+But there's no tear gas in an onion. Not until you cut it. Broken cells spill two enzymes. The first starts a reaction. The second turns it into a gas that stings.
+
+It lands on your eye. The nerves panic. And tears rush in to wash it out.
+
+So skip the fridge. In one study, cold onions sprayed even more. Sharpen the knife, and go slow. A dull blade threw up to forty times more droplets.
+
+## Sources (read 2026-12-23)
+- Layers under pressure, mist at 5 to 40 m/s (40 m/s is 89 mph), coughs up to 20 m/s, "cut slowly with a sharpened blade": Cornell Chronicle, 2025-10-07: https://news.cornell.edu/stories/2025/10/mist-opportunity-reveals-how-onions-make-cooks-cry
+- Up to forty-fold more droplets from the bluntest blade against the sharpest; "noticeably larger volume" from onions kept at 1 C for 12 hours: preprint, https://arxiv.org/html/2505.06016v1 . Published in PNAS, doi 10.1073/pnas.2512779122 (final version not read).
+- The second enzyme (lachrymatory-factor synthase): Nature 419, 685 (2002): https://www.nature.com/articles/419685a
+- No irritant until cells break, two enzymes, tears wash it away: RSC Education: https://edu.rsc.org/magnificent-molecules/propanethial-s-oxide/3010038.article
+- Limits: the study measured droplets, not tears, so never say "you'll cry forty times less". The cold result is a side finding. Some sources still advise chilling, because cold slows the enzymes and the gas.

@@ -92,6 +92,7 @@ export const NIGHTS: Night[] = [
   {id: 'charger', t: ['POWER WITH', 'NO WIRE'], pic: 'charger', y: 0.97, light: 'brightness(1)'},
   {id: 'shock', t: ['THE CAR DOOR', 'SHOCK'], pic: 'shock', y: 0.66, light: 'brightness(1)'},
   {id: 'lies', t: ['EVERY LIE MAKES', 'YOU TALLER'], pic: 'lies', y: 0.2, light: 'brightness(1)'},
+  {id: 'phone', t: ['WHO HAD YOUR', 'NUMBER FIRST?'], pic: 'phone', y: 1, light: 'brightness(1)'},
 ];
 const useFont = () => { const [ok, set] = React.useState(false), [h] = React.useState(() => delayRender('font')); React.useEffect(() => { waitUntilDone().then(() => { set(true); continueRender(h); }); }, [h]); return ok; };
 const NightCover: React.FC<{n: Night}> = ({n}) => (
