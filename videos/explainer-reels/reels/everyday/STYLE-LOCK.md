@@ -2,14 +2,28 @@
 
 Locked by JT on 2026-12-21 after the voice reel: "this is a repeatable format". Every reel in this series uses it. Change it only on JT's word.
 
-## Daylight test (JT, 2026-12-22, being tried on the phone-number reel; overrides "Look" below for that reel)
-- Daylight engine mode (`World.day`), not the near-black background.
-- **The black mannequin stays the central figure whenever a human is needed.**
-- **Few main objects, each built from lots of real parts.** This is the point JT cares about most: put the work into the objects, not into more sets.
-- **The setting changes from reel to reel.** Not the same room and bench every time; pick the place that fits the subject.
+## THE LOOK: Bluetooth (LOCKED by JT, 2026-12-22 evening)
+JT on the Bluetooth reel: "your best explainer one so far. Absolutely fantastic work. You killed it. Please lock in that style for those and do not lose it." Every explainer from now on matches it. It replaces "Look (old, dark)" below. Change it only on JT's word.
+
+**Copy from:** `src/Bluetooth.tsx`, `src/bluetooth/{king,rooms,time}.ts`, `src/props.ts`, `src/worlds.ts`, `src/engine/`. **Compare with:** `look/bluetooth-1..9.jpg`; put the new reel's contact sheet beside them before sending. The code is tagged in git as `style-bluetooth`.
+
+What makes it work:
+- **Bright daylight.** `day` on every room: warm sun from the upper left (about `[-0.6, 0.66, 0.6]`), softness .004, sky a pale tint of the wall, NeutralToneMapping, no black background, no grid.
+- **Clear, cheerful colour.** One plain plaster wall colour per set (pale teal, warm peach, mint, dusty blue), warm oak, steel and brass, and small saturated red, yellow, green and blue objects.
+- **The black glossy mannequin is every person** (`mannequin('#5b8fd0')`), dressed for the part: beard, helmet, fur and cape for the king; lab coats and ties; suits. Costume tells you who it is. No face beyond the profile.
+- **Four or five different sets, each built like a real place** and cut to on the word: a person or place first, then the thing, then the idea as a big physical object.
+- **Ideas become things you could touch.** 79 channels is a 79-bar instrument with two balls hopping on it; the song is six numbered blocks; Wi-Fi is red bricks; time is an hourglass. Never a flat diagram floating in space.
+- **Few objects, many real parts:** screws, keys, vents, seams, legs, wood grain.
+- **A joke or a surprise you can see** at frame 0 (the dead blue tooth) and another at the end (the runes locking into the logo).
+- **Lens and movement:** fov 27, focus .5, env 1.3 (`fly()` in `src/phone/time.ts`), slow drifting moves inside a set, straight cuts between sets, `blur: 3`, 14 light samples.
+- **Story shape:** odd fact, why it exists, how it works, the clever bit, a human twist, a last line that pays off the first.
+- **Script:** about 190 spoken words, 60 s. Narrator Mark, `elevenlabs_v4`, stability .5, similarity .8, then `align.py` at speed 1.2. Drone at .09.
+- **Cover:** Movie Night blue, two-line question title, the reel's funniest or clearest picture.
+- Hands: real grip, straight wrists, bent elbows only where the job needs it. Look at every hand close up.
+- The setting changes from reel to reel. Don't reuse the same rooms.
 - Sound, captions, text layout and pace below are unchanged.
 
-## Look
+## Look (old, dark: replaced by the Bluetooth look above)
 - Code engine (`src/engine/Stage.tsx`, `look: true`): near-black background, faint grid, vignette.
 - **The person is the black mannequin:** a dark silhouette (`rimmed({color:'#15181d'}, '#3f6fa8', 2.2)`), blue rim light, no face detail beyond the profile (brow, nose, lips, chin). Same head geometry as `src/Voice.tsx` / `src/Mint.tsx`. Arms are plain capsules with a shoulder and an elbow; hands are a rounded fist.
 - Real objects (glass, toothbrush, phone) are lit normally, so they pop against the mannequin.
