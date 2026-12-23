@@ -1,6 +1,6 @@
 # Every lie makes you taller (story reel)
 
-Status 2026-12-22: JT approved the look after seeing the three test pictures. The script, and the added line "Everyone's born the size of a thumb.", still need a yes. No voice until then.
+Status: look approved 2026-12-22, script approved 2026-12-23 with the added line "Everyone's born the size of a thumb." Built 2026-12-23. Nothing is posted without JT's yes.
 
 ## Look (JT chose it 2026-12-22: "Go for it")
 Storybook world of painted wooden toys, warm daylight, code engine (not Blender). Characters have faces: the ending needs eyes. The black mannequin stays the figure for the explainers; it is the backup here if the faces fail. Not Roblox style.
@@ -33,3 +33,14 @@ She could have lied. She looked me in the eye.
 People promise me things all day long. She's the only one I've ever believed.
 So if you see a mountain with one tiny light by its ear, that's not a mountain.
 That's me. And that's Sister Agnes, telling me the truth.
+
+## Caption draft (waiting for JT's yes)
+In a world where every lie makes you taller, the tallest man alive was raised by a four-inch nun.
+
+What size would you be?
+
+#story #animation #shortfilm #whatif #storytime
+
+## Learned while finishing (2026-12-23)
+- Signs in the set collided with the caption band and the side margins. Check every sign against `top={345}` and the 110 px margins in the first contact sheet, before the long render. The town name now sits on the ruler.
+- A cut that falls inside the shutter leaves one blended frame. Frames 396, 869, 1699 and 2247 are swapped for the next frame after joining.

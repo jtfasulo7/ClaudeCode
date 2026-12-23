@@ -6,6 +6,8 @@ id=$1; reel=$2; total=$3; size=${4:-150}; dir="out/$reel/day"; mkdir -p "$dir" "
 for ((a = 0; a < total; a += size)); do
   b=$((a + size - 1)); ((b < total)) || b=$((total - 1)); f=$(printf '%s/%04d.mp4' "$dir" "$a"); list+=(-i "$f"); n=$((n + 1))
   [ -s "$f" ] && continue
+  # a part needs about 2 GB; wait up to 10 minutes for 3 GB free, so the computer is never pushed
+  for ((w = 0; w < 20; w++)); do free=$(powershell -NoProfile -Command '[int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory/1024)' | tr -dc 0-9); ((${free:-9999} >= 3000)) && break; echo "$(date +%T) only $free MB free, waiting"; sleep 30; done
   for try in 1 2 3; do
     node node_modules/@remotion/cli/remotion-cli.js render src/index.tsx "$id" "$dir/tmp.mp4" --frames="$a-$b" --muted --crf=14 --x264-preset=veryfast --disallow-parallel-encoding --gl=angle --concurrency=1 --timeout=300000 '--props={"blur":3}' --log=error && mv "$dir/tmp.mp4" "$f" && break
     echo "part $a failed, try $try"; sleep 10

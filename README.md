@@ -22,7 +22,7 @@ Every project built with Claude Code, sorted by what it is. This file is the ind
 |---|---|---|
 | `b-137` | Horror short in a paper-diorama style. Stopped 2026-12-19, no film made. The stills were deleted but can be re-rendered | `node render-still.mjs <hand\|creature\|face>` |
 | `dave-modules` | Peps by Dave training and onboarding videos | `npm start` |
-| `explainer-reels` | Narrated 3D reels. Drawn in code: how a bottle cap is molded; how river water becomes tap water. Made in Blender: the night of the Chernobyl disaster; the Dyatlov Pass mystery; how two football plays work; the Trojan Horse; Cretaceous part 1 (a time traveller stranded among pterosaurs) | `npm run render` |
+| `explainer-reels` | Narrated 3D reels. Drawn in code: how a bottle cap is molded; how river water becomes tap water. Made in Blender: the night of the Chernobyl disaster; the Dyatlov Pass mystery; how two football plays work; the Trojan Horse; Cretaceous part 1 (a time traveller stranded among pterosaurs). Painted wooden toys, drawn in code: every lie makes you taller | `npm run render` |
 | `dave-vsl-edit` | Edit of Dave's Loom walkthrough | `npm start` |
 | `sybago-ads` | Sybago video ad | `npm run studio` |
 | `sybago-gifs` | Feature clips. Renders into `websites/sybago-website/media/` | `npm run preview` |
