@@ -15,7 +15,7 @@ import {Fridge, FRIDGE} from './Fridge';
 import {Phone, PHONE} from './Phone';
 import {Bluetooth, BLUETOOTH} from './Bluetooth';
 import {Avatar} from './Avatar';
-import {Cover, CoverPlate} from './Cover';
+import {Cover, CoverPlate, MovieNight, NIGHTS, ProfileMock} from './Cover';
 import {words as water} from './water/times';
 import {SheriffTest} from './sheriff/Sheriff';
 
@@ -32,6 +32,8 @@ registerRoot(() => (
     <Composition id="Avatar" component={Avatar} width={1080} height={1080} fps={30} durationInFrames={4} />
     <Composition id="CoverPlate" component={CoverPlate} {...size} durationInFrames={6} />
     <Composition id="Cover" component={Cover} {...size} durationInFrames={12} />
+    <Composition id="MovieNight" component={MovieNight} {...size} durationInFrames={NIGHTS.length} />
+    <Composition id="ProfileMock" component={ProfileMock} {...size} durationInFrames={2} />
     <Composition id="Mint" component={Mint} {...size} durationInFrames={Math.ceil(MINT.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Prune" component={Prune} {...size} durationInFrames={Math.ceil(PRUNE.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Veto" component={Veto} {...size} durationInFrames={Math.ceil(VETO.total * FPS)} defaultProps={{blur: 1}} />

@@ -45,9 +45,9 @@ export const CoverPlate: React.FC = () => {
 
 // ---------- the covers ----------
 const FILMS = [{t: ['WHO HAD', 'YOUR NUMBER?'], part: 0}, {t: ['TIME TRAVEL', 'GONE WRONG'], part: 3}, {t: ['SOMETHING', 'CAME DOWN'], part: 1}];
-const fit = (s: string, w: number, max: number) => { const x = document.createElement('canvas').getContext('2d')!; x.font = `900 100px ${fontFamily}`; return Math.min(max, (w / (x.measureText(s).width * 0.965)) * 100); };
+const fit = (s: string, w: number, max: number) => { const x = document.createElement('canvas').getContext('2d')!; x.font = `900 100px ${fontFamily}`; return Math.min(max, (w / (x.measureText(s).width * 0.985)) * 100); };
 const Title: React.FC<{lines: string[]; w?: number; max?: number; color?: string; style?: React.CSSProperties; align?: 'left' | 'center'}> = ({lines, w = 850, max = 230, color = '#fff', style, align = 'left'}) => (
-  <div style={{fontFamily, fontWeight: 900, letterSpacing: '-0.035em', lineHeight: 0.92, color, textAlign: align, ...style}}>{lines.map((s) => <div key={s} style={{fontSize: fit(s, w, max), whiteSpace: 'nowrap'}}>{s}</div>)}</div>);
+  <div style={{fontFamily, fontWeight: 900, letterSpacing: '-0.035em', lineHeight: 0.92, color, textAlign: align, ...style}}>{lines.map((s) => <div key={s} style={{fontSize: fit(s, w, max), wordSpacing: '0.07em', whiteSpace: 'nowrap'}}>{s}</div>)}</div>);
 const pic = (s: string): string => staticFile(`brand/${s}`), at = (top: number, left = 115): React.CSSProperties => ({position: 'absolute', top, left, width: 850});
 const Fill: React.FC<{src: string; style?: React.CSSProperties}> = ({src, style}) => <Img src={src} style={{position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', ...style}} />;
 
@@ -71,3 +71,39 @@ const Bed = (i: number) => { const f = FILMS[i];
   return <AbsoluteFill><Fill src={pic(`plate-${3 + i}.png`)} /><Title lines={f.t} align="center" style={at(262)} />{f.part ? <div style={{position: 'absolute', top: 590, left: 80, background: '#ffd84a', borderRadius: 18, padding: '12px 30px', fontFamily, fontWeight: 900, fontSize: 92, letterSpacing: '-0.03em', lineHeight: 1, color: '#14161a'}}>PART {f.part}</div> : null}</AbsoluteFill>; };
 /** Frames 0-11: concept (0-3) x film (0-2). */
 export const Cover: React.FC = () => { const n = useCurrentFrame(), [ok, set] = React.useState(false), [h] = React.useState(() => delayRender('font')); React.useEffect(() => { waitUntilDone().then(() => { set(true); continueRender(h); }); }, [h]); return ok ? [Flood, Tag, Head, Bed][Math.floor(n / 3)](n % 3) : null; };
+
+// ---------- Movie Night covers in the brand blue (JT, 2026-12-22): needs public/brand/room.png from scripts/cover_room.py. No viewer in the room: JT had the head taken out ----------
+export const BLUE = '#123c9e', TAG = '#ffd84a';
+/** `y`: which part of the still (0 top, 1 bottom) fills the screen. */
+type Night = {id: string; t: string[]; part?: number; pic: string; y?: number; x?: number; zoom?: number; light?: string; views?: string};
+/** Newest first, the order of the profile grid. The last one is not posted yet. */
+export const NIGHTS: Night[] = [
+  {id: 'cretaceous-3', t: ['TIME TRAVEL', 'GONE WRONG'], part: 3, pic: 'rex', y: 0.02, light: 'brightness(1.5) contrast(1.1) saturate(1.4)', views: '1,713'},
+  {id: 'veto', t: ['VETOED.', 'STILL A LAW.'], pic: 'veto', y: 0.62, light: 'brightness(.95)', views: '1,633'},
+  {id: 'voice', t: ['WHY YOU HATE', 'YOUR VOICE'], pic: 'voice', y: 0.235, light: 'brightness(1.35) saturate(1.2)', views: '1,756'},
+  {id: 'cretaceous-2', t: ['TIME TRAVEL', 'GONE WRONG'], part: 2, pic: 'fire', y: 0.36, light: 'brightness(1.35)', views: '2,389'},
+  {id: 'door-1', t: ["DON'T OPEN", 'THE DOOR'], part: 1, pic: 'door', y: 0.52, light: 'brightness(1.25)', views: '639'},
+  {id: 'cretaceous-1', t: ['TIME TRAVEL', 'GONE WRONG'], part: 1, pic: 'ptero', y: 0.41, light: 'brightness(1.7) contrast(1.1) saturate(1.4)', views: '10K'},
+  {id: 'trojan-horse', t: ['THE TROJAN', 'HORSE'], pic: 'horse', y: 0.1, light: 'brightness(1.1)', views: '235'},
+  {id: 'nfl', t: ['TWO PLAYS', 'BROKEN DOWN'], pic: 'catch', y: 0.3, light: 'brightness(1.2)', views: '2,099'},
+  {id: 'water', t: ["YOU'RE DRINKING", 'A RIVER'], pic: 'germs', y: 0.41, light: 'brightness(1.3) saturate(1.15)', views: '1,849'},
+  {id: 'asteroid-1', t: ['SOMETHING', 'CAME DOWN'], part: 1, pic: 'ball', y: 0.32, light: 'brightness(1.6) saturate(1.1)'},
+];
+const useFont = () => { const [ok, set] = React.useState(false), [h] = React.useState(() => delayRender('font')); React.useEffect(() => { waitUntilDone().then(() => { set(true); continueRender(h); }); }, [h]); return ok; };
+const NightCover: React.FC<{n: Night}> = ({n}) => (
+  <AbsoluteFill><Fill src={pic('room.png')} />
+    <div style={{position: 'absolute', left: 34, top: 553, width: 1012, height: 960, overflow: 'hidden', clipPath: 'polygon(0 0, 100% 0, 98.7% 100%, 1.3% 100%)'}}><Img src={pic(`${n.pic}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: `50% ${(n.y ?? 0.4) * 100}%`, filter: n.light, transform: `scale(${n.zoom ?? 1})`}} /></div>
+    <Title lines={n.t} align="center" style={at(n.t[1].length < 8 ? 258 : 268)} max={175} />
+    {n.part ? <div style={{position: 'absolute', top: 586, left: 72, background: TAG, borderRadius: 18, padding: '12px 30px', fontFamily, fontWeight: 900, fontSize: 96, letterSpacing: '-0.03em', lineHeight: 1, color: '#14161a'}}>PART {n.part}</div> : null}
+  </AbsoluteFill>);
+/** One frame per cover, in NIGHTS order. */
+export const MovieNight: React.FC = () => { const f = useCurrentFrame(); return useFont() ? <NightCover n={NIGHTS[f]} /> : null; };
+/** The profile page as it would look: frame 0 what is posted now, frame 1 with the next post on top. */
+export const ProfileMock: React.FC = () => { const f = useCurrentFrame(), list = f ? [NIGHTS[9], ...NIGHTS.slice(0, 8)] : NIGHTS.slice(0, 9); if (!useFont()) return null; const W = 1080 / 3, H = (W * 4) / 3, s = W / 1080;
+  return <AbsoluteFill style={{background: '#0b0f14', color: '#fff', fontFamily}}>
+    <div style={{position: 'absolute', top: 60, left: 44, fontWeight: 700, fontSize: 48}}>bedtimestim</div>
+    <Img src={pic('pfp.jpg')} style={{position: 'absolute', top: 150, left: 44, width: 230, height: 230, borderRadius: 999}} />
+    {[['9', 'posts'], ['122', 'followers']].map(([a, b], i) => <div key={b} style={{position: 'absolute', top: 205, left: 360 + i * 250}}><div style={{fontWeight: 700, fontSize: 52}}>{f && !i ? '10' : a}</div><div style={{fontSize: 36, color: '#b8c0cc'}}>{b}</div></div>)}
+    {list.map((n, i) => <div key={n.id} style={{position: 'absolute', left: (i % 3) * W + 2, top: 470 + Math.floor(i / 3) * (H + 4), width: W - 4, height: H, overflow: 'hidden'}}><div style={{position: 'absolute', width: 1080, height: 1920, transformOrigin: '0 0', transform: `translateY(${-240 * s}px) scale(${s})`}}><NightCover n={n} /></div>
+      {n.views ? <div style={{position: 'absolute', left: 12, bottom: 8, fontWeight: 700, fontSize: 26, textShadow: '0 1px 6px #000'}}>▷ {n.views}</div> : null}</div>)}
+  </AbsoluteFill>; };
