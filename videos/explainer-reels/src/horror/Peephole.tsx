@@ -26,7 +26,7 @@ const load = () => (cache ??= Promise.all([loadRig('turn'), loadRig('sneak')]).t
 const body = (R: Rig, each: (mesh: THREE.SkinnedMesh, name: string) => void) => {
   const o = cloneRig(R.scene) as THREE.Group, mixer = new THREE.AnimationMixer(o); mixer.clipAction(R.clip).play();
   o.traverse((c: any) => { if (!c.isMesh) return; c.material = c.material.clone(); c.material.metalness = 0; c.castShadow = c.receiveShadow = true; c.frustumCulled = false; c.material.transparent = false; c.material.depthWrite = true; // the export marks every material see-through, which lets the inside of the head show through the face
-    if (/short02|eyebrow|eyelash|high-poly/.test(c.material.name)) { c.material.alphaTest = 0.25; c.material.side = THREE.DoubleSide; } if (/eyelash/.test(c.material.name)) c.material.alphaTest = 0.6; if (/eyebrow/.test(c.material.name)) c.material.emissive = new THREE.Color('#2e2118'); each(c, c.material.name); });
+    if (/short02|eyebrow|eyelash|high-poly/.test(c.material.name)) { c.material.alphaTest = 0.25; c.material.side = THREE.DoubleSide; } if (/eyelash/.test(c.material.name)) c.material.alphaTest = 0.6; if (/eyebrow/.test(c.material.name)) c.material.emissive = new THREE.Color('#140d08'); each(c, c.material.name); });
   let skin: THREE.Material | null = null; o.traverse((c: any) => { if (c.isMesh && /body/.test(c.material.name)) skin = c.material; }); o.traverse((c: any) => { if (c.isMesh && skin && /lips|fingernails|ears/.test(c.material.name)) c.material = skin; });
   return {o, mixer, bone: (n: string) => o.getObjectByName(n)!};
 };
@@ -100,7 +100,19 @@ const world = (A: {turn: Rig; sneak: Rig}, debug?: 'man' | 'poses') => {
 
   // the man: at the door with his eye to the viewer, seen from behind, then one cut to his face
   const M = body(A.turn, (m, name) => { const mat = m.material as THREE.MeshStandardMaterial; mat.roughness = 0.6; if (/uniform/.test(name)) { mat.map = null; mat.color.set('#2b2f36'); mat.roughness = 0.9; } });
-  M.o.position.set(0.02, 0, 0.45); inside.add(M.o); if (debug) M.o.rotation.y = Math.PI; // the end of the 'turn' clip stands facing -z with the arms down: toward the door
+  // posed by hand from the rest pose (arms straight out, facing +z): none of the recorded clips has a plain stand, and their hands hang turned out
+  { M.o.updateMatrixWorld(true); const Q = () => new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
+    const wr = (n: string, ax: THREE.Vector3, deg: number) => { const b = M.bone(n); if (!b) return; const pq = b.parent!.getWorldQuaternion(Q()), wq = b.getWorldQuaternion(Q()); b.quaternion.copy(pq.invert().multiply(Q().setFromAxisAngle(ax, deg * Math.PI / 180)).multiply(wq)); b.updateMatrixWorld(true); };
+    wr('spine_01', X, 5); wr('spine_02', X, 4); wr('neck_01', X, 5);
+    const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).normalize(), at = (n: string) => M.bone(n).getWorldPosition(new THREE.Vector3());
+    const wq = (n: string, q: THREE.Quaternion) => { const b = M.bone(n), pq = b.parent!.getWorldQuaternion(Q()), w = b.getWorldQuaternion(Q()); b.quaternion.copy(pq.invert().multiply(q).multiply(w)); b.updateMatrixWorld(true); };
+    const aim = (n: string, child: string, to: THREE.Vector3) => wq(n, Q().setFromUnitVectors(at(child).sub(at(n)).normalize(), to)); // point the bone at a direction, whatever its rest pose was
+    for (const [s, k] of [['l', 1], ['r', -1]] as [string, number][]) {
+      wr(`clavicle_${s}`, Z, -5 * k); wr(`thigh_${s}`, Z, -3 * k); aim(`upperarm_${s}`, `lowerarm_${s}`, V(0.11 * k, -1, 0.0)); aim(`lowerarm_${s}`, `hand_${s}`, V(0.07 * k, -1, 0.17)); aim(`hand_${s}`, `middle_01_${s}`, V(0.02 * k, -1, 0.2));
+      const ax = at(`hand_${s}`).sub(at(`lowerarm_${s}`)).normalize(), perp = (v: THREE.Vector3) => v.addScaledVector(ax, -v.dot(ax)).normalize(), th = perp(at(`thumb_01_${s}`).sub(at(`hand_${s}`))), want = perp(V(-0.35 * k, 0, 1));
+      wq(`lowerarm_${s}`, Q().setFromAxisAngle(ax, Math.atan2(th.clone().cross(want).dot(ax), th.dot(want)))); // roll the forearm until the thumb leads: palm to the thigh
+      for (const f of ['index', 'middle', 'ring', 'pinky']) [10, 14, 10].forEach((d, j) => wr(`${f}_0${j + 1}_${s}`, Z, -d * k)); } }
+  M.o.position.set(0.02, 0, 0.45); M.o.rotation.y = Math.PI; inside.add(M.o); // the end of the 'turn' clip stands facing -z with the arms down: toward the door
   const camA = new THREE.PerspectiveCamera(38, 9 / 16, 0.05, 60);
 
   // ---- outside (z < 0): porch, front path, picket fence, a street lamp, the houses opposite
@@ -143,12 +155,12 @@ const world = (A: {turn: Rig; sneak: Rig}, debug?: 'man' | 'poses') => {
   const camB = new THREE.PerspectiveCamera(debug === 'poses' ? 42 : 129, 9 / 16, 0.05, 300); camB.position.set(0, 1.5, -0.12); camB.lookAt(0, 1.32, -10);
   if (debug) scene.add(new THREE.AmbientLight('#ffffff', 1.6));
 
-  const fill = new THREE.PointLight('#8ea2c8', 0.16, 2, 2); fill.position.set(0.02, 1.62, 0.06); inside.add(fill); // street light through the viewer, only in the reaction cut
+  const fill = new THREE.PointLight('#8ea2c8', 0.3, 2, 2); fill.position.set(0.02, 1.62, 0.06); inside.add(fill); // street light through the viewer, only in the reaction cut
   const tick = (t: number) => {
     const face = !debug && t >= PEEP.FACE[0] && t < PEEP.FACE[1], A1 = debug === 'man' || (!debug && t < PEEP.CUT) || face; inside.visible = A1; outside.visible = !A1; fill.visible = face;
     if (A1) {
-      M.mixer.setTime(debug ? t * 0.8 : 3.15 + t * 0.4); M.o.updateMatrixWorld(true); const hp = M.bone('pelvis').getWorldPosition(new THREE.Vector3()); M.o.position.x += 0.02 - hp.x; M.o.position.z += 0.45 + (face ? 0.05 * smooth(PEEP.FACE[0], PEEP.FACE[1], t) : 0) - hp.z; // the clip wanders: hold his hips at the door
-      const u = smooth(0, PEEP.CUT, t); camA.position.set(0.3 + 0.006 * Math.sin(t * 1.7), 1.52 + 0.004 * Math.sin(t * 2.3), debug ? 1.15 : mix(2.75, 2.35, u)); const hd = M.bone('head').getWorldPosition(new THREE.Vector3());  camA.lookAt(debug ? hd.clone() : hd.clone().setY(hd.y - 0.08));
+      M.o.position.z = face ? 0.98 + 0.05 * smooth(PEEP.FACE[0], PEEP.FACE[1], t) : 0.45; // cheat: he stands further back for the reaction cut, so the camera fits between him and the door if (debug) M.o.rotation.y = t * Math.PI * 0.4; M.o.updateMatrixWorld(true);
+      const u = smooth(0, PEEP.CUT, t); camA.position.set(0.3 + 0.006 * Math.sin(t * 1.7), 1.52 + 0.004 * Math.sin(t * 2.3), debug ? 3.3 : mix(2.75, 2.35, u)); const hd = M.bone('head').getWorldPosition(new THREE.Vector3());  camA.lookAt(debug ? new THREE.Vector3(0.02, 1.0, 0.5) : hd.clone().setY(hd.y - 0.08));
       if (face) { const q = M.bone('head').getWorldQuaternion(new THREE.Quaternion()), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q), eye = hd.clone().addScaledVector(up, 0.05); camA.position.copy(eye).addScaledVector(fwd, mix(0.66, 0.6, smooth(PEEP.FACE[0], PEEP.FACE[1], t))).addScaledVector(up, -0.06); camA.position.x += 0.06; camA.lookAt(eye); fill.position.copy(eye).addScaledVector(fwd, 0.5).addScaledVector(up, -0.3); } // lit from below, as if by the gap under the door // the reaction cut: from the door, just under his eye line
       lamp.intensity = 6 * (1 + 0.03 * Math.sin(t * 23) * Math.sin(t * 7));
     } else {
