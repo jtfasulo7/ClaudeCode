@@ -3,7 +3,9 @@
 JT asked for this page's horror style to be learned: animation, creatures, environments, music and voice.
 Studied for method only. Eighteen videos, contact sheets and info files are in `research/simulando-fatos-frames/` on JT's computer. That folder is never committed or reposted. No scripts, shots, characters or creatures are copied.
 
-**Source caveat.** Instagram refused anonymous reads on the day, so the Instagram page itself was not opened. The videos came from the same creator's TikTok (`@simulando_fatos`) and YouTube (`@simulandofatos`, channel name "Simulating Facts", 33.4K subscribers). The topics, tags and look match, but the Instagram view counts were not read.
+**Source caveat.** Instagram refused anonymous reads on the day, so the Instagram page itself was not opened. The videos came from the same creator's TikTok (`@simulando_fatos`) and YouTube (`@simulandofatos`, channel name "Simulating Facts", 33.4K subscribers). The topics, tags and look match, and the Instagram bio links to that TikTok.
+
+**Instagram, read later the same day through the Chrome extension:** 302K followers, 252 posts. The 12 newest reels, all creature stories, have 16.7K to 218K views (two at 218K, one at 139K, the rest 22K to 54K). So the creature series does far better on Instagram than its YouTube numbers suggest.
 
 ## Two different shows on one page
 
