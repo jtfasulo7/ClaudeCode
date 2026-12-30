@@ -14,4 +14,5 @@ JT finds animated videos better than anything we have made and points to the pro
 ## Studies so far
 - `blink-proof-study.md`: daylight, furnished sets, one detailed hero object. **Current quality bar.** First finished example: `src/Phone.tsx` with `src/phone/`.
 - `theneuroexplainer-study.md`: painted close-ups in warm light, then a dive inside. Saved as **Lamplight** (`reels/lamplight/STYLE-LOCK.md`, `src/lamplight/`), ready to test.
+- `simulando-fatos-study.md`: dark 3D horror with a creature seen through a peephole, security screen or TV; few words, a drone and a pulse. Studied 2026-12-29, nothing built yet: JT to choose what to take.
 - `speedy-devv-craft.md`, `spare-thought-studios.md`, `film-craft.md`: earlier studies.
