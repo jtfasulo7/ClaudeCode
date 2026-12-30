@@ -347,7 +347,7 @@ const world = (A: Assets, shot: ShotId): Built => {
 };
 
 /** Contact shadows that skip see-through things (smoke, flames, beams), or they come out as black boxes. */
-class AO extends GTAOPass {
+export class AO extends GTAOPass {
   overrideVisibility() {
     const s = this as any;
     s.scene.traverse((o: any) => { s._visibilityCache.set(o, o.visible); const m = o.material; if (o.isSprite || o.isPoints || (m && (m.transparent || m.isShaderMaterial))) o.visible = false; });

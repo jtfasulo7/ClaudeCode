@@ -21,6 +21,7 @@ import {Avatar} from './Avatar';
 import {Cover, CoverPlate, MovieNight, NIGHTS, ProfileMock} from './Cover';
 import {words as water} from './water/times';
 import {SheriffTest} from './sheriff/Sheriff';
+import {Peephole, PEEP} from './horror/Peephole';
 
 const FPS = 30, size = {width: 1080, height: 1920, fps: FPS}, frames = (w: typeof words, tail: number) => Math.ceil((w[w.length - 1].e + tail) * FPS);
 registerRoot(() => (
@@ -47,6 +48,9 @@ registerRoot(() => (
     <Composition id="Charger" component={Charger} {...size} durationInFrames={Math.ceil(CHARGER.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Shock" component={Shock} {...size} durationInFrames={Math.ceil(SHOCK.total * FPS)} defaultProps={{blur: 1}} />
     <Composition id="Lies" component={Lies} {...size} durationInFrames={Math.round(LIES.total * FPS)} defaultProps={{blur: 1}} />
+    <Composition id="Peephole" component={Peephole} {...size} durationInFrames={PEEP.seconds * FPS} defaultProps={{}} />
+    <Composition id="PeepholeMan" component={Peephole} {...size} durationInFrames={150} defaultProps={{debug: 'man' as const}} />
+    <Composition id="PeepholePoses" component={Peephole} {...size} durationInFrames={30} defaultProps={{debug: 'poses' as const}} />
     <Composition id="SheriffAerial" component={SheriffTest} {...size} durationInFrames={510} defaultProps={{shot: 'aerial' as const}} />
     <Composition id="SheriffBodycam" component={SheriffTest} {...size} durationInFrames={600} defaultProps={{shot: 'bodycam' as const}} />
     <Composition id="SheriffRoom" component={SheriffTest} {...size} durationInFrames={270} defaultProps={{shot: 'room' as const}} />
